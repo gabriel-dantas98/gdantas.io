@@ -163,6 +163,10 @@
 		"footerEntries": "entries",
 		"footerLink": "↗ presentations (full list with inline previews)",
 		"items": {
+			"sre-day-2026": {
+				"title": "SRE Day Campinas 2026 - Cluster Agêntico com kagent",
+				"description": "Slides from my SRE Day Campinas 2026 talk, Cluster Agêntico com kagent: running AI agents on Kubernetes the way we already operate everything else."
+			},
 			"engenharia-navegavel": {
 				"title": "Codecon Summit 2026 - Making your engineering navigable",
 				"description": "Slides from Codecon Summit 2026 in Curitiba — making engineering navigable with Internal Developer Portals."

@@ -20,7 +20,8 @@ function inferTalkKind(presentation: RawPresentation): TalkKind {
 		presentation.icon.includes('book') ||
 		previewType === 'canva' ||
 		previewType === 'google-slides' ||
-		previewType === 'pdf'
+		previewType === 'pdf' ||
+		previewType === 'local-iframe'
 	)
 		return 'slides';
 	return 'talk';

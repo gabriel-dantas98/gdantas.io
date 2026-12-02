@@ -1,17 +1,19 @@
 const WindiCSS = require('windicss-webpack-plugin');
 const { withAxiom } = require('next-axiom');
 
+// frame-src 'self' + media-src 'self' blob: liberam o deck self-hosted
+// em /talks/sre-day-2026/deck/ (iframe na página da talk + vídeo da demo).
 const ContentSecurityPolicy = `
   child-src *.google.com streamable.com *.youtube.com *.youtube-nocookie.com *.spotify.com *.canva.com;
   connect-src *;
   default-src 'self';
   font-src 'self' *.gstatic.com data:;
   img-src * blob: data:;
-  media-src 'none';
+  media-src 'self' blob:;
   script-src 'self' 'unsafe-eval' 'unsafe-inline' data: cdn.splitbee.io;
   style-src 'self' 'unsafe-inline' *.googleapis.com;
   worker-src 'self' 'unsafe-inline' blob:;
-  frame-src *.youtube.com *.youtube-nocookie.com *.spotify.com *.canva.com *.google.com;
+  frame-src 'self' *.youtube.com *.youtube-nocookie.com *.spotify.com *.canva.com *.google.com;
 `;
 
 /**

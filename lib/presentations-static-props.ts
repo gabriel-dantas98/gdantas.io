@@ -21,13 +21,14 @@ interface PresentationItemRaw {
 	date?: string;
 	location?: string;
 	preview?: {
-		type: 'google-slides' | 'youtube' | 'github-readme' | 'spotify' | 'canva' | 'pdf';
+		type: 'google-slides' | 'youtube' | 'github-readme' | 'spotify' | 'canva' | 'pdf' | 'local-iframe';
 		youtubeId?: string;
 		slidesEmbedUrl?: string;
 		readmeMarkdown?: string;
 		spotifyEmbedUrl?: string;
 		canvaEmbedUrl?: string;
 		pdfUrl?: string;
+		deckUrl?: string;
 	};
 }
 
@@ -38,7 +39,8 @@ export interface PresentationItem extends Omit<PresentationItemRaw, 'preview'> {
 		| { type: 'github-readme'; mdx: MDXRemoteSerializeResult }
 		| { type: 'spotify'; spotifyEmbedUrl: string }
 		| { type: 'canva'; canvaEmbedUrl: string }
-		| { type: 'pdf'; pdfUrl: string };
+		| { type: 'pdf'; pdfUrl: string }
+		| { type: 'local-iframe'; deckUrl: string };
 }
 
 export interface PresentationsProps {
@@ -178,6 +180,13 @@ export async function loadPresentations(): Promise<PresentationItem[]> {
 			const pdfUrl = item.preview.pdfUrl || contentLink;
 			if (pdfUrl) {
 				presentations.push({ ...item, preview: { type: 'pdf', pdfUrl } });
+				continue;
+			}
+		}
+		if (item.preview.type === 'local-iframe') {
+			const deckUrl = item.preview.deckUrl || contentLink;
+			if (deckUrl) {
+				presentations.push({ ...item, preview: { type: 'local-iframe', deckUrl } });
 				continue;
 			}
 		}
