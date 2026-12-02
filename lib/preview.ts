@@ -7,7 +7,8 @@ export type PreviewKind =
 	| 'canva'
 	| 'spotify'
 	| 'pdf'
-	| 'github-readme';
+	| 'github-readme'
+	| 'local-iframe';
 
 export interface NormalizedPreview {
 	kind: PreviewKind;
@@ -23,6 +24,7 @@ export interface RawPreview {
 	canvaEmbedUrl?: string;
 	pdfUrl?: string;
 	readmeMarkdown?: string;
+	deckUrl?: string;
 }
 
 export function extractYouTubeId(link?: string): string | undefined {
@@ -105,6 +107,12 @@ export function derivePreview(item: {
 	if (declared?.type === 'pdf') {
 		const src = declared.pdfUrl || contentLink;
 		if (src) return { kind: 'pdf', src };
+	}
+
+
+	if (declared?.type === 'local-iframe') {
+		const src = declared.deckUrl || contentLink;
+		if (src) return { kind: 'local-iframe', src };
 	}
 
 	// Caso 2: sem preview declarado — inferir pela URL

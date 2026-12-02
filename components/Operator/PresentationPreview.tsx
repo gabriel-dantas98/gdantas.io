@@ -120,7 +120,23 @@ export function PresentationPreview({
 					/>
 				</div>
 			);
+		case 'local-iframe':
+			return (
+				<div style={wrap}>
+					{chrome}
+					<iframe
+						style={frame}
+						src={presentation.preview.deckUrl}
+						title={title}
+						allowFullScreen
+						allow="fullscreen"
+						referrerPolicy="strict-origin-when-cross-origin"
+						loading="eager"
+					/>
+				</div>
+			);
 		case 'github-readme':
+
 			return (
 				<div
 					style={{
