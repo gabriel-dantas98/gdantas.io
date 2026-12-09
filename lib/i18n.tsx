@@ -136,6 +136,12 @@ export function I18nProvider({ locale: forced, children }: ProviderProps) {
 
 	const switchTo = useCallback(
 		(target: Locale) => {
+			const next = mirrorPath(target);
+			// /go e /error não têm mirror, então next === asPath. Gravar
+			// lang sem navegar desliga a detecção de primeira visita: um
+			// browser en-US que clicou EN aqui ficava preso em / pra sempre.
+			// Preferência só persiste quando a troca de fato acontece.
+			if (next === router.asPath) return;
 			if (typeof window !== 'undefined') {
 				try {
 					window.localStorage.setItem('lang', target);
@@ -143,9 +149,7 @@ export function I18nProvider({ locale: forced, children }: ProviderProps) {
 					// ignore — preferência só não persiste.
 				}
 			}
-			const next = mirrorPath(target);
-			// /go e /error não têm mirror: o clique grava a preferência e fica.
-			if (next !== router.asPath) router.push(next);
+			router.push(next);
 		},
 		[router, mirrorPath],
 	);
