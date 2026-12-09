@@ -1,10 +1,4 @@
-import React, {
-	createContext,
-	useCallback,
-	useContext,
-	useEffect,
-	useMemo,
-} from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/router';
 
 import ptDict from '~/locales/pt.json';
@@ -63,11 +57,49 @@ export function stripLocale(path: string): string {
 	return path;
 }
 
+// Páginas sem mirror em pages/en. /go é o encurtador (spec: PT only) e
+// /error é a página de incidente, também sem par. Prefixar /en aqui cai no 404.
+const LOCALE_NEUTRAL_ROOTS = ['/go', '/error'];
+
+function pathnameOf(path: string): string {
+	const cut = path.search(/[?#]/);
+	return (cut === -1 ? path : path.slice(0, cut)) || '/';
+}
+
+export function isLocaleNeutralPath(path: string): boolean {
+	const bare = stripLocale(pathnameOf(path));
+	const normalized = bare.length > 1 ? bare.replace(/\/+$/, '') : bare;
+	return LOCALE_NEUTRAL_ROOTS.some(
+		(root) => normalized === root || normalized.startsWith(`${root}/`),
+	);
+}
+
 export function withLocale(path: string, locale: Locale): string {
+	// Rota sem mirror: tira um /en que tenha sobrado, não inventa outro.
+	if (isLocaleNeutralPath(path)) return stripLocale(path);
 	const clean = stripLocale(path);
 	if (locale === 'pt') return clean;
 	if (clean === '/') return '/en';
 	return '/en' + clean;
+}
+
+/** Pra onde a 1ª visita deve ir, ou null se a URL atual já está certa.
+ *  `storageAvailable: false` = localStorage bloqueado: não chuta idioma
+ *  (comportamento antigo), mas ainda desfaz /en numa rota sem mirror. */
+export function initialLocaleRedirect(
+	path: string,
+	opts: { storedLang: string | null; browserLanguage: string; storageAvailable?: boolean },
+): string | null {
+	if (isLocaleNeutralPath(path)) {
+		const bare = stripLocale(path);
+		return bare === path ? null : bare;
+	}
+	if (opts.storageAvailable === false || opts.storedLang) return null;
+	const browser = (opts.browserLanguage || 'pt').toLowerCase();
+	if (!browser.startsWith('en')) return null;
+	if (detectLocaleFromPath(path) !== 'pt') return null;
+	const target = withLocale(path, 'en');
+	return target === path ? null : target;
 }
 
 interface ProviderProps {
@@ -111,7 +143,9 @@ export function I18nProvider({ locale: forced, children }: ProviderProps) {
 					// ignore — preferência só não persiste.
 				}
 			}
-			router.push(mirrorPath(target));
+			const next = mirrorPath(target);
+			// /go e /error não têm mirror: o clique grava a preferência e fica.
+			if (next !== router.asPath) router.push(next);
 		},
 		[router, mirrorPath],
 	);

@@ -12,7 +12,7 @@ import { colors, useClick } from '~/lib';
 import { buildAiReferralEvent } from '~/lib/ai-referrals';
 import { ensureGsap } from '~/lib/gsap-loader';
 import { fontVars } from '~/lib/fonts';
-import { I18nProvider, detectLocaleFromPath, withLocale } from '~/lib/i18n';
+import { I18nProvider, initialLocaleRedirect } from '~/lib/i18n';
 import { registerWebMcpTools } from '~/lib/webmcp';
 import { Theme } from '~/types';
 
@@ -56,23 +56,26 @@ export default function App({ Component, pageProps }: AppProps) {
 		registerWebMcpTools();
 
 		// i18n: na 1ª visita sem preferência salva, se o browser prefere EN e
-		// o usuário caiu numa rota PT, manda pro mirror /en/<path>. Preferência
-		// explícita no LangSwitcher grava localStorage.lang e essa detecção
-		// para de atuar.
+		// o usuário caiu numa rota PT que tem mirror, manda pro /en/<path>.
+		// Preferência explícita no LangSwitcher grava localStorage.lang e essa
+		// detecção para de atuar. /go e /error não têm mirror — prefixar /en
+		// caía no 404. A URL da barra (não o asPath) é a fonte: no 404 estático
+		// o asPath fica /404 mesmo quando o visitante pediu /en/go.
+		const path = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+		let storedLang: string | null = null;
+		let storageAvailable = true;
 		try {
-			const stored = window.localStorage.getItem('lang');
-			if (!stored) {
-				const browser = (navigator.language || 'pt').toLowerCase();
-				if (browser.startsWith('en')) {
-					const currentLocale = detectLocaleFromPath(router.asPath);
-					if (currentLocale === 'pt') {
-						router.replace(withLocale(router.asPath, 'en'));
-					}
-				}
-			}
+			storedLang = window.localStorage.getItem('lang');
 		} catch {
-			// localStorage bloqueado (modo privado iOS): ignora a detecção.
+			// localStorage bloqueado (modo privado iOS): não chuta o idioma.
+			storageAvailable = false;
 		}
+		const target = initialLocaleRedirect(path, {
+			storedLang,
+			browserLanguage: navigator.language || 'pt',
+			storageAvailable,
+		});
+		if (target) router.replace(target);
 
 		posthog.init(
 			process.env.NEXT_PUBLIC_POSTHOG_KEY ||
