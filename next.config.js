@@ -12,7 +12,7 @@ const ContentSecurityPolicy = `
   font-src 'self' *.gstatic.com data:;
   img-src * blob: data:;
   media-src 'self' blob:;
-  script-src 'self' 'unsafe-eval' 'unsafe-inline' data: cdn.splitbee.io us-assets.i.posthog.com;
+  script-src 'self' 'unsafe-eval' 'unsafe-inline' data: us-assets.i.posthog.com;
   style-src 'self' 'unsafe-inline' *.googleapis.com;
   worker-src 'self' 'unsafe-inline' blob:;
   frame-src 'self' gabriel-dantas98.github.io *.youtube.com *.youtube-nocookie.com *.spotify.com *.canva.com *.google.com;
