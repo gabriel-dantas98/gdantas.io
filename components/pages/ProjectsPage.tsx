@@ -251,7 +251,7 @@ function ProjectsPageInner({ catalog }: ProjectsProps) {
 						<div className="pj-split">
 							<div className="pj-list">
 								{visible.map((e) => (
-									<div key={e.url}>
+									<div key={e.url} className="pj-item" data-url={e.url}>
 										<CatalogRow
 											entry={e}
 											labels={labels}

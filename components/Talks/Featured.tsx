@@ -33,7 +33,6 @@ export function Featured({ talk, next }: { talk: CatalogTalk; next: CatalogTalk[
 					<PresentationPreview
 						presentation={item}
 						title={copy.title}
-						autoLoad={talk.format === 'deck'}
 						onPlay={() =>
 							posthog.capture('presentation_played', {
 								title: copy.title,

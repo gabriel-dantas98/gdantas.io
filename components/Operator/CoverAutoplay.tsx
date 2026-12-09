@@ -11,8 +11,32 @@ import posthog from 'posthog-js';
 const HOVER_MS = 450;
 const VIEW_MS = 900;
 
+const DECK_STEP_MS = 3200;
+
 let stopCurrent: (() => void) | null = null;
 const tracked = new Set<string>();
+
+export function trackAutoplay(slug: string, kind: string, trigger: 'hover' | 'view') {
+	if (tracked.has(slug)) return;
+	tracked.add(slug);
+	posthog.capture('talk_preview_autoplayed', { slug, kind, trigger });
+}
+
+/**
+ * Deck local (mesma origem) não tem modo automático: a gente aperta → por
+ * ele a cada DECK_STEP_MS. Devolve a função que para.
+ */
+export function deckAutoAdvance(frame: HTMLIFrameElement | null): () => void {
+	const id = window.setInterval(() => {
+		try {
+			const w = frame?.contentWindow as (Window & typeof globalThis) | null | undefined;
+			w?.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+		} catch {
+			// origem diferente: não tem como apertar a tecla, fica parado
+		}
+	}, DECK_STEP_MS);
+	return () => window.clearInterval(id);
+}
 
 export function CoverAutoplay({
 	host,
@@ -44,10 +68,7 @@ export function CoverAutoplay({
 					if (stopCurrent && stopCurrent !== stop.current) stopCurrent();
 					stopCurrent = stop.current;
 					setOn(true);
-					if (!tracked.has(slug)) {
-						tracked.add(slug);
-						posthog.capture('talk_preview_autoplayed', { slug, kind, trigger });
-					}
+					trackAutoplay(slug, kind, trigger);
 				},
 				trigger === 'hover' ? HOVER_MS : VIEW_MS,
 			);
@@ -86,10 +107,17 @@ export function CoverAutoplay({
 		if (!on) setLoaded(false);
 	}, [on]);
 
+	const frameRef = useRef<HTMLIFrameElement>(null);
+	useEffect(() => {
+		if (!on || !loaded || kind !== 'local-iframe') return;
+		return deckAutoAdvance(frameRef.current);
+	}, [on, loaded, kind]);
+
 	if (!on) return null;
 	if (!src) return <div aria-hidden className="op-cover-kb" />;
 	return (
 		<iframe
+			ref={frameRef}
 			src={src}
 			title={title}
 			tabIndex={-1}

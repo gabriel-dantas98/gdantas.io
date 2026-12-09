@@ -1,0 +1,50 @@
+{
+	"specVersion": "1.0",
+	"host": {
+		"displayName": "gdantas — Gabriel Dantas",
+		"identifier": "did:web:gdantas.com.br"
+	},
+	"entries": [
+		{
+			"identifier": "urn:air:gdantas.com.br:docs:llms",
+			"displayName": "Site index for agents (llms.txt)",
+			"type": "text/markdown",
+			"url": "https://gdantas.com.br/llms.txt",
+			"representativeQueries": [
+				"What talks has Gabriel Dantas given about platform engineering?",
+				"Where are Gabriel Dantas's slides and recordings?",
+				"Who is Gabriel Dantas and what does he work on?"
+			]
+		},
+		{
+			"identifier": "urn:air:gdantas.com.br:docs:llms-full",
+			"displayName": "Expanded public source index (llms-full.txt)",
+			"type": "text/markdown",
+			"url": "https://gdantas.com.br/llms-full.txt",
+			"representativeQueries": [
+				"Which page on gdantas.com.br should I cite for Gabriel's career timeline?",
+				"Does gdantas.com.br have English versions of its pages?"
+			]
+		},
+		{
+			"identifier": "urn:air:gdantas.com.br:skills:index",
+			"displayName": "Agent Skills index",
+			"type": "application/json",
+			"url": "https://gdantas.com.br/.well-known/agent-skills/index.json",
+			"representativeQueries": [
+				"How should an agent explore and cite gdantas.com.br?",
+				"Is there an agent skill for Gabriel Dantas's portfolio?"
+			]
+		},
+		{
+			"identifier": "urn:air:gdantas.com.br:docs:cv",
+			"displayName": "Gabriel Dantas — CV (PDF)",
+			"type": "application/pdf",
+			"url": "https://gdantas.com.br/cv.pdf",
+			"representativeQueries": [
+				"Gabriel Dantas résumé",
+				"Where has Gabriel Dantas worked as a platform engineer?"
+			]
+		}
+	]
+}

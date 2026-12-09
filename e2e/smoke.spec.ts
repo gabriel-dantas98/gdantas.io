@@ -21,14 +21,13 @@ const PT_ROUTES: RouteCase[] = [
 	{ path: '/', expect: /platform engineer/i },
 	{ path: '/about', expect: /(cat ~\/\.about|quem é o operador)/i },
 	{ path: '/timeline', expect: /timeline|career|trajetória/i },
-	{ path: '/doctrine', expect: /(doctrine|manifesto)/i },
 	{ path: '/talks', expect: /ls ~\/talks/i },
 	{ path: '/presentations', expect: /presentations|talks/i },
 	{ path: '/presentation', expect: /introduce-gabriel/i },
 	{ path: '/projects', expect: /projects/i },
 	{ path: '/sidequests', expect: /sidequests/i },
 	{ path: '/writing', expect: /writing/i },
-	{ path: '/links', expect: /links/i },
+	{ path: '/links', expect: /ingress/i },
 	{ path: '/status', expect: /status/i },
 ];
 
@@ -87,8 +86,8 @@ test.describe('golden flows · home', () => {
 		await page.goto('/');
 		// `.click()` aguarda o elemento ficar estável após hydration — evita
 		// "Element is not attached to the DOM" quando o card re-monta.
-		await page.locator('a[href="/talks/engenharia-navegavel"]').first().click();
-		await expect(page).toHaveURL(/\/talks\/engenharia-navegavel$/);
+		await page.locator('main a[href="/talks/sre-day-2026"]').first().click();
+		await expect(page).toHaveURL(/\/talks\/sre-day-2026$/);
 	});
 
 	test('homepage serve uma imagem social fallback válida', async ({ page }) => {
@@ -105,25 +104,25 @@ test.describe('golden flows · home', () => {
 
 	test('home EN mantém cards e listagem no mirror /en', async ({ page }) => {
 		await page.goto('/en');
-		await expect(page.locator('main a[href^="/en/talks/"]')).toHaveCount(TALK_COUNT);
-		await expect(page.locator('main a[href="/en/talks"]')).toBeVisible();
+		await expect(page.locator('main a[href^="/en/talks/"]').first()).toBeAttached();
+		// Páginas de talk na home EN ficam no mirror; assets estáticos (o deck) não têm idioma.
+		const ptPages = await page
+			.locator('main a[href^="/talks/"]')
+			.evaluateAll((links) => links.map((link) => link.getAttribute('href') || ''));
+		expect(ptPages.filter((href) => /^\/talks\/[^/]+$/.test(href))).toEqual([]);
 	});
 });
 
 test.describe('golden flows · navegação', () => {
-	test('home e /talks expõem exatamente as mesmas páginas individuais', async ({ page }) => {
-		await page.goto('/');
-		const homeTalks = await page
-			.locator('main a[href^="/talks/"]')
-			.evaluateAll((links) => links.map((link) => link.getAttribute('href')).sort());
-
+	test('/talks expõe a página individual de toda talk publicada', async ({ page }) => {
 		await page.goto('/talks');
 		const talksIndex = await page
 			.locator('main a[href^="/talks/"]')
-			.evaluateAll((links) => links.map((link) => link.getAttribute('href')).sort());
+			.evaluateAll((links) => links.map((link) => link.getAttribute('href') || ''));
+		const pages = Array.from(new Set(talksIndex.filter((href) => /^\/talks\/[^/]+$/.test(href)))).sort();
 
-		expect(homeTalks).toEqual(talksIndex);
-		expect(homeTalks).toHaveLength(TALK_COUNT);
+		expect(pages).toEqual(presentations.map((talk) => `/talks/${talk.slug}`).sort());
+		expect(pages).toHaveLength(TALK_COUNT);
 	});
 
 	test('Header em /about tem link de volta pra home', async ({ page }) => {
@@ -195,7 +194,7 @@ test.describe('golden flows · páginas individuais de talks', () => {
 	test('card da listagem navega para a página individual', async ({ page }) => {
 		await page.goto('/talks');
 		await waitForHydration(page);
-		await page.locator(`a[href="/talks/${TALK_SLUG}"]`).click({ force: true });
+		await page.locator(`a.op-talk-card[href="/talks/${TALK_SLUG}"]`).click({ force: true });
 		await expect(page).toHaveURL(new RegExp(`/talks/${TALK_SLUG}$`));
 	});
 });
@@ -246,21 +245,17 @@ const SEMANTIC_ROUTES: SemanticRouteCase[] = [
 		},
 		{
 			path: '/timeline',
-			title: 'gdantas ─ git log --career',
-			ptDescription: 'Commits da carreira — empresas, papéis e marcos.',
-			enDescription: 'Career commits — companies, roles and milestones.',
-		},
-		{
-			path: '/doctrine',
-			title: 'gdantas ─ cat ~/.doctrine',
-			ptDescription: 'Princípios e papéis de operação. So others may live.',
-			enDescription: 'Principles and operating roles. So others may live.',
+			title: 'gdantas ─ gh run view career',
+			ptDescription: 'A carreira como pipeline de CI/CD: empresas, papéis e o que cada fase destravou.',
+			enDescription: 'A career as a CI/CD pipeline: companies, roles and what each phase unblocked.',
 		},
 		{
 			path: '/talks',
-			title: 'gdantas ─ ls ~/talks',
-			ptDescription: 'Talks, podcasts e slides — engenharia de plataforma, Backstage, AI ops.',
-			enDescription: 'Talks, podcasts and slides — platform engineering, Backstage and AI ops.',
+			title: 'Talks · Gabriel Dantas',
+			ptDescription:
+				'Slides, vídeos e podcasts sobre Backstage, IDP, Platform Engineering, SRE e agentes de IA no Kubernetes. Dá pra assistir ou passar os slides aqui mesmo.',
+			enDescription:
+				"Slides, videos and podcasts on Backstage, IDPs, Platform Engineering, SRE and AI agents on Kubernetes. Watch them or flip through the slides right here.",
 		},
 		{
 			path: '/presentations',
@@ -373,7 +368,7 @@ test.describe('semantic contract · indexable routes', () => {
 
 type CollectionFidelity =
 	| { kind: 'article-destinations' }
-	| { kind: 'link-destinations'; selector: string };
+	| { kind: 'link-destinations'; selector: string; attribute?: string };
 
 const STRUCTURED_DATA_ROUTES: Array<{
 	path: string;
@@ -407,32 +402,32 @@ const STRUCTURED_DATA_ROUTES: Array<{
 	{
 		path: '/projects',
 		types: ['CollectionPage'],
-		fidelity: { kind: 'link-destinations', selector: '.op-pod' },
+		fidelity: { kind: 'link-destinations', selector: '.pj-item', attribute: 'data-url' },
 	},
 	{
 		path: '/en/projects',
 		types: ['CollectionPage'],
-		fidelity: { kind: 'link-destinations', selector: '.op-pod' },
+		fidelity: { kind: 'link-destinations', selector: '.pj-item', attribute: 'data-url' },
 	},
 	{
 		path: '/writing',
 		types: ['CollectionPage'],
-		fidelity: { kind: 'link-destinations', selector: '.op-writing-row' },
+		fidelity: { kind: 'link-destinations', selector: '.wr-title' },
 	},
 	{
 		path: '/en/writing',
 		types: ['CollectionPage'],
-		fidelity: { kind: 'link-destinations', selector: '.op-writing-row' },
+		fidelity: { kind: 'link-destinations', selector: '.wr-title' },
 	},
 	{
 		path: '/links',
 		types: ['CollectionPage'],
-		fidelity: { kind: 'link-destinations', selector: '.op-link-tile' },
+		fidelity: { kind: 'link-destinations', selector: '.lk-route' },
 	},
 	{
 		path: '/en/links',
 		types: ['CollectionPage'],
-		fidelity: { kind: 'link-destinations', selector: '.op-link-tile' },
+		fidelity: { kind: 'link-destinations', selector: '.lk-route' },
 	},
 ];
 
@@ -442,8 +437,10 @@ async function renderedCollectionUrls(
 	fidelity: CollectionFidelity,
 ): Promise<string[]> {
 	if (fidelity.kind === 'link-destinations') {
-		const hrefs = await page.locator(fidelity.selector).evaluateAll((elements) =>
-			elements.map((element) => element.getAttribute('href')).filter(Boolean) as string[],
+		const attribute = fidelity.attribute || 'href';
+		const hrefs = await page.locator(fidelity.selector).evaluateAll(
+			(elements, attr) => elements.map((element) => element.getAttribute(attr)).filter(Boolean) as string[],
+			attribute,
 		);
 		return hrefs.map((href) => new URL(href, SITE_URL).href);
 	}

@@ -25,7 +25,7 @@ export default defineConfig({
 			},
 			colors,
 			fontFamily: {
-				sans: ['Inter', ...defaultTheme.fontFamily.sans],
+				sans: ['var(--font-sans)', ...defaultTheme.fontFamily.sans],
 			},
 			keyframes: {
 				wave: {

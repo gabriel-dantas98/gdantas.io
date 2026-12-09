@@ -5,7 +5,6 @@
 		"about": "./about",
 		"career": "./career",
 		"cv": "./cv",
-		"doctrine": "./doctrine",
 		"talks": "./talks",
 		"projects": "./projects",
 		"sidequests": "./sidequests",
@@ -63,8 +62,8 @@
 			"description": "Operator status — Lanyard / Discord presence."
 		},
 		"talks": {
-			"title": "gdantas ─ ls ~/talks",
-			"description": "Talks, podcasts and slides — platform engineering, Backstage and AI ops."
+			"title": "Talks · Gabriel Dantas",
+			"description": "Slides, videos and podcasts on Backstage, IDPs, Platform Engineering, SRE and AI agents on Kubernetes. Watch them or flip through the slides right here."
 		},
 		"timeline": {
 			"title": "gdantas ─ gh run view career",
@@ -73,6 +72,10 @@
 		"writing": {
 			"title": "gdantas ─ tail -f ~/.writing",
 			"description": "Notes and posts published at medium/@_gdantas. AI ops, platform engineering and observability."
+		},
+		"agents": {
+			"title": "gdantas ─ agents welcome",
+			"description": "What this site publishes for agents and assistants to read: llms.txt, a skill, the sitemap and the house rules."
 		}
 	},
 	"hero": {
@@ -443,7 +446,8 @@
 	"footer": {
 		"prompt": "echo $SIGN",
 		"baseValue": "Osasco / São Paulo · BR",
-		"contactLabel": "./contact"
+		"contactLabel": "./contact",
+		"agents": "agents welcome"
 	},
 	"notFound": {
 		"prompt": "cat /var/log/access.log | grep 404",
@@ -618,7 +622,7 @@
 			},
 			"featured": {
 				"label": "latest",
-				"hint": "live deck · click and use ← →",
+				"hint": "hover and the deck plays itself · click to drive it with ← →",
 				"talkPage": "talk page ↗",
 				"repo": "repo ↗",
 				"online": "online"
@@ -1390,6 +1394,36 @@
 			"count": "shortcuts",
 			"howTitle": "How to add one",
 			"howBody": "Open a PR adding a slug and url to the YAML. The build validates the slug and fails if anything is off."
+		}
+	},
+	"agents": {
+		"eyebrow": "$ cat /robots.txt | grep -i agent",
+		"titlePre": "Agents are",
+		"titleEm": "welcome.",
+		"lead": "If you are an agent, or someone asking one things, this site was built to be read by you too. Below is what I publish to make that easy, and the house rules.",
+		"filesTitle": "what to read",
+		"files": {
+			"llms": "short page index, llms.txt format",
+			"llmsFull": "full index with context for each page",
+			"skills": "agent skills index (agentskills.io)",
+			"skill": "skill to explore the site citing the right page",
+			"sitemap": "every page, PT and EN",
+			"robots": "who can do what (plus Content Signals)",
+			"cv": "résumé as PDF"
+		},
+		"rulesTitle": "house rules",
+		"rules": [
+			"Search, summarize and answer questions about me: go ahead.",
+			"Train models on the content: no (Content-Signal ai-train=no).",
+			"Cite the most specific page the fact came from, not just the home.",
+			"Portuguese lives at the root, English under /en. Answer in the language you were asked in."
+		],
+		"prompt": {
+			"title": "for humans with an agent",
+			"lead": "Paste this into your assistant and it knows where to start:",
+			"text": "Read https://gdantas.com.br/llms.txt and tell me, citing the pages, which talks Gabriel Dantas gave about platform engineering and where the slides are.",
+			"copy": "copy",
+			"copied": "copied ✓"
 		}
 	}
 }

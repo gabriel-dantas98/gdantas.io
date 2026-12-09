@@ -100,8 +100,8 @@ test('fails Portuguese description metadata copied from the English mirror', () 
 	replace(
 		outDir,
 		'talks.html',
-		'Talks, podcasts e slides — engenharia de plataforma, Backstage, AI ops.',
-		'Talks, podcasts and slides — platform engineering, Backstage and AI ops.',
+		'Slides, vídeos e podcasts sobre Backstage, IDP, Platform Engineering, SRE e agentes de IA no Kubernetes. Dá pra assistir ou passar os slides aqui mesmo.',
+		'Slides, videos and podcasts on Backstage, IDPs, Platform Engineering, SRE and AI agents on Kubernetes. Watch them or flip through the slides right here.',
 	);
 	assertOnlyFailure(outDir, 'html:metadata', /\/talks.*description.*Portuguese/i);
 });

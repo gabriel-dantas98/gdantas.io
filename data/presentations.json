@@ -7,13 +7,13 @@
 		"color": "#dea627",
 		"description": "Slides da palestra Cluster Agêntico com kagent no SRE Day Campinas 2026: agentes de IA no Kubernetes, do jeito que a gente já opera o resto.",
 		"githubUrl": "https://github.com/gabriel-dantas98/sre-day-2026-cluster-agentico-kagent",
-		"contentUrl": "/talks/sre-day-2026/deck/index.html",
+		"contentUrl": "/talks/sre-day-2026/deck/",
 		"thumbnail": "/talks/thumbs/sre-day-2026.jpg",
 		"date": "2026-12-02",
 		"location": "Campinas, SP",
 		"preview": {
 			"type": "local-iframe",
-			"deckUrl": "/talks/sre-day-2026/deck/index.html"
+			"deckUrl": "/talks/sre-day-2026/deck/"
 		}
 	},
 	{

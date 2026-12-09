@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MDXRemote } from 'next-mdx-remote';
 
 import { Elements as BlogElements } from '~/components/Blog/Styles';
 import { useT } from '~/lib/i18n';
 import type { PresentationItem } from '~/lib/presentations-static-props';
 import { derivePreview } from '~/lib/preview';
+import { deckAutoAdvance, trackAutoplay } from './CoverAutoplay';
 import { TalkCover } from './TalkCover';
 import { OP } from './tokens';
 
@@ -84,6 +85,44 @@ export function PresentationPreview({
 		return () => window.clearTimeout(id);
 	}, [active, loaded, embed]);
 
+	// Deck local já aberto (autoLoad): com o mouse parado em cima ele passa os
+	// slides sozinho. Clicou dentro pra usar ← →, o controle é da pessoa até
+	// o mouse sair.
+	const boxRef = useRef<HTMLDivElement>(null);
+	const frameRef = useRef<HTMLIFrameElement>(null);
+	const isDeck = presentation.preview?.type === 'local-iframe';
+	useEffect(() => {
+		const box = boxRef.current;
+		if (!box || !active || !loaded || !isDeck) return;
+		if (window.matchMedia?.('(hover: none)').matches) return;
+		if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+		let timer = 0;
+		let stop: (() => void) | null = null;
+		const halt = () => {
+			window.clearTimeout(timer);
+			stop?.();
+			stop = null;
+		};
+		const enter = () => {
+			halt();
+			timer = window.setTimeout(() => {
+				if (document.activeElement === frameRef.current) return;
+				stop = deckAutoAdvance(frameRef.current);
+				trackAutoplay(slug, 'local-iframe', 'hover');
+			}, 450);
+		};
+		const took = () => window.setTimeout(() => document.activeElement === frameRef.current && halt(), 0);
+		box.addEventListener('pointerenter', enter);
+		box.addEventListener('pointerleave', halt);
+		window.addEventListener('blur', took);
+		return () => {
+			halt();
+			box.removeEventListener('pointerenter', enter);
+			box.removeEventListener('pointerleave', halt);
+			window.removeEventListener('blur', took);
+		};
+	}, [active, loaded, isDeck, slug]);
+
 	if (!presentation.preview) return null;
 
 	const tag = (
@@ -161,6 +200,7 @@ export function PresentationPreview({
 
 	return (
 		<div
+			ref={boxRef}
 			className="op-pp"
 			style={{
 				marginTop: 16,
@@ -185,6 +225,7 @@ export function PresentationPreview({
 			)}
 			{active && !stalled && (
 				<iframe
+					ref={frameRef}
 					src={embed.src}
 					title={title}
 					allow={embed.allow}

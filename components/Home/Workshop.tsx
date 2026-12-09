@@ -96,7 +96,7 @@ const BENCH: Build[] = [
 	{
 		id: 'deck',
 		name: 'deck-as-code',
-		url: '/talks/sre-day-2026/deck/index.html',
+		url: '/talks/sre-day-2026/deck/',
 		kind: 'deck',
 		stack: [],
 		cmd: '',

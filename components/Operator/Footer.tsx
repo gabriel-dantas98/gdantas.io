@@ -1,10 +1,11 @@
 import React from 'react';
+import Link from 'next/link';
 import posthog from 'posthog-js';
 
 import { OP } from './tokens';
 import { Prompt } from './primitives';
 import { useUptime } from './hooks';
-import { useT } from '~/lib/i18n';
+import { useI18n, useT, withLocale } from '~/lib/i18n';
 
 interface ContactLink {
 	url: string;
@@ -21,6 +22,7 @@ const CONTACTS: ContactLink[] = [
 // internas. O evento é o mesmo (contact_link_clicked) pra somar no insight.
 export function OperatorFooter() {
 	const t = useT();
+	const { locale } = useI18n();
 	const uptime = useUptime();
 	return (
 		<footer className="op-footer">
@@ -64,6 +66,13 @@ export function OperatorFooter() {
 					<span style={{ color: OP.dim2 }}># </span>
 					<span style={{ color: OP.amber }}>So Others May Live</span>
 				</span>
+				<Link
+					href={withLocale('/agents', locale)}
+					className="op-footer-agents"
+					onClick={() => posthog.capture('footer_agents_clicked', {})}>
+					<span style={{ color: OP.dim2 }}>$ </span>
+					{t('footer.agents')} <span aria-hidden>→</span>
+				</Link>
 				<span suppressHydrationWarning>
 					uptime {uptime || '—'} <span style={{ color: OP.dim2 }}>·</span> sa-east-1{' '}
 					<span style={{ color: OP.dim2 }}>·</span> <span style={{ color: OP.ok }}>● healthy</span>
@@ -96,6 +105,14 @@ export function OperatorFooter() {
 					gap: 8px 24px;
 					font-size: 12px;
 					letter-spacing: 0.04em;
+				}
+				.op-footer-strip :global(.op-footer-agents) {
+					color: ${OP.dim};
+					text-decoration: none;
+				}
+				.op-footer-strip :global(.op-footer-agents:hover),
+				.op-footer-strip :global(.op-footer-agents:focus-visible) {
+					color: ${OP.amber};
 				}
 				.op-footer-contacts {
 					display: flex;

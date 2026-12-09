@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import posthog from 'posthog-js';
 
 import { OP, useReveal } from '~/components/Operator';
@@ -15,6 +15,16 @@ export function AquariumSection() {
 	const t = useT();
 	const k = (key: string) => t(`homeV2.aquarium.${key}`);
 	const [live, setLive] = useState(false);
+	// O vídeo (1MB) só baixa quando a seção chega perto da tela.
+	const videoRef = useRef<HTMLVideoElement>(null);
+	const [near, setNear] = useState(false);
+	useEffect(() => {
+		const el = videoRef.current;
+		if (!el || near) return;
+		const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '300px' });
+		io.observe(el);
+		return () => io.disconnect();
+	}, [near, live]);
 	const textRef = useReveal({ stagger: 0.08, y: 18, scroll: true });
 
 	const link = (target: 'demo_tab' | 'repo') => () =>
@@ -43,9 +53,10 @@ export function AquariumSection() {
 						) : (
 							<>
 								<video
-									src="/projects/kubeaquarium/demo.mp4"
+									ref={videoRef}
+									src={near ? '/projects/kubeaquarium/demo.mp4' : undefined}
 									poster="/projects/kubeaquarium/poster.jpg"
-									autoPlay
+									autoPlay={near}
 									muted
 									loop
 									playsInline

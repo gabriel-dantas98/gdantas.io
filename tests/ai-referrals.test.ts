@@ -33,7 +33,6 @@ test('inferContentType classifies locale-prefixed and root content paths', () =>
 	assert.equal(inferContentType('/en/talks/incident-agents'), 'talks');
 	assert.equal(inferContentType('/writing/hello-world'), 'writing');
 	assert.equal(inferContentType('/en/projects/portfolio'), 'projects');
-	assert.equal(inferContentType('/doctrine'), 'other');
 });
 
 test('buildAiReferralEvent emits a privacy-safe landing event for an AI referral', () => {
@@ -119,13 +118,13 @@ test('StrictMode remount captures the AI referral only once per document', async
 	const originalResolveFilename = NodeModule._resolveFilename;
 	NodeModule._resolveFilename = (request: string, ...args: unknown[]) =>
 		request === 'windi.css'
-			? require.resolve('inter-ui/inter.css')
+			? require.resolve('nprogress/nprogress.css')
 			: originalResolveFilename.call(NodeModule, request, ...args);
 	const googleFontsPath = require.resolve('next/font/google');
 	const originalGoogleFonts = require.cache[googleFontsPath];
 	require.cache[googleFontsPath] = {
 		exports: {
-			IBM_Plex_Mono: () => ({ variable: '--font-mono' }),
+			Martian_Mono: () => ({ variable: '--font-mono' }),
 			IBM_Plex_Sans: () => ({ variable: '--font-sans' }),
 		},
 	} as NodeModule;

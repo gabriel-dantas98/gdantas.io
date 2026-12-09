@@ -163,6 +163,12 @@ Citações com fonte (`components/Home/Citation`): `citation_source_clicked` (`c
 
 Agentes 3D fora do /lab (`components/Lab/AgentCameo`): `agent_cameo_clicked` (`agent`, `quirk`, `source`).
 
+Autoplay das capas de talk (`components/Operator/CoverAutoplay`): `talk_preview_autoplayed` (`slug`, `kind`, `trigger`).
+
+Lab: `lab_interaction_started` (`experiment`: `slo` | `latency` | `cardinality`, `source`), `lab_slo_adjusted`, `lab_latency_adjusted`, `lab_cardinality_toggled`, `lab_teaser_clicked`.
+
+Agents (`/agents`, rodapé, WebMCP em `lib/webmcp.ts`): `agent_resource_clicked` (`resource`), `agents_prompt_copied`, `footer_agents_clicked`, `webmcp_tool_called` (`tool`).
+
 A checagem de saúde do analytics (eventos zerados, localhost, CSP) está salva como skill `gdantas-analytics-health` no PostHog Skills Store.
 
 ## Commit / PR
