@@ -7,10 +7,26 @@ import { test, expect, type Page } from '@playwright/test';
 
 const GH = 'https://github.com/gabriel-dantas98';
 
-async function freshVisit(page: Page) {
-	await page.addInitScript(() => window.localStorage.removeItem('lang'));
+async function silenceAnalytics(page: Page) {
 	await page.route('**/*posthog.com/**', (route) => route.abort());
 	await page.route('**/*i.posthog.com/**', (route) => route.abort());
+}
+
+async function freshVisit(page: Page) {
+	// Limpa lang em todo load. Não usar nos testes que precisam que o valor
+	// gravado pelo switcher sobreviva ao próximo goto.
+	await page.addInitScript(() => window.localStorage.removeItem('lang'));
+	await silenceAnalytics(page);
+}
+
+async function clickEnglish(page: Page) {
+	const desktop = page.locator('.op-lang-desktop button[aria-label="Switch to English"]');
+	if (await desktop.isVisible()) {
+		await desktop.click();
+		return;
+	}
+	await page.getByRole('button', { name: 'Abrir menu' }).click();
+	await page.getByRole('dialog').getByRole('button', { name: 'Switch to English' }).click();
 }
 
 async function stubGithub(page: Page) {
@@ -47,8 +63,7 @@ test.describe('locale en · rotas sem mirror ficam no lugar', () => {
 
 	test('/go/talks chega na listagem EN, não em /en/go/talks', async ({ page }) => {
 		await page.goto('/go/talks', { waitUntil: 'domcontentloaded' });
-		await expect(page).toHaveURL(/\/en\/talks\/?$/);
-		expect(pathOf(page.url())).not.toBe('/en/go/talks');
+		await expect.poll(() => pathOf(page.url())).toBe('/en/talks');
 		await expect(page.locator('body')).toContainText('ls ~/talks');
 		await expect(page.locator('body')).not.toContainText('SEV-4');
 	});
@@ -62,11 +77,11 @@ test.describe('locale en · rotas sem mirror ficam no lugar', () => {
 
 	test('/cv e /talks continuam indo pro mirror EN', async ({ page }) => {
 		await page.goto('/cv', { waitUntil: 'domcontentloaded' });
-		await expect(page).toHaveURL(/\/en\/cv\/?$/);
+		await expect.poll(() => pathOf(page.url())).toBe('/en/cv');
 		await expect(page.locator('body')).not.toContainText('SEV-4');
 
 		await page.goto('/talks', { waitUntil: 'domcontentloaded' });
-		await expect(page).toHaveURL(/\/en\/talks\/?$/);
+		await expect.poll(() => pathOf(page.url())).toBe('/en/talks');
 		await expect(page.locator('body')).toContainText('ls ~/talks');
 	});
 
@@ -81,7 +96,8 @@ test.describe('locale en · rotas sem mirror ficam no lugar', () => {
 
 	test('/en/go direto volta pro encurtador', async ({ page }) => {
 		await page.goto('/en/go', { waitUntil: 'domcontentloaded' });
-		await expect(page).toHaveURL(/\/go\/?$/);
+		// /\/go\/?$/ também casa com /en/go. Só igualdade de pathname.
+		await expect.poll(() => pathOf(page.url())).toBe('/go');
 		await expect(page.getByRole('heading', { name: /encurtador as code/i })).toBeVisible();
 		expect(pathOf(page.url())).toBe('/go');
 	});
@@ -118,7 +134,8 @@ test.describe('locale pt · /go e atalhos', () => {
 
 	test('/go/talks chega em /talks', async ({ page }) => {
 		await page.goto('/go/talks', { waitUntil: 'domcontentloaded' });
-		await expect(page).toHaveURL(/\/talks\/?$/);
+		// /\/talks\/?$/ também casa com /en/talks e /go/talks.
+		await expect.poll(() => pathOf(page.url())).toBe('/talks');
 		await expect(page.locator('body')).toContainText('ls ~/talks');
 		await page.waitForTimeout(1000);
 		expect(pathOf(page.url())).toBe('/talks');
@@ -129,5 +146,42 @@ test.describe('locale pt · /go e atalhos', () => {
 		await page.goto('/go/gh', { waitUntil: 'domcontentloaded' });
 		await expect(page).toHaveURL(GH);
 		await expect(page).toHaveTitle('gh-dest');
+	});
+});
+
+// Sem addInitScript: o lang gravado pelo clique tem que sobreviver ao goto
+// seguinte. Se switchTo gravar lang=en sem navegar, / fica em / e este teste
+// quebra. Tirar o early-return de switchTo (ou voltar o setItem pra antes
+// dele) faz o mesmo.
+test.describe('locale en · switcher em rota sem mirror', () => {
+	test.use({ locale: 'en-US' });
+
+	test.beforeEach(async ({ page }) => {
+		await silenceAnalytics(page);
+	});
+
+	test('click EN on /go stays on /go, then / still opens /en', async ({ page }) => {
+		await page.goto('/go', { waitUntil: 'domcontentloaded' });
+		await expect(page.getByRole('heading', { name: /encurtador as code/i })).toBeVisible();
+		await page.waitForTimeout(500);
+		expect(pathOf(page.url())).toBe('/go');
+
+		await clickEnglish(page);
+		await page.waitForTimeout(500);
+		expect(pathOf(page.url())).toBe('/go');
+
+		await page.goto('/', { waitUntil: 'domcontentloaded' });
+		await expect.poll(() => pathOf(page.url())).toBe('/en');
+	});
+
+	test('click EN on /go stays on /go', async ({ page }) => {
+		await page.goto('/go', { waitUntil: 'domcontentloaded' });
+		await expect(page.getByRole('heading', { name: /encurtador as code/i })).toBeVisible();
+		await clickEnglish(page);
+		await page.waitForTimeout(1000);
+		expect(pathOf(page.url())).toBe('/go');
+		await expect(
+			page.locator('button[aria-label="Switch to English"]:visible'),
+		).toHaveAttribute('aria-pressed', 'false');
 	});
 });
