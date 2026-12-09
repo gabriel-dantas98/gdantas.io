@@ -151,25 +151,25 @@ Instrumentação PostHog é **first-class** no repo, não afterthought. Cada int
 
 ### Eventos atuais (referência rápida)
 
-`talk_clicked`, `talk_card_clicked`, `presentation_played`, `presentation_src_opened`, `project_clicked`, `writing_post_opened`, `link_clicked`, `cta_clicked`, `contact_link_clicked`.
+Lista completa do que o código captura hoje, por área. Pra conferir contra o código: `git grep -hoE "(posthog\.capture|labTrack)\(\s*'[a-z_]+'" -- components lib pages | sort -u`.
 
-Home v2: `hero_cta_clicked`, `trajectory_item_clicked`, `trajectory_job_opened`, `trajectory_cta_clicked`, `community_item_clicked`.
+- **Automáticos / app** (`pages/_app.tsx`): `$pageview`, `$pageleave`, `$web_vitals`, `$exception`, `ai_referral_landed` (visita vinda de assistente de IA).
+- **Home**: `hero_cta_clicked` (`target`), `cta_clicked` (`cta`, `talk_slug`), `link_clicked` (`link_type`, `link_url`), `trajectory_item_clicked` (`title`, `year`), `trajectory_job_opened` (`job`, `year`), `trajectory_cta_clicked` (`locale`), `community_item_clicked` (`item`, `kind`), `kubeaquarium_demo_started` (`source`), `kubeaquarium_link_clicked` (`target`), `rescue_scene_clicked` (`source`), `citation_source_clicked` (`citation`, `author`), `contact_link_clicked` (`label`, `source`).
+- **Talks**: `talk_clicked`, `talk_card_clicked` (`talk_slug`, `talk_title`, `talk_event`), `presentation_played`, `presentation_src_opened` (`talk_slug`, `title`), `talk_preview_autoplayed` (`slug`, `kind`, `trigger`), `talk_link_copied` (`talk_slug`), `talk_filter_applied` (`filter`, `value`), `talk_search_used` (`query_length`), `talk_rail_navigated` (`direction`), `talk_map_city_selected` (`city`, `via`), `talk_map_year_changed` (`year`), `talk_map_timeline_played`.
+- **Lab**: `lab_interaction_started` (`experiment`: `slo` | `latency` | `cardinality`, `source`), `lab_slo_adjusted`, `lab_latency_adjusted`, `lab_cardinality_toggled`, `lab_teaser_clicked` (`source`), `agent_cameo_clicked` (`agent`, `quirk`, `source`; agentes 3D fora do /lab).
+- **Agents** (`/agents`, rodapé, WebMCP em `lib/webmcp.ts`): `agent_resource_clicked` (`resource`), `agents_prompt_copied`, `footer_agents_clicked`, `webmcp_tool_called` (`tool`).
+- **/about**: `about_photo_cycled` (`photo`), `profile_nav_clicked` (`from`, `to`), `timeline_layer_selected` (`layer_id`, `year`, `input`), `timeline_link_clicked` (`title`, `year`).
+- **/projects**: `project_clicked`, `catalog_entity_viewed` (`project_name`, `project_type`), `catalog_filter_applied` (`filter`, `value`), `catalog_sorted` (`sort`).
+- **/writing**: `writing_post_opened`, `writing_topic_filtered` (`topic`).
+- **/cv**: `cv_link_clicked` (`target`), `cv_pdf_downloaded` (`locale`), `cv_print_clicked` (`locale`).
+- **/status**: `status_healthcheck_ran`, `status_incident_expanded` (`incident_index`), `status_talk_clicked` (`slug`, `source`); jogo de incidente (`components/Work/PodGame`): `incident_game_started`, `incident_game_resolved` (`mttr_seconds`, `restarts`).
+- **/sidequests**: `sidequest_link_clicked` (`quest`, `target`), `sidequest_print_cycled` (`quest`, `print_index`).
+- **/go**: `shortcut_clicked`, `shortcut_copied` (`slug`), `shortcut_resolved` (`slug`, `found`).
+- **Erros**: `not_found_link_clicked` (`target`), `error_page_action_clicked` (`action`, `code`).
 
-kubeaquarium na home: `kubeaquarium_demo_started` (`source`), `kubeaquarium_link_clicked` (`target`).
+Evento novo entra nesta lista **e** na tabela da skill `gdantas-analytics-health` (abaixo) no mesmo PR.
 
-Cena de resgate no manifesto (`components/Home/Rescue`): `rescue_scene_clicked` (`source`).
-
-Citações com fonte (`components/Home/Citation`): `citation_source_clicked` (`citation`, `author`).
-
-Agentes 3D fora do /lab (`components/Lab/AgentCameo`): `agent_cameo_clicked` (`agent`, `quirk`, `source`).
-
-Autoplay das capas de talk (`components/Operator/CoverAutoplay`): `talk_preview_autoplayed` (`slug`, `kind`, `trigger`).
-
-Lab: `lab_interaction_started` (`experiment`: `slo` | `latency` | `cardinality`, `source`), `lab_slo_adjusted`, `lab_latency_adjusted`, `lab_cardinality_toggled`, `lab_teaser_clicked`.
-
-Agents (`/agents`, rodapé, WebMCP em `lib/webmcp.ts`): `agent_resource_clicked` (`resource`), `agents_prompt_copied`, `footer_agents_clicked`, `webmcp_tool_called` (`tool`).
-
-A checagem de saúde do analytics (eventos zerados, localhost, CSP) está salva como skill `gdantas-analytics-health` no PostHog Skills Store.
+A checagem de saúde do analytics (eventos zerados, localhost, CSP) está salva como skill `gdantas-analytics-health` no PostHog Skills Store. Teste de evento em produção precisa de browser visível: o posthog-js trata Chromium headless (Playwright) como bot e não envia nada.
 
 ## Commit / PR
 
