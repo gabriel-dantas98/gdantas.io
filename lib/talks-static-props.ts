@@ -9,6 +9,7 @@ interface RawPresentation {
 	description: string;
 	date?: string;
 	location?: string;
+	thumbnail?: string;
 	preview?: { type?: string };
 }
 
@@ -38,6 +39,7 @@ export function getTalkSummaries(): TalkSummary[] {
 		};
 		if (presentation.date) summary.date = presentation.date;
 		if (presentation.location) summary.location = presentation.location;
+		if (presentation.thumbnail) summary.thumbnail = presentation.thumbnail;
 		return summary;
 	});
 }

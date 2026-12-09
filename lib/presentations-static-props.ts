@@ -11,6 +11,7 @@ import presentationsData from '~/data/presentations.json';
 
 interface PresentationItemRaw {
 	slug?: string;
+	event?: string;
 	title: string;
 	icon: string;
 	color: string;
@@ -18,6 +19,8 @@ interface PresentationItemRaw {
 	url?: string;
 	contentUrl?: string;
 	githubUrl?: string;
+	/** Capa da talk (`/talks/thumbs/<slug>.jpg`): primeiro slide, thumb do vídeo ou capa do episódio. */
+	thumbnail?: string;
 	date?: string;
 	location?: string;
 	preview?: {

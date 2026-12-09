@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Elenco 3D · blocos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500&family=Martian+Mono:wdth,wght@75..112.5,300..500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: peça do DS Operator, mostrada como ficha do elenco
+   IDEA a vitrine de figures de coleção: o elenco inteiro no pedestal, ou um de cada vez girando
+   PICTURE os modelos 3D no palco, com a sprite 2D de referência no canto quando um está aceso
+   COLOUR bg #09080d, fg #f4f2f8, amber #dea627 de destaque; as cores fortes ficam nos agentes
+   TYPE Martian Mono (display, labels) + IBM Plex Sans (texto)
+   LAYOUT laptop: coluna da ficha à esquerda, palco à direita; celular: título, abas, palco, ficha */
+:root{color-scheme:dark;--bg:#09080d;--bg2:#111018;--bg3:#18161f;--bg4:#201d29;--fg:#f4f2f8;--dim:#a39fb0;--dim2:#8a8597;--amber:#dea627;--amber-line:rgba(222,166,39,.45);--amber-wash:rgba(222,166,39,.08);--rule:rgba(244,242,248,.08);--rule2:rgba(244,242,248,.14);--dot:rgba(244,242,248,.10);--mono:"Martian Mono",ui-monospace,Menlo,monospace;--sans:"IBM Plex Sans",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:15px/1.6 var(--sans);overflow-x:clip}
+.wrap{max-width:1280px;margin:0 auto;padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.wrap{grid-template-columns:340px minmax(0,1fr);grid-template-areas:"head stage" "side stage";align-items:start}.head{grid-area:head}.side{grid-area:side}.stage{grid-area:stage}}
+.eyebrow{font:400 12px/1.3 var(--mono);letter-spacing:.14em;color:var(--dim2);text-transform:uppercase;margin:0 0 8px}
+h1{font:500 clamp(34px,4.6vw,48px)/1.05 var(--mono);font-stretch:112.5%;letter-spacing:-.04em;margin:0}
+.chip{display:inline-block;margin-top:10px;font:500 11px/1 var(--mono);letter-spacing:.1em;color:var(--amber);border:1px solid var(--amber-line);background:var(--amber-wash);border-radius:999px;padding:6px 10px;text-transform:uppercase}
+.lede{color:var(--dim);margin:12px 0 0;max-width:46ch}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button{font-size:12px;padding:8px 11px;min-height:36px}
+.stage{position:relative;min-height:clamp(420px,64vh,720px);border:1px solid var(--rule2);border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,rgba(222,166,39,.07),transparent 60%),var(--bg2);box-shadow:inset 0 1px 0 rgba(244,242,248,.06)}
+.stage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--dot) 1px,transparent 1px);background-size:16px 16px;pointer-events:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+.stage canvas:active{cursor:grabbing}
+.status{position:absolute;inset:0;display:grid;place-items:center;font:400 12.5px var(--mono);color:var(--dim)}
+.corner{position:absolute;left:16px;bottom:14px;font:400 11px/1.4 var(--mono);color:var(--dim2);pointer-events:none}
+.ref{position:absolute;right:14px;top:14px;width:96px;margin:0;border:1px solid var(--rule2);border-radius:12px;background:var(--bg);padding:8px 8px 6px;text-align:center}
+.ref img{width:100%;height:auto;image-rendering:pixelated;display:block}
+.ref span{font:400 10px var(--mono);color:var(--dim2);letter-spacing:.08em}
+.controls{display:flex;flex-wrap:wrap;gap:8px}
+button{font:500 12.5px var(--mono);color:var(--fg);background:var(--bg4);border:1px solid var(--rule2);border-radius:6px;padding:10px 14px;min-height:40px;cursor:pointer}
+button:hover{border-color:var(--amber)}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+button[aria-pressed=true]{color:var(--amber);border-color:var(--amber-line);background:var(--amber-wash)}
+button.quirk{border-style:dashed}
+.side{display:grid;gap:18px}
+.card h2{font:500 22px/1.2 var(--mono);letter-spacing:-.02em;margin:0}
+.card p{margin:6px 0 0;color:var(--dim);font-size:14px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.facts div{background:var(--bg2);padding:12px 14px}
+.facts b{display:block;font:500 20px/1.2 var(--mono);letter-spacing:-.02em;white-space:nowrap}
+.facts span{font:400 11px var(--mono);color:var(--dim2)}
+.atlases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.atlases.one{grid-template-columns:128px minmax(0,1fr);gap:14px;align-items:center}
+.atlases img{width:100%;aspect-ratio:1;image-rendering:pixelated;background:repeating-conic-gradient(var(--bg3) 0 25%,var(--bg2) 0 50%) 0 0/16px 16px;border:1px solid var(--rule2);border-radius:6px}
+.atlases p,.note{margin:0;font-size:13px;color:var(--dim)}
+code{font:400 12px var(--mono);color:var(--fg);background:var(--bg4);border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}
+@media(max-width:600px){.ref{width:72px}.atlases.one{grid-template-columns:96px minmax(0,1fr)}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<main class="wrap">
+	<header class="head">
+		<p class="eyebrow">// elenco · 3d</p>
+		<h1>Elenco em blocos</h1>
+		<p class="lede">Os cinco agentes do deck como modelos 3D de poucos cubos, com textura pixel art 64×64 e cabeça grande. Todos respiram e piscam, cada um no seu ritmo. De vez em quando, um faz o gesto que é a cara dele.</p>
+	</header>
+
+	<section class="stage" id="stage" aria-label="Modelos 3D do elenco no pedestal">
+		<div class="status" id="status">carregando o elenco…</div>
+		<figure class="ref" id="ref" hidden><img id="ref-img" alt=""><span>SPRITE 2D</span></figure>
+		<div class="corner" id="corner">arraste pra girar · three r160</div>
+	</section>
+
+	<aside class="side">
+		<div class="tabs" role="group" aria-label="Escolher agente" id="tabs"></div>
+		<div class="card">
+			<h2 id="name">O elenco</h2>
+			<span class="chip" id="role">5 agentes</span>
+			<p id="blurb"></p>
+		</div>
+		<div class="controls" role="group" aria-label="Controles do preview" id="controls">
+			<button id="spin" aria-pressed="true">girar</button>
+			<button id="blink">piscar</button>
+			<button id="edges" aria-pressed="false">ver cubos</button>
+		</div>
+		<div class="facts">
+			<div><b id="f-cubes">–</b><span>cubos</span></div>
+			<div><b id="f-bones">–</b><span>ossos</span></div>
+			<div><b id="f-size">–</b><span>.glb</span></div>
+		</div>
+		<div class="atlases" id="atlases"></div>
+		<p class="note">Cada <code>.glb</code> traz <code>idle</code> (corpo), <code>sway</code> (cabeça e braços) e <code>blink</code> (pálpebra), que rodam sempre, mais dois <code>quirk_*</code> de personalidade. O quirk substitui o <code>sway</code> em crossfade e devolve no fim. Os botões tracejados disparam os quirks na hora.</p>
+	</aside>
+</main>
+
+<script type="module">
+import { THREE, createStage, plinth, loadAgent } from './stage.js';
+
+const $ = (id) => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el = $('stage');
+const stage = createStage(el);
+const { scene, camera, renderer } = stage;
+
+const turntable = new THREE.Group();
+scene.add(turntable);
+const solo = plinth(1.7, 1.7);
+const wide = plinth(7.2, 1.9);
+turntable.add(solo, wide);
+
+let manifest = [], agents = [], mode = 'all', spinning = !reduce;
+window.__agent = { stage, turntable, get agents() { return agents; } }; // gancho de debug (console)
+
+// Enquadramento: elenco inteiro ou um agente; em tela estreita a câmera recua.
+// A distância sai do que precisa caber: largura do elenco (ou de um agente) e altura do mais alto.
+stage.onResize = (w, h) => {
+	const [needW, needH] = mode === 'all' ? [7.4, 2.2] : [2.6, 2.9];
+	const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+	const dist = Math.max(needW / 2 / (t * (w / h)), needH / 2 / t);
+	camera.position.set(0, mode === 'all' ? 1.6 : 1.3, dist);
+	camera.lookAt(0, 0.75, 0);
+};
+const reframe = () => { stage.onResize(el.clientWidth, el.clientHeight); camera.updateProjectionMatrix(); };
+
+function render() {
+	const all = mode === 'all';
+	const one = agents.find((a) => a.name === mode);
+	const meta = all ? null : manifest.find((m) => m.name === mode);
+	solo.visible = !all;
+	wide.visible = all;
+	agents.forEach((a, i) => {
+		a.root.visible = all || a === one;
+		a.root.position.x = all ? (i - 2) * 1.35 : 0;
+		a.root.rotation.y = all ? -(i - 2) * 0.12 : 0;
+		a.setAuto(!reduce && a.root.visible);
+	});
+	if (all) turntable.rotation.y = 0;
+	$('spin').hidden = all;
+	$('corner').textContent = all ? 'arraste pra girar o elenco · three r160' : 'arraste pra girar · three r160';
+	for (const b of $('tabs').children) b.setAttribute('aria-pressed', b.dataset.name === mode);
+	$('name').textContent = all ? 'O elenco' : meta.label;
+	$('role').textContent = all ? `${agents.length} agentes` : meta.role;
+	$('blurb').textContent = all ? 'Bugadeiro, Vigia, Grafos, Helm e Jerônimo, lado a lado no mesmo pedestal.' : `${meta.label}, ${meta.blurb}`;
+	$('ref').hidden = all;
+	if (!all) { $('ref-img').src = `./ref/${meta.name}.gif`; $('ref-img').alt = `Sprite 2D original de ${meta.label}`; }
+	// Botões de quirk do agente aceso (no elenco: um por agente, sorteado).
+	document.querySelectorAll('button.quirk').forEach((b) => b.remove());
+	const quirkButtons = all
+		? [['agitar o elenco', () => agents.forEach((a, i) => setTimeout(() => a.play(a.quirks[Math.floor(Math.random() * a.quirks.length)]), i * 180))]]
+		: meta.quirks.map((q) => [q.label, () => one.play(q.name)]);
+	for (const [label, fn] of quirkButtons) {
+		const b = document.createElement('button');
+		b.className = 'quirk';
+		b.textContent = label;
+		b.onclick = fn;
+		$('controls').append(b);
+	}
+	const list = all ? manifest : [meta];
+	$('f-cubes').textContent = list.reduce((s, m) => s + m.cubes, 0);
+	$('f-bones').textContent = list.reduce((s, m) => s + m.bones, 0);
+	$('f-size').textContent = `${Math.round((all ? agents : [one]).reduce((s, a) => s + a.bytes, 0) / 1024)} KB`;
+	const at = $('atlases');
+	at.className = all ? 'atlases' : 'atlases one';
+	at.replaceChildren();
+	for (const m of list) {
+		const img = document.createElement('img');
+		img.src = `./out/${m.name}.png`;
+		img.alt = `Atlas 64×64 de ${m.label}`;
+		img.title = m.label;
+		at.append(img);
+	}
+	if (!all) {
+		const p = document.createElement('p');
+		p.textContent = 'O atlas inteiro. Cada cubo desdobra as 6 faces num retângulo (box UV), e peças iguais dividem o mesmo pedaço.';
+		at.append(p);
+	}
+	reframe();
+}
+
+function select(name) { mode = name; render(); }
+
+// Controles
+$('spin').setAttribute('aria-pressed', spinning);
+$('spin').onclick = () => { spinning = !spinning; $('spin').setAttribute('aria-pressed', spinning); };
+$('blink').onclick = () => agents.forEach((a) => a.root.visible && a.blink());
+$('edges').onclick = () => {
+	const on = $('edges').getAttribute('aria-pressed') !== 'true';
+	$('edges').setAttribute('aria-pressed', on);
+	agents.forEach((a) => a.setEdges(on));
+};
+
+// Arrastar gira o pedestal; ao soltar, o modo de um agente volta a girar sozinho.
+let drag = null;
+const canvas = renderer.domElement;
+canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, r: turntable.rotation.y }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', (e) => { if (drag) turntable.rotation.y = drag.r + (e.clientX - drag.x) * 0.01; });
+const end = () => { drag = null; };
+canvas.addEventListener('pointerup', end);
+canvas.addEventListener('pointercancel', end);
+
+try {
+	manifest = await (await fetch('./out/agents.json')).json();
+	agents = await Promise.all(manifest.map((m) => loadAgent(m.name)));
+	agents.forEach((a) => turntable.add(a.root));
+	const tabs = [['all', 'Todos'], ...manifest.map((m) => [m.name, m.label])];
+	for (const [name, label] of tabs) {
+		const b = document.createElement('button');
+		b.dataset.name = name;
+		b.textContent = label;
+		b.onclick = () => select(name);
+		$('tabs').append(b);
+	}
+	$('status').remove();
+	render();
+} catch (err) {
+	$('status').textContent = `não deu pra carregar o elenco (${err.message}). Abra via servidor local, não file://`;
+}
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+	const dt = Math.min(clock.getDelta(), 0.1);
+	agents.forEach((a) => a.update(dt));
+	if (mode !== 'all' && spinning && !drag) turntable.rotation.y += dt * 0.35;
+	renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

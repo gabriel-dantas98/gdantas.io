@@ -87,6 +87,9 @@ export default function App({ Component, pageProps }: AppProps) {
 				capture_exceptions: true,
 				person_profiles: 'identified_only',
 				debug: process.env.NODE_ENV === 'development',
+				// Fora do domínio de produção (localhost, preview) nada é enviado,
+				// pra não misturar tráfego de dev nos dados do site.
+				opt_out_capturing_by_default: !window.location.hostname.endsWith('gdantas.com.br'),
 			},
 		);
 

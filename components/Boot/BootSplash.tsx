@@ -1,7 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 
 import { OP } from '~/components/Operator';
+import { Notebook } from '~/components/Home/Notebook';
 import { useI18n, useT } from '~/lib/i18n';
+import type { CrewMood } from './BootCrewScene';
+
+const BootCrewScene = dynamic(() => import('./BootCrewScene'), { ssr: false });
 
 // Splash que carrega antes da homepage. Visualmente imita uma página de
 // erro (estilo /error.tsx) mas a brincadeira é a pergunta "should I deploy
@@ -11,7 +16,8 @@ import { useI18n, useT } from '~/lib/i18n';
 //   - typewriter no comando `curl …`
 //   - fetch com timeout, fallback se a api cair
 //   - HTTP code grande: 200 (deploy ok) | 418 (NÃO — homenagem ao teapot)
-//   - hold curto e fade out revelando o site
+//   - tudo roda na tela do mesmo notebook 3D do hero: a tampa abre, o curl
+//     roda e no fim o notebook voa e encaixa no hero (FLIP)
 //   - Esc / click no overlay = pula direto
 
 interface ApiResponse {
@@ -26,6 +32,9 @@ const CHECK_MIN_MS = 250;
 const FETCH_TIMEOUT_MS = 1200;
 const VERDICT_HOLD_MS = 1400;
 const FADE_OUT_MS = 260;
+// Voo do notebook do centro da tela até o lugar dele no hero.
+const FLY_MS = 820;
+const NB_WIDTH = 'min(640px, 88vw)';
 
 type Phase = 'typing' | 'checking' | 'verdict' | 'fading' | 'done';
 
@@ -38,6 +47,10 @@ export function BootSplash() {
 	const [verdict, setVerdict] = useState<ApiResponse | null>(null);
 	const [error, setError] = useState(false);
 	const dismissedRef = useRef(false);
+	const [lidOpen, setLidOpen] = useState(false);
+	const [crewReady, setCrewReady] = useState(false);
+	const [fly, setFly] = useState<React.CSSProperties | null>(null);
+	const nbRef = useRef<HTMLDivElement>(null);
 
 	// Skip sob automação (Playwright/Puppeteer setam navigator.webdriver).
 	// Evita que o overlay bloqueie clicks nos testes E2E. Roda só client-side
@@ -55,8 +68,37 @@ export function BootSplash() {
 	const dismiss = useCallback(() => {
 		if (dismissedRef.current) return;
 		dismissedRef.current = true;
+		// Se o notebook do hero está na tela, o daqui voa até ele; senão só some.
+		const target = document.querySelector<HTMLElement>('[data-hero-notebook]');
+		const from = nbRef.current?.getBoundingClientRect();
+		const to = target?.getBoundingClientRect();
+		const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		if (from && to && to.top < window.innerHeight && to.bottom > 0 && !reduced) {
+			const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+			const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+			setFly({ transform: `translate(${dx}px, ${dy}px) scale(${to.width / from.width})` });
+			setPhase('fading');
+			window.setTimeout(() => setPhase('done'), FLY_MS);
+			return;
+		}
 		setPhase('fading');
 		window.setTimeout(() => setPhase('done'), FADE_OUT_MS);
+	}, []);
+
+	// Esconde o notebook do hero enquanto o splash está na tela (o daqui é que
+	// vai virar ele) e abre a tampa logo depois do primeiro frame.
+	useEffect(() => {
+		if (!mounted || isAutomated) return;
+		const root = document.documentElement;
+		if (phase === 'done') {
+			delete root.dataset.boot;
+			return;
+		}
+		root.dataset.boot = 'on';
+	}, [mounted, isAutomated, phase]);
+	useEffect(() => {
+		const tt = window.setTimeout(() => setLidOpen(true), 60);
+		return () => window.clearTimeout(tt);
 	}, []);
 
 	useEffect(() => {
@@ -118,6 +160,10 @@ export function BootSplash() {
 	if (!mounted || isAutomated || phase === 'done') return null;
 
 	const status = computeStatus(verdict, error);
+	const flying = phase === 'fading' && fly;
+	const decided = phase === 'verdict' || phase === 'fading';
+	const crewMood: CrewMood = !decided || error || !verdict ? 'wait' : verdict.shouldideploy ? 'yes' : 'no';
+	const crewKey = crewMood === 'wait' ? 'Wait' : crewMood === 'yes' ? 'Yes' : 'No';
 
 	return (
 		<div
@@ -127,114 +173,165 @@ export function BootSplash() {
 			onClick={dismiss}
 			data-testid="boot-splash"
 			data-phase={phase}
-			style={{
-				position: 'fixed',
-				inset: 0,
-				zIndex: 9999,
-				display: 'flex',
-				flexDirection: 'column',
-				justifyContent: 'center',
-				alignItems: 'center',
-				textAlign: 'center',
-				gap: 36,
-				padding: '0 clamp(24px, 8vw, 96px)',
-				backgroundColor: OP.bg,
-				color: OP.fg,
-				fontFamily: OP.font,
-				opacity: phase === 'fading' ? 0 : 1,
-				transition: `opacity ${FADE_OUT_MS}ms ease-out`,
-				cursor: 'pointer',
-			}}
-		>
-			<div style={{ fontSize: 13, color: OP.dim, maxWidth: 720 }}>
-				<span style={{ color: OP.amber }}>{command.slice(0, typedChars)}</span>
-				{phase === 'typing' ? <BlinkingCursor /> : null}
-			</div>
-
+			className="boot"
+			style={{ opacity: phase === 'fading' && !fly ? 0 : 1 }}>
+			<div className="boot-bg" style={{ opacity: phase === 'fading' ? 0 : 1 }} />
 			<div
-				style={{
-					display: 'flex',
-					flexDirection: 'column',
-					alignItems: 'center',
-					gap: 16,
-					maxWidth: 920,
-				}}
-			>
-				<div
-					style={{
-						fontSize: 'clamp(96px, 16vw, 200px)',
-						color: status.color,
-						lineHeight: 1,
-						letterSpacing: '-0.04em',
-						fontWeight: 500,
-						textShadow: `0 0 36px ${status.color}66`,
-						// reserva o espaço enquanto o spinner gigante toma o lugar
-						minHeight: 'clamp(96px, 16vw, 200px)',
-						display: 'flex',
-						alignItems: 'center',
-						justifyContent: 'center',
-					}}
-				>
-					{phase === 'verdict' ? status.code : <BigSpinner color={OP.amber} />}
-				</div>
-				<div style={{ fontSize: 'clamp(22px, 2.6vw, 32px)', color: OP.dim }}>
-					{t('boot.question')}
-				</div>
-
-				{phase === 'verdict' ? (
-					<>
-						<div
-							style={{
-								fontSize: 'clamp(48px, 8vw, 96px)',
-								color: status.color,
-								fontWeight: 600,
-								letterSpacing: '-0.02em',
-								lineHeight: 1.05,
-								marginTop: 8,
-								textShadow: `0 0 24px ${status.color}55`,
-							}}
-						>
-							{status.verdict}
+				ref={nbRef}
+				className="boot-nb"
+				style={flying ? { ...fly, transition: `transform ${FLY_MS}ms cubic-bezier(0.7, 0, 0.2, 1)` } : undefined}>
+				<Notebook width={NB_WIDTH} open={lidOpen} tilt={!!flying}>
+					<div className="boot-screen" style={{ opacity: flying ? 0 : 1 }}>
+						<div className="boot-cmd">
+							<span style={{ color: OP.amber }}>{command.slice(0, typedChars)}</span>
+							{phase === 'typing' ? <BlinkingCursor /> : null}
 						</div>
-						<div
-							style={{
-								marginTop: 4,
-								fontSize: 'clamp(18px, 2vw, 24px)',
-								color: OP.fg,
-								maxWidth: 720,
-								lineHeight: 1.4,
-							}}
-						>
-							{error ? t('boot.fallback') : verdict?.message}
+						<div className="boot-code" style={{ color: phase === 'verdict' ? status.color : OP.amber }}>
+							{phase === 'verdict' ? status.code : <BigSpinner color={OP.amber} />}
 						</div>
-					</>
-				) : (
-					<div
-						style={{
-							marginTop: 8,
-							fontSize: 'clamp(18px, 2vw, 22px)',
-							color: OP.dim,
-							display: 'flex',
-							alignItems: 'center',
-							gap: 12,
-							minHeight: 40,
-						}}
-					>
-						<Spinner /> {t('boot.checking')}
+						<div className="boot-q">{t('boot.question')}</div>
+						{phase === 'verdict' || phase === 'fading' ? (
+							<>
+								<div className="boot-verdict" style={{ color: status.color }}>
+									{status.verdict}
+								</div>
+								<div className="boot-msg">{error ? t('boot.fallback') : verdict?.message}</div>
+							</>
+						) : (
+							<div className="boot-msg" style={{ color: OP.dim }}>
+								<Spinner /> {t('boot.checking')}
+							</div>
+						)}
 					</div>
-				)}
+				</Notebook>
 			</div>
-
-			<div
-				style={{
-					fontSize: 12,
-					color: OP.dim,
-					opacity: 0.7,
-					letterSpacing: '0.08em',
-				}}
-			>
+			{/* Tripulação 3D reagindo ao veredito: o bugadeiro quer subir, o vigia
+			    segura. Balões em HTML, nos x fixos da cena (CREW_X). */}
+			<div className="boot-crew" aria-hidden style={{ opacity: phase === 'fading' || !crewReady ? 0 : 1 }}>
+				<BootCrewScene mood={crewMood} onReady={() => setCrewReady(true)} />
+				<span className="boot-bubble" style={{ left: crewMood === 'no' ? '34%' : '50%' }}>
+					{t(`boot.crew.bug${crewKey}`)}
+				</span>
+				<span
+					className="boot-bubble boot-bubble--vigia"
+					style={{
+						left: crewMood === 'no' ? '62%' : '68%',
+						color: crewMood === 'no' ? OP.pager : crewMood === 'yes' ? OP.ok : OP.amber,
+					}}>
+					{t(`boot.crew.vigia${crewKey}`)}
+				</span>
+			</div>
+			<div className="boot-skip" style={{ opacity: phase === 'fading' ? 0 : 0.7 }}>
 				{t('boot.skipHint')}
 			</div>
+
+			<style jsx>{`
+				.boot {
+					position: fixed;
+					inset: 0;
+					z-index: 9999;
+					display: flex;
+					flex-direction: column;
+					justify-content: center;
+					align-items: center;
+					gap: 8px;
+					color: ${OP.fg};
+					font-family: ${OP.font};
+					cursor: pointer;
+					transition: opacity ${FADE_OUT_MS}ms ease-out;
+				}
+				.boot-bg {
+					position: absolute;
+					inset: 0;
+					background: ${OP.bg};
+					background-image: radial-gradient(${OP.dotGrid} 1px, transparent 1px);
+					background-size: 18px 18px;
+					transition: opacity ${FLY_MS}ms ease-in;
+				}
+				.boot-nb {
+					position: relative;
+					transform-origin: 50% 50%;
+					will-change: transform;
+				}
+				.boot-screen {
+					--fs: calc(${NB_WIDTH} * 0.024);
+					height: 100%;
+					display: flex;
+					flex-direction: column;
+					justify-content: center;
+					align-items: center;
+					text-align: center;
+					gap: calc(var(--fs) * 0.6);
+					padding: calc(var(--fs) * 1.2);
+					font-size: var(--fs);
+					transition: opacity 0.3s ease-out;
+				}
+				.boot-cmd {
+					position: absolute;
+					top: calc(var(--fs) * 1.2);
+					left: calc(var(--fs) * 1.2);
+					right: calc(var(--fs) * 1.2);
+					text-align: left;
+					font-size: 0.8em;
+					color: ${OP.dim};
+					overflow-wrap: anywhere;
+				}
+				.boot-code {
+					font-size: 4.6em;
+					line-height: 1;
+					font-weight: 500;
+					letter-spacing: -0.04em;
+					min-height: 1em;
+				}
+				.boot-q {
+					font-size: 1.1em;
+					color: ${OP.dim};
+				}
+				.boot-verdict {
+					font-size: 2.6em;
+					font-weight: 600;
+					line-height: 1;
+				}
+				.boot-msg {
+					font-size: 0.95em;
+					max-width: 34em;
+					line-height: 1.4;
+					display: flex;
+					gap: 0.5em;
+					align-items: center;
+				}
+				.boot-crew {
+					position: relative;
+					width: ${NB_WIDTH};
+					aspect-ratio: 3.3 / 1;
+					margin-top: calc(${NB_WIDTH} * -0.2);
+					font-size: calc(${NB_WIDTH} * 0.022);
+					transition: opacity 0.35s;
+				}
+				.boot-bubble {
+					position: absolute;
+					bottom: 84%;
+					transform: translateX(-50%);
+					padding: 0.35em 0.7em;
+					border: 1px solid ${OP.rule2};
+					border-radius: 6px;
+					background: ${OP.bg2};
+					color: ${OP.fg};
+					white-space: nowrap;
+					transition: left 0.35s ease-out, color 0.2s;
+				}
+				.boot-bubble--vigia {
+					bottom: 94%;
+					font-weight: 600;
+				}
+				.boot-skip {
+					position: relative;
+					font-size: 12px;
+					letter-spacing: 0.08em;
+					color: ${OP.dim};
+					transition: opacity 0.3s;
+				}
+			`}</style>
 		</div>
 	);
 }
@@ -302,9 +399,7 @@ function BigSpinner({ color }: { color: string }) {
 		<span
 			style={{
 				color,
-				fontSize: '0.8em',
 				lineHeight: 1,
-				textShadow: `0 0 36px ${color}66`,
 				opacity: 0.85,
 			}}>
 			{['◐', '◓', '◑', '◒'][i]}

@@ -5,6 +5,7 @@ import posthog from 'posthog-js';
 import { resolveTalkCopy } from '~/lib/talk-copy';
 import type { TalkSummary } from '~/lib/talks';
 import { useI18n, useT, withLocale } from '~/lib/i18n';
+import { TalkCover } from './TalkCover';
 import { OP } from './tokens';
 
 const KIND_COLORS: Record<TalkSummary['kind'], string> = {
@@ -56,7 +57,7 @@ export function TalkCard({
 				style={{
 					textAlign: 'left',
 					display: 'block',
-					padding: '20px 22px',
+					padding: 0,
 					border: `1px solid ${OP.rule2}`,
 					background: OP.bg2,
 					color: OP.fg,
@@ -68,6 +69,8 @@ export function TalkCard({
 					transition: 'border-color 120ms ease, background 120ms ease',
 				}}
 			>
+				<TalkCover src={talk.thumbnail} alt={copy.title} label={talk.event} tilt />
+				<div style={{ padding: '18px 22px 22px' }}>
 				<div
 					style={{
 						display: 'flex',
@@ -126,6 +129,7 @@ export function TalkCard({
 					}}
 				>
 					{copy.description}
+				</div>
 				</div>
 			</Link>
 			<style jsx>{`

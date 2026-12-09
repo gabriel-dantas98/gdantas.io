@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { TalkCover } from './TalkCover';
 import { OP } from './tokens';
 import type { NormalizedPreview } from '~/lib/preview';
 import { useT } from '~/lib/i18n';
@@ -12,7 +13,13 @@ interface PreviewModalProps {
 	tag?: { label: string; color: string };
 	meta?: string;
 	preview: NormalizedPreview | null;
+	/** Capa da talk: aparece enquanto o embed carrega e fica se ele falhar. */
+	thumbnail?: string;
 	href: string;
+	/** Disparado no clique do CTA principal (ex.: `presentation_played`). */
+	onCtaClick?: () => void;
+	/** Link extra no rodapé (ex.: página da talk). */
+	secondary?: { href: string; label: string; onClick?: () => void };
 }
 
 // Modal de preview: iframe do material + CTA "conferir ↗". Portal pra body
@@ -25,10 +32,25 @@ export function PreviewModal({
 	tag,
 	meta,
 	preview,
+	thumbnail,
 	href,
+	onCtaClick,
+	secondary,
 }: PreviewModalProps) {
 	const t = useT();
 	const [mounted, setMounted] = useState(false);
+	const closeRef = useRef<HTMLButtonElement>(null);
+	const [loaded, setLoaded] = useState(false);
+	const [stalled, setStalled] = useState(false);
+
+	// Cada abertura (ou troca de material) recomeça o ciclo capa → embed.
+	useEffect(() => {
+		setLoaded(false);
+		setStalled(false);
+		if (!open || !preview) return;
+		const id = window.setTimeout(() => setStalled(true), 12000);
+		return () => window.clearTimeout(id);
+	}, [open, preview]);
 
 	useEffect(() => {
 		setMounted(true);
@@ -37,6 +59,9 @@ export function PreviewModal({
 	useEffect(() => {
 		if (!open) return;
 		document.body.style.overflow = 'hidden';
+		// Foco vai pro fechar e volta pra quem abriu (teclado não se perde).
+		const opener = document.activeElement as HTMLElement | null;
+		closeRef.current?.focus();
 		const onKey = (e: KeyboardEvent) => {
 			if (e.key === 'Escape') onClose();
 		};
@@ -44,12 +69,14 @@ export function PreviewModal({
 		return () => {
 			document.body.style.overflow = '';
 			window.removeEventListener('keydown', onKey);
+			opener?.focus?.();
 		};
 	}, [open, onClose]);
 
 	if (!mounted || !open) return null;
 
 	const isAudio = preview?.kind === 'spotify';
+	const fallback = stalled || !preview;
 
 	const node = (
 		<div
@@ -129,6 +156,7 @@ export function PreviewModal({
 						</span>
 					)}
 					<button
+						ref={closeRef}
 						type="button"
 						onClick={onClose}
 						aria-label={t('common.close')}
@@ -147,7 +175,7 @@ export function PreviewModal({
 					</button>
 				</header>
 
-				{/* BODY — preview ou fallback */}
+				{/* BODY: capa por baixo, embed por cima quando carregar */}
 				<div
 					style={{
 						flex: 1,
@@ -155,27 +183,56 @@ export function PreviewModal({
 						background: '#000',
 						overflow: 'auto',
 					}}>
-					{preview ? (
+					{preview || thumbnail ? (
 						<div
 							style={{
 								width: '100%',
 								height: isAudio ? 232 : 'min(70vh, 620px)',
 								position: 'relative',
 							}}>
-							<iframe
-								title={title}
-								src={preview.src}
-								loading="lazy"
-								referrerPolicy="strict-origin-when-cross-origin"
-								allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-								allowFullScreen
-								style={{
-									width: '100%',
-									height: '100%',
-									border: 0,
-									background: '#000',
-								}}
-							/>
+							{thumbnail && (!loaded || stalled || !preview) && (
+								<TalkCover
+									src={thumbnail}
+									alt={title}
+									eager
+									ratio="auto"
+									dim={0.5}
+									style={{ position: 'absolute', inset: 0 }}>
+									<span
+										style={{
+											position: 'absolute',
+											left: 16,
+											bottom: 16,
+											right: 16,
+											fontFamily: fallback ? OP.sans : OP.font,
+											fontSize: fallback ? 14 : 11,
+											letterSpacing: fallback ? 0 : '0.08em',
+											color: fallback ? OP.fg : OP.dim,
+										}}>
+										{fallback ? t('common.previewUnavailable') : t('common.loading')}
+									</span>
+								</TalkCover>
+							)}
+							{preview && !stalled && (
+								<iframe
+									title={title}
+									src={preview.src}
+									referrerPolicy="strict-origin-when-cross-origin"
+									allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+									allowFullScreen
+									onLoad={() => setLoaded(true)}
+									style={{
+										position: 'absolute',
+										inset: 0,
+										width: '100%',
+										height: '100%',
+										border: 0,
+										background: '#000',
+										opacity: loaded || !thumbnail ? 1 : 0,
+										transition: 'opacity 400ms ease',
+									}}
+								/>
+							)}
 						</div>
 					) : (
 						<div
@@ -205,10 +262,28 @@ export function PreviewModal({
 					<span style={{ fontSize: 11, color: OP.dim, letterSpacing: '0.06em' }}>
 						$ open {preview?.kind || 'external'}
 					</span>
+					<span style={{ display: 'flex', gap: 10, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+					{secondary && (
+						<a
+							href={secondary.href}
+							onClick={secondary.onClick}
+							style={{
+								fontFamily: OP.font,
+								fontSize: 13,
+								color: OP.fg,
+								padding: '8px 18px',
+								textDecoration: 'none',
+								letterSpacing: '0.08em',
+								border: `1px solid ${OP.rule2}`,
+							}}>
+							{secondary.label}
+						</a>
+					)}
 					<a
 						href={href}
 						target="_blank"
 						rel="noreferrer noopener"
+						onClick={onCtaClick}
 						style={{
 							fontFamily: OP.font,
 							fontSize: 13,
@@ -222,6 +297,7 @@ export function PreviewModal({
 						}}>
 						{t('common.confer')}
 					</a>
+					</span>
 				</footer>
 			</div>
 

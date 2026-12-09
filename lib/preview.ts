@@ -125,3 +125,29 @@ export function derivePreview(item: {
 
 	return null;
 }
+
+/**
+ * Versão "rodando sozinha" do preview, pra tocar mudo atrás da capa quando o
+ * mouse para em cima (ou o card fica no centro da tela no celular). Slides
+ * avançam sozinhos, vídeo toca sem som; o deck local abre como está.
+ * Canva, PDF, Spotify e README não têm modo mudo/automático: devolve null e
+ * a capa só ganha um zoom lento.
+ */
+export function autoplaySrc(preview: NormalizedPreview | null | undefined): string | null {
+	if (!preview) return null;
+	switch (preview.kind) {
+		case 'google-slides': {
+			const base = preview.src.split('?')[0];
+			return `${base}?start=true&loop=true&delayms=2500&rm=minimal`;
+		}
+		case 'youtube': {
+			const id = preview.src.split('/embed/')[1]?.split('?')[0];
+			if (!id) return null;
+			return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&controls=0&playsinline=1&loop=1&playlist=${id}&modestbranding=1&rel=0`;
+		}
+		case 'local-iframe':
+			return preview.src;
+		default:
+			return null;
+	}
+}

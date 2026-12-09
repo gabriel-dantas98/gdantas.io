@@ -25,8 +25,9 @@ interface OperatorPageProps {
 const DEFAULT_DESC = "Hey 👋 I'm Gabriel, a site reliability engineer";
 const DEFAULT_OG_IMAGE = 'https://gdantas.com.br/og/default.png';
 
-// Layout padrão das páginas Operator: NextSeo (OG + twitter + canonical) +
-// Head (theme-color) + header sticky + main + footer. Fontes vêm do
+// Moldura das páginas internas (visual da home v2): NextSeo (OG + twitter +
+// canonical) + Head + barra de progresso + header de vidro + main + footer
+// com contatos. A API fica estável: as páginas só passam title/active/children. Fontes vêm do
 // _document.tsx (carregam uma vez por origem). GSAP é carregado via
 // dynamic import no _app.tsx (lib/gsap-loader.ts), não mais via <Script> CDN.
 export function OperatorPage({
@@ -85,8 +86,7 @@ export function OperatorPage({
 					html, body { background: ${OP.bg}; scroll-behavior: smooth; }
 					body { font-family: ${OP.sans}; color: ${OP.fg}; margin: 0; }
 					@keyframes op-blink { 50% { opacity: 0 } }
-					.op-nav-link { transition: color 120ms ease; }
-					.op-nav-link:hover { color: ${OP.amber} !important; }
+					@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 				`}</style>
 			</Head>
 			{structuredData && <StructuredData data={structuredData} />}

@@ -121,6 +121,14 @@ for (const presentation of presentations) {
 	}
 	slugs.add(presentation.slug);
 	if (!presentation.event?.trim()) errors.push(`${presentation.slug}: event ausente`);
+	// Toda talk precisa de capa: é ela que aparece no catálogo, no carrossel e
+	// enquanto o embed carrega (ou quando ele falha).
+	const thumbnail = (presentation as { thumbnail?: string }).thumbnail;
+	if (!thumbnail?.startsWith('/talks/thumbs/')) {
+		errors.push(`${presentation.slug}: thumbnail ausente (esperado /talks/thumbs/<slug>.jpg)`);
+	} else if (!existsSync(path.join(process.cwd(), 'public', thumbnail))) {
+		errors.push(`${presentation.slug}: capa ${thumbnail} não existe em public/`);
+	}
 
 	for (const [locale, items] of [
 		['pt', pt.talks.items],

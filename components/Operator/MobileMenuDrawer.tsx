@@ -14,15 +14,22 @@ interface NavItem {
 interface MobileMenuDrawerProps {
 	items: NavItem[];
 	active?: string;
-	/** offset do topo do drawer (px) — esconde o header sticky atrás dele */
+	/** offset do topo do drawer (px) — deixa o header sticky visível acima dele */
 	topOffset?: number;
+	/** largura (px) a partir da qual o burger aparece. Tem que bater com o
+	 *  ponto em que quem monta o drawer esconde a nav desktop. */
+	collapseAt?: number;
 }
 
-// Burger button + overlay drawer responsivo. O overlay é montado via Portal em
-// document.body porque o <header> tem `backdrop-filter: blur` que cria
-// containing block pra position:fixed — sem portal o drawer fica preso dentro
-// do header (height = 48px em vez de viewport - top).
-export function MobileMenuDrawer({ items, active, topOffset = 49 }: MobileMenuDrawerProps) {
+// Burger + drawer em tela cheia. O overlay vai via Portal pro document.body
+// porque o <header> tem backdrop-filter, que vira containing block pra
+// position:fixed — sem portal o drawer fica preso na altura do header.
+export function MobileMenuDrawer({
+	items,
+	active,
+	topOffset = 57,
+	collapseAt = 900,
+}: MobileMenuDrawerProps) {
 	const router = useRouter();
 	const [open, setOpen] = useState(false);
 	const [mounted, setMounted] = useState(false);
@@ -38,9 +45,13 @@ export function MobileMenuDrawer({ items, active, topOffset = 49 }: MobileMenuDr
 	}, [router.events]);
 
 	useEffect(() => {
-		document.body.style.overflow = open ? 'hidden' : '';
+		if (!open) return;
+		document.body.style.overflow = 'hidden';
+		const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+		window.addEventListener('keydown', onKey);
 		return () => {
 			document.body.style.overflow = '';
+			window.removeEventListener('keydown', onKey);
 		};
 	}, [open]);
 
@@ -54,36 +65,50 @@ export function MobileMenuDrawer({ items, active, topOffset = 49 }: MobileMenuDr
 				left: 0,
 				right: 0,
 				bottom: 0,
-				background: 'rgba(17,14,27,0.98)',
-				backdropFilter: 'blur(8px)',
+				background: 'rgba(9,8,13,0.97)',
+				backdropFilter: 'blur(10px)',
+				WebkitBackdropFilter: 'blur(10px)',
 				zIndex: 30,
-				padding: '24px 28px',
+				padding: '20px 20px 40px',
 				overflowY: 'auto',
 				fontFamily: OP.font,
 			}}>
-			<div style={{ marginBottom: 20 }}>
+			<div
+				style={{
+					display: 'flex',
+					justifyContent: 'space-between',
+					alignItems: 'center',
+					marginBottom: 12,
+					fontSize: 12,
+					letterSpacing: '.14em',
+					color: OP.dim2,
+				}}>
+				<span>$ ls ~/</span>
 				<LangSwitcher />
 			</div>
-			<nav style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+			<nav style={{ display: 'flex', flexDirection: 'column' }}>
 				{items.map((l) => {
 					const isActive = active === l.href;
 					return (
 						<Link
 							key={l.href}
 							href={l.href}
+							aria-current={isActive ? 'page' : undefined}
 							onClick={() => setOpen(false)}
 							style={{
-								color: isActive ? OP.amber : OP.fg,
+								color: isActive ? OP.fg : OP.dim,
+								background: isActive ? 'rgba(244,242,248,0.05)' : 'transparent',
 								textDecoration: 'none',
-								fontFamily: OP.font,
-								fontSize: 18,
-								letterSpacing: '0.04em',
-								padding: '14px 4px',
-								borderBottom: `1px dashed ${OP.rule}`,
-								display: 'block',
+								fontSize: 20,
+								letterSpacing: '0.02em',
+								padding: '15px 8px',
+								borderBottom: `1px solid ${OP.rule}`,
+								display: 'flex',
+								alignItems: 'center',
+								gap: 12,
 							}}>
-							<span style={{ color: OP.dim, marginRight: 8 }}>
-								{isActive ? '▸' : '$'}
+							<span aria-hidden style={{ color: OP.amber, width: 14 }}>
+								{isActive ? '▸' : '›'}
 							</span>
 							{l.label}
 						</Link>
@@ -103,12 +128,13 @@ export function MobileMenuDrawer({ items, active, topOffset = 49 }: MobileMenuDr
 				className="op-nav-burger"
 				style={{
 					display: 'none',
-					background: 'transparent',
-					border: `1px solid ${OP.rule2}`,
+					background: open ? OP.amberWash : 'transparent',
+					border: `1px solid ${open ? OP.amberLine : OP.rule2}`,
+					borderRadius: 999,
 					color: OP.amber,
 					fontFamily: OP.font,
 					fontSize: 13,
-					padding: '6px 12px',
+					padding: '7px 14px',
 					letterSpacing: '0.08em',
 					cursor: 'pointer',
 					flexShrink: 0,
@@ -116,10 +142,10 @@ export function MobileMenuDrawer({ items, active, topOffset = 49 }: MobileMenuDr
 				{open ? '[ × ]' : '[ ≡ ]'}
 			</button>
 			{mounted && overlay && createPortal(overlay, document.body)}
-			{/* CSS responsivo viaja com o componente — não depende de quem o
-			   monta (OperatorHeader sticky vs topbar bespoke da home). */}
+			{/* CSS responsivo viaja com o componente: vale pra moldura das
+			   páginas internas e pra topbar bespoke da home. */}
 			<style jsx global>{`
-				@media (max-width: 720px) {
+				@media (max-width: ${collapseAt}px) {
 					.op-nav-burger {
 						display: inline-block !important;
 					}

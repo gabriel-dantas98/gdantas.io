@@ -3,6 +3,8 @@ const { withAxiom } = require('next-axiom');
 
 // frame-src 'self' + media-src 'self' blob: liberam o deck self-hosted
 // em /talks/sre-day-2026/deck/ (iframe na página da talk + vídeo da demo).
+// Este header só vale no `yarn dev`/`yarn start`: o GitHub Pages ignora
+// headers(). us-assets.i.posthog.com carrega recorder, surveys e web vitals.
 const ContentSecurityPolicy = `
   child-src *.google.com streamable.com *.youtube.com *.youtube-nocookie.com *.spotify.com *.canva.com;
   connect-src *;
@@ -10,10 +12,10 @@ const ContentSecurityPolicy = `
   font-src 'self' *.gstatic.com data:;
   img-src * blob: data:;
   media-src 'self' blob:;
-  script-src 'self' 'unsafe-eval' 'unsafe-inline' data: cdn.splitbee.io;
+  script-src 'self' 'unsafe-eval' 'unsafe-inline' data: cdn.splitbee.io us-assets.i.posthog.com;
   style-src 'self' 'unsafe-inline' *.googleapis.com;
   worker-src 'self' 'unsafe-inline' blob:;
-  frame-src 'self' *.youtube.com *.youtube-nocookie.com *.spotify.com *.canva.com *.google.com;
+  frame-src 'self' gabriel-dantas98.github.io *.youtube.com *.youtube-nocookie.com *.spotify.com *.canva.com *.google.com;
 `;
 
 /**
