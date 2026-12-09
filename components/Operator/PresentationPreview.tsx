@@ -4,7 +4,7 @@ import { MDXRemote } from 'next-mdx-remote';
 import { Elements as BlogElements } from '~/components/Blog/Styles';
 import { useT } from '~/lib/i18n';
 import type { PresentationItem } from '~/lib/presentations-static-props';
-import { derivePreview } from '~/lib/preview';
+import { derivePreview, previewLabel } from '~/lib/preview';
 import { deckAutoAdvance, trackAutoplay } from './CoverAutoplay';
 import { TalkCover } from './TalkCover';
 import { OP } from './tokens';
@@ -152,7 +152,7 @@ export function PresentationPreview({
 					textOverflow: 'ellipsis',
 					whiteSpace: 'nowrap',
 				}}>
-				~/talks/{slug} · {presentation.preview.type}
+				~/talks/{slug} · {previewLabel(presentation.preview.type)}
 			</span>
 			{original && (
 				<a

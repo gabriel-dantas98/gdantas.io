@@ -1,3 +1,4 @@
+import { previewLabel } from '../lib/preview';
 import { createHash } from 'crypto';
 import { deflateSync } from 'zlib';
 
@@ -7,16 +8,6 @@ export const TALK_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
 const RENDERER_VERSION = 2;
 const SITE_HOST = 'GDANTAS.COM.BR';
 
-// O tipo de preview é detalhe interno (local-iframe, google-slides…); na imagem
-// social vira o formato que a pessoa vai encontrar ao abrir.
-const PREVIEW_LABEL: Record<string, string> = {
-	'local-iframe': 'deck',
-	'google-slides': 'slides',
-	canva: 'slides',
-	pdf: 'slides / pdf',
-	youtube: 'video',
-	spotify: 'podcast',
-};
 
 interface TalkImagePresentation {
 	slug: string;
@@ -268,7 +259,7 @@ export function renderTalkOgPixels(source: TalkImageSource) {
 	canvas.rect(126, 82, 10, 10, hexColor('#7fb886'));
 	const isDefault = source.slug === DEFAULT_SOCIAL_IMAGE_SOURCE.slug;
 	canvas.text(isDefault ? SITE_HOST : `${SITE_HOST} / TALKS`, 164, 78, 3, dim);
-	canvas.text(PREVIEW_LABEL[source.previewType] || source.previewType, 82, 132, 3, accent);
+	canvas.text(previewLabel(source.previewType), 82, 132, 3, accent);
 
 	const titleLines = wrapText(source.title, 34, 5);
 	for (let index = 0; index < titleLines.length; index += 1) {

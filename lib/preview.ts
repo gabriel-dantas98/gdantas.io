@@ -151,3 +151,15 @@ export function autoplaySrc(preview: NormalizedPreview | null | undefined): stri
 			return null;
 	}
 }
+
+/** O formato que a pessoa encontra ao abrir, no lugar do tipo interno do preview. */
+export const PREVIEW_LABEL: Record<string, string> = {
+	'local-iframe': 'deck',
+	'google-slides': 'slides',
+	canva: 'slides',
+	pdf: 'slides / pdf',
+	youtube: 'video',
+	spotify: 'podcast',
+};
+
+export const previewLabel = (type: string) => PREVIEW_LABEL[type] || type;
