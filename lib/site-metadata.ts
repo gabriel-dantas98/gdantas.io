@@ -34,3 +34,14 @@ export function alternateUrls(path: string): AlternateUrl[] {
 		{ hrefLang: 'x-default', href: canonicalUrl(ptPath) },
 	];
 }
+
+/**
+ * Descrição pra meta/OG: buscadores cortam em ~160 caracteres, então corta
+ * antes, na última palavra inteira, com reticências.
+ */
+export function metaDescription(text: string, max = 160): string {
+	const clean = text.replace(/\s+/g, ' ').trim();
+	if (clean.length <= max) return clean;
+	const cut = clean.slice(0, max - 1);
+	return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,.;:—–-]+$/, '')}…`;
+}

@@ -4,7 +4,9 @@ import { useRouter } from 'next/router';
 import type { ComponentProps } from 'react';
 
 import { detectLocaleFromPath } from './i18n';
-import { alternateUrls, canonicalUrl } from './site-metadata';
+import { OP } from '~/components/Operator/tokens';
+
+import { alternateUrls, canonicalUrl, metaDescription } from './site-metadata';
 
 const SITE_NAME = 'gdantas';
 const OG_IMAGE = 'https://gdantas.com.br/og/default.png';
@@ -63,7 +65,7 @@ export function useSeoProps(
 	const locale = detectLocaleFromPath(router.asPath);
 	const copy = COPY[locale];
 	const title = props.title || copy.title;
-	const description = props.description || copy.description;
+	const description = metaDescription(props.description || copy.description);
 	const canonical = canonicalUrl(router.asPath);
 
 	return {
@@ -87,12 +89,17 @@ export function useSeoProps(
 				},
 			],
 		},
+		twitter: { cardType: 'summary_large_image' },
 		languageAlternates: alternateUrls(router.asPath),
 		additionalMetaTags: [
 			{ name: 'keywords', content: copy.keywords.join(', ') },
 			{ name: 'author', content: 'Gabriel Dantas' },
 			{ name: 'application-name', content: SITE_NAME },
-			{ name: 'theme-color', content: '#0b0a13' },
+			{ name: 'theme-color', content: OP.bg },
+			{ name: 'twitter:title', content: title },
+			{ name: 'twitter:description', content: description },
+			{ name: 'twitter:image', content: OG_IMAGE },
+			{ name: 'twitter:image:alt', content: title },
 			{ name: 'color-scheme', content: 'dark' },
 			{
 				name: 'robots',

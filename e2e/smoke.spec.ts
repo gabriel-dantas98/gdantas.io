@@ -240,8 +240,8 @@ const SEMANTIC_ROUTES: SemanticRouteCase[] = [
 		{
 			path: '/about',
 			title: 'gdantas ─ cat ~/.about',
-			ptDescription: 'Quem é o operador. SRE, plataforma, Backstage, AI ops.',
-			enDescription: 'Meet the operator: SRE, platform engineering, Backstage and AI ops.',
+			ptDescription: 'Quem é o operador por trás do terminal: Gabriel Dantas, SRE e platform engineer. Backstage, Kubernetes, AI ops e comunidade.',
+			enDescription: "Who's behind the terminal: Gabriel Dantas, SRE and platform engineer. Backstage, Kubernetes, AI ops and community.",
 		},
 		{
 			path: '/timeline',
@@ -260,8 +260,8 @@ const SEMANTIC_ROUTES: SemanticRouteCase[] = [
 		{
 			path: '/presentations',
 			title: 'gdantas ─ presentations',
-			ptDescription: 'Apresentações com preview embeddado — slides, vídeos, podcasts.',
-			enDescription: 'Presentations with embedded previews — slides, videos and podcasts.',
+			ptDescription: 'Apresentações com preview embutido: slides, vídeos e podcasts sobre plataforma, Backstage, SRE e AI ops, direto no navegador.',
+			enDescription: 'Presentations with embedded previews: slides, videos and podcasts on platform engineering, Backstage, SRE and AI ops, right in the browser.',
 		},
 		{
 			path: '/presentation',
@@ -304,8 +304,8 @@ const SEMANTIC_ROUTES: SemanticRouteCase[] = [
 		{
 			path: '/status',
 			title: 'gdantas ─ systemctl status',
-			ptDescription: 'Status do operador — Lanyard / Discord presence.',
-			enDescription: 'Operator status — Lanyard / Discord presence.',
+			ptDescription: 'Status do operador em tempo real, puxado da presença no Discord via Lanyard: o que está rodando agora.',
+			enDescription: "Live operator status, pulled from Discord presence via Lanyard: what's running right now.",
 		},
 	].flatMap((route) => {
 		const ptCanonical = `${SITE_URL}${route.path}`;

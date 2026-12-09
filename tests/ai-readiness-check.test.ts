@@ -78,7 +78,7 @@ test('fails a route with a missing description', () => {
 	replace(
 		outDir,
 		'about.html',
-		'<meta name="description" content="Quem é o operador. SRE, plataforma, Backstage, AI ops.">',
+		'<meta name="description" content="Quem é o operador por trás do terminal: Gabriel Dantas, SRE e platform engineer. Backstage, Kubernetes, AI ops e comunidade.">',
 		'',
 	);
 	assertOnlyFailure(outDir, 'html:metadata', /\/about.*description.*missing/i);

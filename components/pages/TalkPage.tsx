@@ -70,7 +70,10 @@ function TalkPageInner({ presentation }: TalkPageProps) {
 	return (
 		<OperatorPage
 			title={`${copy.title} ─ gdantas`}
-			description={copy.description}
+			description={
+				// Descrição curta demais pra busca ganha o título da talk na frente.
+				copy.description.length < 90 ? `${copy.title}: ${copy.description}` : copy.description
+			}
 			active="/talks"
 			openGraphType="article"
 			socialImage={socialImage}

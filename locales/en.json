@@ -27,7 +27,7 @@
 		},
 		"about": {
 			"title": "gdantas ─ cat ~/.about",
-			"description": "Meet the operator: SRE, platform engineering, Backstage and AI ops."
+			"description": "Who's behind the terminal: Gabriel Dantas, SRE and platform engineer. Backstage, Kubernetes, AI ops and community."
 		},
 		"doctrine": {
 			"title": "gdantas ─ cat ~/.doctrine",
@@ -47,7 +47,7 @@
 		},
 		"presentations": {
 			"title": "gdantas ─ presentations",
-			"description": "Presentations with embedded previews — slides, videos and podcasts."
+			"description": "Presentations with embedded previews: slides, videos and podcasts on platform engineering, Backstage, SRE and AI ops, right in the browser."
 		},
 		"projects": {
 			"title": "gdantas ─ kubectl get projects",
@@ -59,7 +59,7 @@
 		},
 		"status": {
 			"title": "gdantas ─ systemctl status",
-			"description": "Operator status — Lanyard / Discord presence."
+			"description": "Live operator status, pulled from Discord presence via Lanyard: what's running right now."
 		},
 		"talks": {
 			"title": "Talks · Gabriel Dantas",
