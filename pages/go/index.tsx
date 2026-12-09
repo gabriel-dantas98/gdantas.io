@@ -1,9 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import type { GetStaticProps } from 'next';
+import posthog from 'posthog-js';
 
-import { OP, Sec, Prompt, OperatorPage, useReveal } from '~/components/Operator';
+import { OP, OperatorPage, useReveal } from '~/components/Operator';
+import { PageHero } from '~/components/Work';
 import { useT } from '~/lib/i18n';
 import { loadShortcuts, type Shortcut } from '~/lib/shortcuts';
+
+// Índice do encurtador: um "resolver" à esquerda (digita o slug e vê a
+// resposta do redirect) e a tabela do YAML à direita. O redirect em si mora
+// em pages/go/[slug].tsx e não muda.
 
 interface GoIndexProps {
 	shortcuts: Shortcut[];
@@ -18,124 +24,280 @@ export const getStaticProps: GetStaticProps<GoIndexProps> = async () => {
 	return { props: { shortcuts } };
 };
 
+const isExternal = (u: string) => /^https?:\/\//.test(u);
+
 export default function GoIndexPage({ shortcuts }: GoIndexProps) {
 	const t = useT();
-	const ref = useReveal({ stagger: 0.04, y: 14 });
-	const isExternal = (u: string) => /^https?:\/\//.test(u);
+	const k = (key: string) => t(`workV2.go.${key}`);
+	const [query, setQuery] = useState(shortcuts[0]?.slug ?? '');
+	const [copied, setCopied] = useState<string | null>(null);
+	const listRef = useReveal({ stagger: 0.04, y: 12, scroll: true });
+
+	const slug = query.trim().toLowerCase();
+	const hit = shortcuts.find((s) => s.slug === slug);
+
+	const copy = async (s: Shortcut) => {
+		try {
+			await navigator.clipboard.writeText(`https://gdantas.com.br/go/${s.slug}`);
+			setCopied(s.slug);
+			window.setTimeout(() => setCopied((c) => (c === s.slug ? null : c)), 1400);
+		} catch {
+			// clipboard bloqueado: sem feedback, o link continua visível.
+		}
+		posthog.capture('shortcut_copied', { slug: s.slug });
+	};
 
 	return (
-		<OperatorPage
-			title="gdantas ─ ls ~/.shortcuts"
-			description="URL shortener as code · /go/<slug>"
-			noIndex
-			active="/go">
-			<div ref={ref}>
-				<Sec
-					label={t('go.section.label')}
-					title={t('go.section.title')}
-					sub={t('go.section.sub')}
-				/>
+		<OperatorPage title="gdantas ─ /go" description={k('lead')} noIndex active="/go">
+			<PageHero eyebrow={k('eyebrow')} titlePre={k('titlePre')} titleEm={k('titleEm')} lead={k('lead')} />
 
-				<div
-					className="op-go-card"
-					style={{
-						marginTop: 28,
-						border: `1px solid ${OP.rule}`,
-						background: 'rgba(17,14,27,0.65)',
-						padding: '22px 28px',
-						fontFamily: OP.font,
-						fontSize: 13,
-						color: OP.fg,
-						overflow: 'hidden',
-					}}>
-					<div
-						className="op-go-head"
-						style={{
-							display: 'grid',
-							gridTemplateColumns: '110px 1fr 60px',
-							gap: 16,
-							fontSize: 11,
-							color: OP.dim,
-							letterSpacing: '0.08em',
-							paddingBottom: 10,
-							borderBottom: `1px dashed ${OP.rule2}`,
-						}}>
-						<span>{t('go.colSlug')}</span>
-						<span>{t('go.colLabel')}</span>
-						<span style={{ textAlign: 'right' }}>↗</span>
+			<div className="go-layout">
+				<aside className="go-side">
+					<div className="go-term">
+						<div className="go-term-bar">$ curl -sI gdantas.com.br/go/…</div>
+						<label className="go-input">
+							<span style={{ color: OP.dim2 }}>/go/</span>
+							<input
+								value={query}
+								onChange={(e) => setQuery(e.target.value)}
+								onBlur={() => slug && posthog.capture('shortcut_resolved', { slug, found: !!hit })}
+								placeholder={k('probePlaceholder')}
+								aria-label={k('probe')}
+								spellCheck={false}
+								autoCapitalize="off"
+							/>
+						</label>
+						<pre className="go-resp" aria-live="polite">
+							{!slug ? (
+								<span style={{ color: OP.dim2 }}>{k('probeHint')}</span>
+							) : hit ? (
+								<>
+									<span style={{ color: OP.ok }}>HTTP/2 200</span>
+									{'\n'}
+									<span style={{ color: OP.dim2 }}>meta refresh: </span>0; url=
+									<span style={{ color: OP.amber }}>{hit.url}</span>
+									{'\n'}
+									<span style={{ color: OP.dim2 }}># {hit.label ?? hit.slug}</span>
+								</>
+							) : (
+								<>
+									<span style={{ color: OP.pagerText }}>HTTP/2 404</span>
+									{'\n'}
+									<span style={{ color: OP.dim2 }}># {k('notFound')}</span>
+								</>
+							)}
+						</pre>
 					</div>
+					<div className="go-how">
+						<div className="go-how-h">{k('howTitle')}</div>
+						<pre>{`- slug: ${slug && !hit && /^[a-z0-9][a-z0-9-]{0,32}$/.test(slug) ? slug : 'meu-atalho'}\n  url: https://…\n  label: opcional`}</pre>
+						<p>{k('howBody')}</p>
+					</div>
+				</aside>
 
+				<ul ref={listRef as unknown as React.Ref<HTMLUListElement>} className="go-list">
 					{shortcuts.map((s) => (
-						<a
-							key={s.slug}
-							href={`/go/${s.slug}`}
-							{...(isExternal(s.url)
-								? {}
-								: {})}
-							className="op-go-row"
-							style={{
-								display: 'grid',
-								gridTemplateColumns: '110px 1fr 60px',
-								gap: 16,
-								padding: '12px 0',
-								borderBottom: `1px dashed ${OP.rule}`,
-								alignItems: 'center',
-								textDecoration: 'none',
-								color: OP.fg,
-							}}>
-							<span style={{ color: OP.amber }}>/go/{s.slug}</span>
-							<span>
-								<div style={{ color: OP.fg }}>{s.label || s.url}</div>
-								{s.label && (
-									<div
-										style={{
-											color: OP.dim,
-											fontSize: 11,
-											marginTop: 2,
-											overflow: 'hidden',
-											textOverflow: 'ellipsis',
-											whiteSpace: 'nowrap',
-										}}>
-										{s.url}
-									</div>
-								)}
+						<li key={s.slug} className={s.slug === slug ? 'is-on' : ''}>
+							<a
+								href={`/go/${s.slug}`}
+								className="go-row"
+								onMouseEnter={() => setQuery(s.slug)}
+								onFocus={() => setQuery(s.slug)}
+								onClick={() => posthog.capture('shortcut_clicked', { slug: s.slug })}>
+								<span className="go-slug">/go/{s.slug}</span>
+								<span className="go-label">{s.label ?? s.url}</span>
+								<span className="go-url">{s.url}</span>
+							</a>
+							<span className="go-kind" style={{ color: isExternal(s.url) ? OP.dim : OP.ok }}>
+								{isExternal(s.url) ? k('external') : k('internal')}
 							</span>
-							<span
-								style={{
-									textAlign: 'right',
-									color: isExternal(s.url) ? OP.violet : OP.ok,
-									fontSize: 12,
-								}}>
-								{isExternal(s.url) ? 'ext' : 'int'}
-							</span>
-						</a>
+							<button type="button" className="go-copy" onClick={() => copy(s)}>
+								{copied === s.slug ? `✓ ${k('copied')}` : k('copy')}
+							</button>
+						</li>
 					))}
-
-					<div style={{ marginTop: 14, color: OP.dim, fontSize: 12 }}>
-						{t('go.footerPromptPre')}{' '}
-						<span style={{ color: OP.amber }}>
-							{shortcuts.length} {t('go.footerEntries')}
-						</span>{' '}
-						{t('go.footerNote')}
-					</div>
-				</div>
-
-				<div style={{ marginTop: 28, fontSize: 13 }}>
-					<Prompt path="~/.shortcuts">cat data/shortcuts.yaml</Prompt>
-				</div>
+					<li className="go-count">
+						<span style={{ color: OP.amber }}>{shortcuts.length}</span> {k('count')} · data/shortcuts.yaml
+					</li>
+				</ul>
 			</div>
 
-			<style jsx global>{`
-				@media (max-width: 640px) {
-					.op-go-card {
-						padding: 18px 16px !important;
+			<style jsx>{`
+				.go-layout {
+					display: grid;
+					grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+					gap: 40px;
+					align-items: start;
+				}
+				.go-side {
+					position: sticky;
+					top: 88px;
+					display: grid;
+					gap: 16px;
+				}
+				.go-term {
+					border: 1px solid ${OP.rule2};
+					border-radius: 8px;
+					background: ${OP.bg};
+					overflow: hidden;
+				}
+				.go-term-bar {
+					padding: 10px 14px;
+					background: ${OP.bg3};
+					border-bottom: 1px solid ${OP.rule};
+					font-family: ${OP.font};
+					font-size: 12px;
+					color: ${OP.dim};
+				}
+				.go-input {
+					display: flex;
+					align-items: center;
+					gap: 2px;
+					margin: 14px;
+					padding: 10px 12px;
+					border: 1px solid ${OP.amberLine};
+					font-family: ${OP.font};
+					font-size: 16px;
+				}
+				.go-input input {
+					flex: 1;
+					min-width: 0;
+					background: transparent;
+					border: 0;
+					outline: none;
+					color: ${OP.amber};
+					font: inherit;
+				}
+				.go-resp {
+					margin: 0;
+					min-height: 92px;
+					padding: 0 14px 16px;
+					font-family: ${OP.font};
+					font-size: 12.5px;
+					line-height: 1.8;
+					color: ${OP.codeFg};
+					white-space: pre-wrap;
+					overflow-wrap: anywhere;
+				}
+				.go-how {
+					padding: 18px;
+					border-left: 2px solid ${OP.amber};
+					background: ${OP.amberWash};
+				}
+				.go-how-h {
+					font-family: ${OP.font};
+					font-size: 11px;
+					letter-spacing: 0.14em;
+					text-transform: uppercase;
+					color: ${OP.amber};
+				}
+				.go-how pre {
+					margin: 10px 0 0;
+					font-family: ${OP.font};
+					font-size: 12px;
+					line-height: 1.6;
+					color: ${OP.codeFg};
+					white-space: pre-wrap;
+				}
+				.go-how p {
+					margin: 10px 0 0;
+					font-family: ${OP.sans};
+					font-size: 14px;
+					line-height: 1.55;
+					color: ${OP.dim};
+				}
+				.go-list {
+					list-style: none;
+					margin: 0;
+					padding: 0;
+					border-top: 1px solid ${OP.rule2};
+				}
+				.go-list li {
+					display: grid;
+					grid-template-columns: minmax(0, 1fr) auto auto;
+					gap: 14px;
+					align-items: center;
+					padding: 0 12px 0 0;
+					border-bottom: 1px solid ${OP.rule};
+					transition: background 140ms ease;
+				}
+				.go-list li.is-on {
+					background: ${OP.bg2};
+				}
+				.go-row {
+					display: grid;
+					grid-template-columns: 170px minmax(0, 1fr);
+					gap: 4px 16px;
+					padding: 16px 12px;
+					text-decoration: none;
+					min-width: 0;
+				}
+				.go-slug {
+					grid-row: span 2;
+					font-family: ${OP.font};
+					font-size: 15px;
+					color: ${OP.amber};
+				}
+				.go-label {
+					font-family: ${OP.sans};
+					font-size: 15px;
+					color: ${OP.fg};
+					overflow-wrap: anywhere;
+				}
+				.go-url {
+					font-family: ${OP.font};
+					font-size: 11.5px;
+					color: ${OP.dim2};
+					overflow-wrap: anywhere;
+				}
+				.go-kind {
+					font-family: ${OP.font};
+					font-size: 11px;
+				}
+				.go-copy {
+					min-height: 32px;
+					padding: 4px 12px;
+					font-family: ${OP.font};
+					font-size: 11.5px;
+					color: ${OP.dim};
+					background: transparent;
+					border: 1px solid ${OP.rule2};
+					border-radius: 999px;
+					cursor: pointer;
+				}
+				.go-copy:hover,
+				.go-copy:focus-visible {
+					color: ${OP.amber};
+					border-color: ${OP.amberLine};
+				}
+				.go-list li.go-count {
+					display: block;
+					padding: 16px 12px;
+					border-bottom: 0;
+					font-family: ${OP.font};
+					font-size: 12.5px;
+					color: ${OP.dim};
+				}
+				@media (max-width: 860px) {
+					.go-layout {
+						grid-template-columns: minmax(0, 1fr);
 					}
-					.op-go-head {
-						display: none !important;
+					.go-side {
+						position: static;
 					}
-					.op-go-row {
-						grid-template-columns: 1fr !important;
-						gap: 4px !important;
+				}
+				@media (max-width: 560px) {
+					.go-list li {
+						grid-template-columns: minmax(0, 1fr) auto;
+					}
+					.go-kind {
+						display: none;
+					}
+					.go-row {
+						grid-template-columns: minmax(0, 1fr);
+					}
+					.go-slug {
+						grid-row: auto;
 					}
 				}
 			`}</style>

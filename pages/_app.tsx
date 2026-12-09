@@ -6,7 +6,6 @@ import { ThemeProvider } from 'next-themes';
 import { useEffectOnce, useEvent } from 'react-use';
 import { useRouter } from 'next/router';
 
-import 'inter-ui/inter.css';
 import 'nprogress/nprogress.css';
 import 'windi.css';
 
@@ -15,6 +14,7 @@ import { buildAiReferralEvent } from '~/lib/ai-referrals';
 import { ensureGsap } from '~/lib/gsap-loader';
 import { fontVars } from '~/lib/fonts';
 import { I18nProvider, detectLocaleFromPath, withLocale } from '~/lib/i18n';
+import { registerWebMcpTools } from '~/lib/webmcp';
 import { Theme } from '~/types';
 
 NProgress.configure({
@@ -53,6 +53,9 @@ export default function App({ Component, pageProps }: AppProps) {
 		// Chamado uma vez aqui; hooks Operator esperam window.gsap via retry.
 		ensureGsap();
 
+		// WebMCP: ferramentas do site pra agents no navegador (no-op sem suporte).
+		registerWebMcpTools();
+
 		// i18n: na 1ª visita sem preferência salva, se o browser prefere EN e
 		// o usuário caiu numa rota PT, manda pro mirror /en/<path>. Preferência
 		// explícita no LangSwitcher grava localStorage.lang e essa detecção
@@ -87,6 +90,9 @@ export default function App({ Component, pageProps }: AppProps) {
 				capture_exceptions: true,
 				person_profiles: 'identified_only',
 				debug: process.env.NODE_ENV === 'development',
+				// Fora do domínio de produção (localhost, preview) nada é enviado,
+				// pra não misturar tráfego de dev nos dados do site.
+				opt_out_capturing_by_default: !window.location.hostname.endsWith('gdantas.com.br'),
 			},
 		);
 

@@ -7,6 +7,8 @@ export interface TalkSummary {
 	description: string;
 	date?: string;
 	location?: string;
+	/** Capa da talk (`/talks/thumbs/<slug>.jpg`). */
+	thumbnail?: string;
 	kind: TalkKind;
 }
 

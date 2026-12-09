@@ -1,10 +1,13 @@
+import { previewLabel } from '../lib/preview';
 import { createHash } from 'crypto';
 import { deflateSync } from 'zlib';
 
 export const TALK_OG_WIDTH = 1200;
 export const TALK_OG_HEIGHT = 630;
 export const TALK_SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
-const RENDERER_VERSION = 1;
+const RENDERER_VERSION = 2;
+const SITE_HOST = 'GDANTAS.COM.BR';
+
 
 interface TalkImagePresentation {
 	slug: string;
@@ -29,7 +32,7 @@ export const DEFAULT_SOCIAL_IMAGE_SOURCE: TalkImageSource = {
 	title: 'Platform engineering, DevEx e sistemas que ajudam times a entregar melhor',
 	date: '',
 	location: 'Osasco / Sao Paulo / BR',
-	previewType: 'platform engineer',
+	previewType: 'platform engineer / devex',
 	color: '#dea627',
 };
 
@@ -238,11 +241,12 @@ export function talkImageSourceHash(source: TalkImageSource) {
 }
 
 export function renderTalkOgPixels(source: TalkImageSource) {
-	const background: [number, number, number] = [17, 14, 27];
-	const panel: [number, number, number] = [26, 21, 40];
-	const foreground: [number, number, number] = [248, 248, 249];
-	const dim: [number, number, number] = [160, 151, 181];
-	const rule: [number, number, number] = [54, 46, 72];
+	// Paleta do design system Operator (components/Operator/tokens.ts).
+	const background = hexColor('#09080d');
+	const panel = hexColor('#111018');
+	const foreground = hexColor('#f4f2f8');
+	const dim = hexColor('#a39fb0');
+	const rule = hexColor('#24222c');
 	const accent = hexColor(source.color);
 	const canvas = new Canvas(background);
 
@@ -250,11 +254,12 @@ export function renderTalkOgPixels(source: TalkImageSource) {
 	for (let y = 0; y < TALK_OG_HEIGHT; y += 40) canvas.rect(0, y, TALK_OG_WIDTH, 1, rule);
 	canvas.rect(48, 42, 1104, 546, panel);
 	canvas.rect(48, 42, 1104, 4, accent);
-	canvas.rect(82, 82, 10, 10, [224, 78, 78]);
-	canvas.rect(104, 82, 10, 10, [222, 166, 39]);
-	canvas.rect(126, 82, 10, 10, [127, 184, 134]);
-	canvas.text('GDANTAS.IO / TALKS', 164, 78, 3, dim);
-	canvas.text(source.previewType, 82, 132, 3, accent);
+	canvas.rect(82, 82, 10, 10, hexColor('#c83ea7'));
+	canvas.rect(104, 82, 10, 10, hexColor('#dea627'));
+	canvas.rect(126, 82, 10, 10, hexColor('#7fb886'));
+	const isDefault = source.slug === DEFAULT_SOCIAL_IMAGE_SOURCE.slug;
+	canvas.text(isDefault ? SITE_HOST : `${SITE_HOST} / TALKS`, 164, 78, 3, dim);
+	canvas.text(previewLabel(source.previewType), 82, 132, 3, accent);
 
 	const titleLines = wrapText(source.title, 34, 5);
 	for (let index = 0; index < titleLines.length; index += 1) {
@@ -264,7 +269,13 @@ export function renderTalkOgPixels(source: TalkImageSource) {
 	const meta = [source.date, source.location].filter(Boolean).join(' / ');
 	if (meta) canvas.text(meta, 82, 500, 3, dim);
 	canvas.rect(82, 548, 1036, 1, rule);
-	canvas.text(`GD@PLATFORM:~/TALKS/${source.slug}$ SHARE`, 82, 566, 2, accent);
+	canvas.text(
+		isDefault ? 'GD@PLATFORM:~$ CAT README' : `GD@PLATFORM:~/TALKS/${source.slug}$ OPEN`,
+		82,
+		566,
+		2,
+		accent,
+	);
 
 	return canvas.pixels;
 }

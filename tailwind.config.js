@@ -36,7 +36,7 @@ module.exports = {
 				},
 			},
 			fontFamily: {
-				inter: ['Inter', ...defaultTheme.fontFamily.sans],
+				inter: ['var(--font-sans)', ...defaultTheme.fontFamily.sans],
 			},
 		},
 	},

@@ -11,6 +11,9 @@
 - [Projects](https://gdantas.com.br/projects): public repositories and experiments.
 - [Writing](https://gdantas.com.br/writing): published technical writing.
 - [Timeline](https://gdantas.com.br/timeline): public career timeline.
+- [Lab](https://gdantas.com.br/lab): interactive SLO, latency percentile and cardinality toys.
+- [CV](https://gdantas.com.br/cv): public résumé.
+- [Agents welcome](https://gdantas.com.br/agents): what this site publishes for agents and the house rules.
 
 ## English mirrors
 

@@ -1,7 +1,7 @@
 import dynamic from 'next/dynamic';
 import React from 'react';
 
-import { OperatorPage, Sec } from '~/components/Operator';
+import { OP, OperatorPage, Sec } from '~/components/Operator';
 import { I18nProvider, useI18n, useT, type Locale } from '~/lib/i18n';
 
 // @remotion/player só pode rodar no browser (acessa Web Audio + canvas).
@@ -15,10 +15,10 @@ const PresentationPlayer = dynamic(
 			<div
 				style={{
 					padding: 24,
-					border: '1px dashed rgba(248,248,249,0.18)',
+					border: `1px dashed ${OP.rule2}`,
 					borderRadius: 12,
-					color: '#a097b5',
-					fontFamily: 'var(--font-mono), ui-monospace, monospace',
+					color: OP.dim,
+					fontFamily: OP.font,
 				}}
 			>
 				booting…

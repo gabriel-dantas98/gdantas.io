@@ -153,6 +153,24 @@ Instrumentação PostHog é **first-class** no repo, não afterthought. Cada int
 
 `talk_clicked`, `talk_card_clicked`, `presentation_played`, `presentation_src_opened`, `project_clicked`, `writing_post_opened`, `link_clicked`, `cta_clicked`, `contact_link_clicked`.
 
+Home v2: `hero_cta_clicked`, `trajectory_item_clicked`, `trajectory_job_opened`, `trajectory_cta_clicked`, `community_item_clicked`.
+
+kubeaquarium na home: `kubeaquarium_demo_started` (`source`), `kubeaquarium_link_clicked` (`target`).
+
+Cena de resgate no manifesto (`components/Home/Rescue`): `rescue_scene_clicked` (`source`).
+
+Citações com fonte (`components/Home/Citation`): `citation_source_clicked` (`citation`, `author`).
+
+Agentes 3D fora do /lab (`components/Lab/AgentCameo`): `agent_cameo_clicked` (`agent`, `quirk`, `source`).
+
+Autoplay das capas de talk (`components/Operator/CoverAutoplay`): `talk_preview_autoplayed` (`slug`, `kind`, `trigger`).
+
+Lab: `lab_interaction_started` (`experiment`: `slo` | `latency` | `cardinality`, `source`), `lab_slo_adjusted`, `lab_latency_adjusted`, `lab_cardinality_toggled`, `lab_teaser_clicked`.
+
+Agents (`/agents`, rodapé, WebMCP em `lib/webmcp.ts`): `agent_resource_clicked` (`resource`), `agents_prompt_copied`, `footer_agents_clicked`, `webmcp_tool_called` (`tool`).
+
+A checagem de saúde do analytics (eventos zerados, localhost, CSP) está salva como skill `gdantas-analytics-health` no PostHog Skills Store.
+
 ## Commit / PR
 
 - Branches: `feat/<nome-kebab>`, `fix/<nome-kebab>`, `chore/<nome-kebab>`.
@@ -194,3 +212,13 @@ yarn start              # serve .next em 3000 (prod-like local)
 PORT=4040 yarn start    # serve em porta alternativa
 yarn ci                 # full CI local (install + i18n-check + build + export)
 ```
+
+## Shared engineering principles
+
+- Do not preserve backward compatibility. Remove obsolete paths instead of adding compatibility layers, fallbacks, or migrations.
+- Choose the simplest implementation that fully meets the current requirements. Avoid speculative abstractions, configuration, and indirection.
+- Grow the system in layers. Start from the smallest version that works end to end, and add each new capability on top of a product that already works. Never trade a working product for unfinished complexity.
+- Keep components modular and concerns clearly separated.
+- Prefer established, well-maintained libraries when they reduce overall complexity or improve reliability. Do not reimplement common functionality without a clear reason.
+- Lean on the dependencies already in the project before writing your own implementation or adding packages. Do not assume a library lacks a capability without checking its documentation and types.
+- Make architectural decisions for the long term. Do not accept a stopgap that only works for now and is meant to be replaced later.

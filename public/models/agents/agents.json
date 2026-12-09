@@ -1,0 +1,97 @@
+[
+	{
+		"name": "bugadeiro",
+		"order": 1,
+		"cubes": 24,
+		"bones": 8,
+		"label": "Bugadeiro",
+		"role": "bug-developer",
+		"blurb": "o que cria. Lupa pra achar o bug, chave pra consertar.",
+		"quirks": [
+			{
+				"name": "quirk_inspect",
+				"label": "inspecionar"
+			},
+			{
+				"name": "quirk_fix",
+				"label": "consertar"
+			}
+		]
+	},
+	{
+		"name": "vigia",
+		"order": 2,
+		"cubes": 20,
+		"bones": 9,
+		"label": "Vigia",
+		"role": "plantonista",
+		"blurb": "o que investiga. Café numa mão, pager no pulso, sirene na cabeça.",
+		"quirks": [
+			{
+				"name": "quirk_pager",
+				"label": "olhar o pager"
+			},
+			{
+				"name": "quirk_coffee",
+				"label": "tomar café"
+			}
+		]
+	},
+	{
+		"name": "grafos",
+		"order": 3,
+		"cubes": 21,
+		"bones": 8,
+		"label": "Grafos",
+		"role": "sre-observability",
+		"blurb": "observabilidade. O gráfico mora no peito, o gauge no pulso.",
+		"quirks": [
+			{
+				"name": "quirk_point",
+				"label": "apontar o gráfico"
+			},
+			{
+				"name": "quirk_gauge",
+				"label": "checar o gauge"
+			}
+		]
+	},
+	{
+		"name": "helm",
+		"order": 4,
+		"cubes": 35,
+		"bones": 9,
+		"label": "Helm",
+		"role": "sre",
+		"blurb": "o SRE. A cabeça é o leme; quando aperta, ele gira.",
+		"quirks": [
+			{
+				"name": "quirk_steer",
+				"label": "girar o leme"
+			},
+			{
+				"name": "quirk_wave",
+				"label": "acenar"
+			}
+		]
+	},
+	{
+		"name": "jeronimo",
+		"order": 5,
+		"cubes": 19,
+		"bones": 10,
+		"label": "Jerônimo",
+		"role": "sao-jeronimo",
+		"blurb": "o que lembra. Cabeça de livro aberto e um livrinho sempre à mão.",
+		"quirks": [
+			{
+				"name": "quirk_read",
+				"label": "ler"
+			},
+			{
+				"name": "quirk_eureka",
+				"label": "eureka"
+			}
+		]
+	}
+]

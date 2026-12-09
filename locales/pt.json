@@ -1,10 +1,10 @@
 {
 	"nav": {
+		"lab": "./lab",
 		"home": "./home",
 		"about": "./about",
 		"career": "./career",
 		"cv": "./cv",
-		"doctrine": "./doctrine",
 		"talks": "./talks",
 		"projects": "./projects",
 		"sidequests": "./sidequests",
@@ -17,7 +17,7 @@
 		"play": "./play ↗",
 		"preview": "./preview ↗",
 		"confer": "conferir ↗",
-		"previewUnavailable": "Preview indisponível pra esse formato — clica em \"Conferir\" pra abrir direto na fonte.",
+		"previewUnavailable": "Preview indisponível pra esse formato. Clica em \"Conferir\" pra abrir direto na fonte.",
 		"langSwitchLabel": "Mudar idioma"
 	},
 	"seo": {
@@ -27,7 +27,7 @@
 		},
 		"about": {
 			"title": "gdantas ─ cat ~/.about",
-			"description": "Quem é o operador. SRE, plataforma, Backstage, AI ops."
+			"description": "Quem é o operador por trás do terminal: Gabriel Dantas, SRE e platform engineer. Backstage, Kubernetes, AI ops e comunidade."
 		},
 		"doctrine": {
 			"title": "gdantas ─ cat ~/.doctrine",
@@ -47,7 +47,7 @@
 		},
 		"presentations": {
 			"title": "gdantas ─ presentations",
-			"description": "Apresentações com preview embeddado — slides, vídeos, podcasts."
+			"description": "Apresentações com preview embutido: slides, vídeos e podcasts sobre plataforma, Backstage, SRE e AI ops, direto no navegador."
 		},
 		"projects": {
 			"title": "gdantas ─ kubectl get projects",
@@ -59,19 +59,23 @@
 		},
 		"status": {
 			"title": "gdantas ─ systemctl status",
-			"description": "Status do operador — Lanyard / Discord presence."
+			"description": "Status do operador em tempo real, puxado da presença no Discord via Lanyard: o que está rodando agora."
 		},
 		"talks": {
-			"title": "gdantas ─ ls ~/talks",
-			"description": "Talks, podcasts e slides — engenharia de plataforma, Backstage, AI ops."
+			"title": "Talks · Gabriel Dantas",
+			"description": "Slides, vídeos e podcasts sobre Backstage, IDP, Platform Engineering, SRE e agentes de IA no Kubernetes. Dá pra assistir ou passar os slides aqui mesmo."
 		},
 		"timeline": {
-			"title": "gdantas ─ git log --career",
-			"description": "Commits da carreira — empresas, papéis e marcos."
+			"title": "gdantas ─ gh run view career",
+			"description": "A carreira como pipeline de CI/CD: empresas, papéis e o que cada fase destravou."
 		},
 		"writing": {
 			"title": "gdantas ─ tail -f ~/.writing",
 			"description": "Notas e posts publicados no medium/@_gdantas. AI ops, plataforma, observabilidade."
+		},
+		"agents": {
+			"title": "gdantas ─ agents são bem-vindos",
+			"description": "O que este site publica pra agents e assistentes lerem: llms.txt, skill, sitemap e as regras da casa."
 		}
 	},
 	"hero": {
@@ -85,11 +89,31 @@
 		"baseValue": "São Paulo, BR"
 	},
 	"sections": {
-		"topology": { "label": "01", "title": "kubectl get topology", "sub": "the platform as a graph" },
-		"stack": { "label": "02", "title": "cat ~/.stack", "sub": "o que tá rodando agora" },
-		"doctrine": { "label": "03", "title": "cat ~/.doctrine", "sub": "\"So Others May Live\"" },
-		"talks": { "label": "04", "title": "ls ~/talks", "sub": "recent · slides + video" },
-		"ping": { "label": "05", "title": "ping --help", "sub": "acha que consigo te ajudar a resolver algum desafio?" }
+		"topology": {
+			"label": "01",
+			"title": "kubectl get topology",
+			"sub": "the platform as a graph"
+		},
+		"stack": {
+			"label": "02",
+			"title": "cat ~/.stack",
+			"sub": "o que tá rodando agora"
+		},
+		"doctrine": {
+			"label": "03",
+			"title": "cat ~/.doctrine",
+			"sub": "\"So Others May Live\""
+		},
+		"talks": {
+			"label": "04",
+			"title": "ls ~/talks",
+			"sub": "recent · slides + video"
+		},
+		"ping": {
+			"label": "05",
+			"title": "ping --help",
+			"sub": "acha que consigo te ajudar a resolver algum desafio?"
+		}
 	},
 	"topology": {
 		"cluster": "CLUSTER · sa-east-1",
@@ -105,9 +129,9 @@
 		"manifestoP2Pre": "O primeiro time de plataforma em que trabalhei tinha o lema ",
 		"manifestoP2Amber": "\"So Others May Live\"",
 		"manifestoP2Post": ": fazemos coisas complexas pra que outros não precisem, vamos onde outros não iriam, pra fazer aquilo que não fariam — sem ninguém notar que a gente existe.",
-		"manifestoP3Pre": "Isso é exatamente o trabalho de plataforma — que no fundo se liga com toda a cultura DevOps. No fim do dia, o que eu mais gosto é ajudar outras pessoas de tecnologia a resolver problemas ",
+		"manifestoP3Pre": "Isso é exatamente o trabalho de plataforma, e no fundo ele se liga com toda a cultura DevOps. No fim do dia, o que eu mais gosto é ajudar outras pessoas de tecnologia a resolver problemas ",
 		"manifestoP3Amber": ":)",
-		"manifestoP4": "Em resumo: se conseguimos deixar o melhor caminho, com as melhores ferramentas, o mais fácil pra todos — nossa missão de plataforma está cumprida.",
+		"manifestoP4": "Se o melhor caminho, com as melhores ferramentas, for o mais fácil pra todos, a missão de plataforma tá cumprida.",
 		"sig": "— gd",
 		"sigDate": "last edited: today",
 		"roles": [
@@ -130,18 +154,18 @@
 	},
 	"ping": {
 		"chrome": "CHALLENGES.txt",
-		"intro": "Plataforma é trabalho coletivo. Se você quer trocar figurinha, levar uma talk pro seu time, ou tem um projeto que precisa de uma cabeça extra — a inbox tá aberta.",
+		"intro": "Plataforma é trabalho coletivo. Se você quer trocar figurinha, levar uma talk pro seu time ou tem um projeto precisando de uma cabeça extra, a inbox tá aberta.",
 		"prompt": "$ ping gd ↗",
 		"ctas": [
 			{
 				"tag": "— BENCHMARK",
 				"title": "trocar figurinha",
-				"desc": "papo sobre Engenharia de Plataforma / DevEx — como tá no seu time, o que funciona, o que dói."
+				"desc": "papo sobre Engenharia de Plataforma e DevEx: como tá no seu time, o que funciona e o que dói."
 			},
 			{
 				"tag": "— TALK",
 				"title": "levar uma talk",
-				"desc": "leve uma das minhas talks pro seu time ou evento — Backstage, IDP, AI ops, RAG, observabilidade."
+				"desc": "leve uma das minhas talks pro seu time ou evento: Backstage, IDP, AI ops, RAG, observabilidade."
 			},
 			{
 				"tag": "— BUILD",
@@ -151,8 +175,17 @@
 		]
 	},
 	"talks": {
-		"section": { "label": "01", "title": "ls ~/talks", "sub": "recent · slides + video + audio" },
-		"kinds": { "video": "VIDEO", "audio": "AUDIO", "slides": "SLIDES", "talk": "TALK" },
+		"section": {
+			"label": "01",
+			"title": "ls ~/talks",
+			"sub": "recent · slides + video + audio"
+		},
+		"kinds": {
+			"video": "VIDEO",
+			"audio": "AUDIO",
+			"slides": "SLIDES",
+			"talk": "TALK"
+		},
 		"detail": {
 			"back": "← todas as talks",
 			"open": "abrir conteúdo ↗",
@@ -264,7 +297,11 @@
 		}
 	},
 	"about": {
-		"section": { "label": "01", "title": "cat ~/.about", "sub": "quem é o operador" },
+		"section": {
+			"label": "01",
+			"title": "cat ~/.about",
+			"sub": "quem é o operador"
+		},
 		"imgLabel": "IMG · gd.jpg",
 		"subject": "SUBJECT · gabriel",
 		"shot": "F1.8 · SP/BR",
@@ -277,17 +314,39 @@
 		"p2Bold": "\"So Others May Live\"",
 		"p2Post": ". Plataforma é parecido. A gente faz o trabalho chato pra que o time de produto consiga fazer o trabalho deles sem tropeçar em yaml.",
 		"facts": [
-			{ "k": "$ uname", "v": "gdantas · platform engineer · devex" },
-			{ "k": "$ stack", "v": "k8s · aws · backstage · terraform/opentofu · argocd · cursor sdk · claude code api · langgraph · mcps · lgtm · OpenTelemetry · thanos" },
-			{ "k": "$ impact", "v": "−70% onboarding · IDP self-service · AI ops · RAG sobre infra" },
-			{ "k": "$ creds", "v": "Exam Contributor · Certified Backstage Associate" },
-			{ "k": "$ edu", "v": "FIAP · Eng. Comp + pós ML Eng + MBA AI Eng & Multi-agents" },
-			{ "k": "$ loc", "v": "Osasco · São Paulo · BR" }
+			{
+				"k": "$ uname",
+				"v": "gdantas · platform engineer · devex"
+			},
+			{
+				"k": "$ stack",
+				"v": "k8s · aws · backstage · terraform/opentofu · argocd · cursor sdk · claude code api · langgraph · mcps · lgtm · OpenTelemetry · thanos"
+			},
+			{
+				"k": "$ impact",
+				"v": "−70% onboarding · IDP self-service · AI ops · RAG sobre infra"
+			},
+			{
+				"k": "$ creds",
+				"v": "Exam Contributor · Certified Backstage Associate"
+			},
+			{
+				"k": "$ edu",
+				"v": "FIAP · Eng. Comp + pós ML Eng + MBA AI Eng & Multi-agents"
+			},
+			{
+				"k": "$ loc",
+				"v": "Osasco · São Paulo · BR"
+			}
 		],
 		"hobbies": "Fora do trabalho: pós em ML Eng, MBA em AI Eng + Multi-agents, curso de teologia pastoral. Monster de manga, um podcast na CPTM, uma partida de ARAM no final de sexta."
 	},
 	"sidequests": {
-		"section": { "label": "01", "title": "ls ~/.sidequests", "sub": "o que rola fora do horário comercial" },
+		"section": {
+			"label": "01",
+			"title": "ls ~/.sidequests",
+			"sub": "o que rola fora do horário comercial"
+		},
 		"footerPromptPre": "ls -l | wc -l →",
 		"footerEntries": "quests",
 		"footerNote": "· novos projetos aparecem aqui conforme vão saindo do papel",
@@ -320,7 +379,11 @@
 		]
 	},
 	"writing": {
-		"section": { "label": "01", "title": "tail -f ~/.writing", "sub": "notes · medium · published" },
+		"section": {
+			"label": "01",
+			"title": "tail -f ~/.writing",
+			"sub": "notes · medium · published"
+		},
 		"prompt": "curl medium.com/feed/@_gdantas | parse-rss",
 		"colDate": "DATE",
 		"colStatus": "STATUS",
@@ -335,7 +398,11 @@
 		"readmeBody": "Tudo aqui é puxado em tempo de build do feed RSS do medium/@_gdantas. Tópicos: AI ops, plataforma de dev, observabilidade, agentes pra incidente, RAG sobre infra. Cada post novo no Medium aparece nessa lista automaticamente."
 	},
 	"timeline": {
-		"section": { "label": "01", "title": "git log --career", "sub": "commits que importam" },
+		"section": {
+			"label": "01",
+			"title": "git log --career",
+			"sub": "commits que importam"
+		},
 		"head": "HEAD",
 		"footerPromptPre": "git log --oneline | wc -l →",
 		"footerCommits": "commits",
@@ -343,24 +410,44 @@
 		"closingPrompt": "git log --career --pretty=oneline"
 	},
 	"projects": {
-		"section": { "label": "01", "title": "kubectl get projects", "sub": "open source · side-projects · experimentos" },
+		"section": {
+			"label": "01",
+			"title": "kubectl get projects",
+			"sub": "open source · side-projects · experimentos"
+		},
 		"footerPromptPre": "kubectl get projects | wc -l →",
 		"footerPods": "pods",
 		"inspect": "./inspect ↗"
 	},
 	"links": {
-		"section": { "label": "01", "title": "ls ~/.links", "sub": "atalhos pros canais" },
-		"kinds": { "video": "VIDEO", "code": "CODE", "pro": "PRO", "write": "WRITE", "mail": "MAIL", "link": "LINK" },
+		"section": {
+			"label": "01",
+			"title": "ls ~/.links",
+			"sub": "atalhos pros canais"
+		},
+		"kinds": {
+			"video": "VIDEO",
+			"code": "CODE",
+			"pro": "PRO",
+			"write": "WRITE",
+			"mail": "MAIL",
+			"link": "LINK"
+		},
 		"footerPromptPre": "ls ~/.links | wc -l →",
 		"footerEntries": "entries"
 	},
 	"status": {
-		"section": { "label": "01", "title": "systemctl status", "sub": "discord presence + agora" }
+		"section": {
+			"label": "01",
+			"title": "systemctl status",
+			"sub": "discord presence + agora"
+		}
 	},
 	"footer": {
 		"prompt": "echo $SIGN",
 		"baseValue": "Osasco / São Paulo · BR",
-		"contactLabel": "./contact"
+		"contactLabel": "./contact",
+		"agents": "agents são bem-vindos"
 	},
 	"notFound": {
 		"prompt": "cat /var/log/access.log | grep 404",
@@ -381,7 +468,15 @@
 		"question": "should I deploy today?",
 		"checking": "consultando o oráculo…",
 		"fallback": "API offline — vai que dá certo",
-		"skipHint": "esc · click pra pular"
+		"skipHint": "esc · click pra pular",
+		"crew": {
+			"bugWait": "bora subir?",
+			"vigiaWait": "segura aí",
+			"bugYes": "manda!",
+			"vigiaYes": "pode ir",
+			"bugNo": "mas é só um hotfix…",
+			"vigiaNo": "NÃO."
+		}
 	},
 	"presentation": {
 		"header": {
@@ -423,10 +518,18 @@
 				"métrica preferida: tempo que outros ganharam sem perceber"
 			]
 		},
-		"talksScene": { "header": "$ ls ~/talks" },
-		"projectsScene": { "header": "$ ls ~/projects" },
-		"timelineScene": { "header": "$ git log --oneline ~/.career" },
-		"writingScene": { "header": "$ cat ~/writing | head" },
+		"talksScene": {
+			"header": "$ ls ~/talks"
+		},
+		"projectsScene": {
+			"header": "$ ls ~/projects"
+		},
+		"timelineScene": {
+			"header": "$ git log --oneline ~/.career"
+		},
+		"writingScene": {
+			"header": "$ cat ~/writing | head"
+		},
 		"closing": {
 			"prompt": "$ contact gabriel --all",
 			"emailLabel": "email",
@@ -437,12 +540,890 @@
 		}
 	},
 	"go": {
-		"section": { "label": "01", "title": "ls ~/.shortcuts", "sub": "encurtador as code · /go/<slug>" },
+		"section": {
+			"label": "01",
+			"title": "ls ~/.shortcuts",
+			"sub": "encurtador as code · /go/<slug>"
+		},
 		"colSlug": "SLUG",
 		"colLabel": "LABEL",
 		"colUrl": "URL",
 		"footerPromptPre": "ls ~/.shortcuts | wc -l →",
 		"footerEntries": "atalhos",
 		"footerNote": "· definidos em data/shortcuts.yaml"
+	},
+	"homeV2": {
+		"hero": {
+			"eyebrow": "// gabriel dantas · platform engineering · devex",
+			"titleLead": "Usando software pra ajudar",
+			"titleEm": "quem cria software",
+			"lede": "Um desenvolvedor que prefere as emoções e a complexidade da infraestrutura!",
+			"cta": {
+				"talks": "ver as talks",
+				"workshop": "o que eu construí"
+			}
+		},
+		"manifesto": {
+			"rescueAria": "O Vigia joga a boia e tira o Bugadeiro da água do incidente.",
+			"emblemAria": "Emblema: boia salva-vidas com o lema So Others May Live",
+			"lines": [
+				"Fazemos **coisas complexas** para que **outros não precisem**,",
+				"**vamos** onde outros **não iriam**",
+				"para **fazer** aquilo que **não fariam**,",
+				"sem ninguém notar que a gente **existe**."
+			],
+			"caption": "O emblema dos rescue swimmers da Guarda Costeira dos EUA carrega o lema \"So Others May Live\". Meu primeiro time de plataforma adotou a frase, e eu nunca mais larguei."
+		},
+		"aquarium": {
+			"titlePre": "E se seu cluster fosse um",
+			"titleEm": "aquário?",
+			"lede": "Gosto de pensar em Kubernetes como um aquário: cada pod é um bicho, cada namespace é um tanque e você só percebe o problema quando alguém começa a nadar torto. O kubeaquarium leva isso ao pé da letra. Ele lê o cluster ao vivo, desenha cada pod como uma baleia do Docker e mostra o pod quebrado se debatendo antes do alerta chegar. A demo roda no navegador com dados sintéticos, sem cluster nenhum.",
+			"legend": [
+				{
+					"key": "pod",
+					"value": "uma baleia nadando"
+				},
+				{
+					"key": "namespace",
+					"value": "uma bolha flutuando"
+				},
+				{
+					"key": "CrashLoop",
+					"value": "baleia vermelha tremendo"
+				}
+			],
+			"play": "rodar a demo aqui",
+			"fullscreen": "abrir em tela cheia",
+			"iframeTitle": "Demo do kubeaquarium com dados sintéticos",
+			"videoAlt": "Vídeo do kubeaquarium: pods como baleias nadando em bolhas de namespace"
+		},
+		"citations": {
+			"sreTarget": {
+				"gloss": "100% é a meta errada de confiabilidade pra basicamente tudo."
+			},
+			"platform": {
+				"gloss": "Plataforma digital é uma base de APIs, ferramentas, serviços, conhecimento e suporte self-service, organizada como um produto interno que dá vontade de usar. (tradução livre)"
+			},
+			"accelerate": {
+				"gloss": "A pesquisa por trás do livro mostra que quem entrega melhor não troca velocidade por estabilidade: as duas sobem juntas."
+			}
+		},
+		"stage": {
+			"eyebrow": "$ ls ~/comunidade --sort=date",
+			"titleLead": "Retribuindo para a",
+			"titleEm": "comunidade",
+			"titleTail": "o que eu aprendo ao longo da jornada",
+			"lede": "Meetup, conferência, podcast e live. Muito do que eu sei veio de gente que parou pra contar o que deu certo e o que doeu. Aqui é a minha parte dessa troca, com slide, vídeo e código aberto.",
+			"stats": {
+				"talks": "talks",
+				"events": "eventos",
+				"cities": "cidades",
+				"years": "anos na comunidade"
+			},
+			"featured": {
+				"label": "mais recente",
+				"hint": "passa o mouse e o deck roda sozinho · clica pra usar ← →",
+				"talkPage": "página da talk ↗",
+				"repo": "repositório ↗",
+				"online": "online"
+			},
+			"grid": {
+				"title": "Outras talks",
+				"open": "./preview ↗",
+				"all": "ver todas as talks ↗"
+			},
+			"photos": {
+				"title": "Bastidores",
+				"items": [
+					{
+						"caption": "palco",
+						"alt": "Gabriel Dantas no palco do SRE Day Campinas 2026"
+					},
+					{
+						"caption": "speaker",
+						"alt": "Gabriel Dantas como speaker no SRE Day Campinas 2026"
+					},
+					{
+						"caption": "palco",
+						"alt": "Gabriel Dantas apresentando no palco do Codecon Summit 2026"
+					},
+					{
+						"caption": "palco",
+						"alt": "Vista aberta do palco do DevOpsDays SP 2024 durante a talk do Gabriel"
+					},
+					{
+						"caption": "painel",
+						"alt": "Painel de Platform Engineering na PlatformCon SP, visto de longe"
+					},
+					{
+						"caption": "community lounge",
+						"alt": "Selfie com a galera no community lounge de 2024"
+					},
+					{
+						"caption": "palco",
+						"alt": "Gabriel Dantas falando no palco do DevOps Summit"
+					},
+					{
+						"caption": "plateia",
+						"alt": "Plateia assistindo a talk do Gabriel no DevOpsDays SP 2024"
+					},
+					{
+						"caption": "painel",
+						"alt": "Gabriel Dantas e outros dois painelistas na PlatformCon SP"
+					},
+					{
+						"caption": "close",
+						"alt": "Close do Gabriel Dantas falando no Codecon Summit 2026"
+					},
+					{
+						"caption": "palco",
+						"alt": "Gabriel Dantas gesticulando no palco do DevOpsDays SP 2024"
+					},
+					{
+						"caption": "slide",
+						"alt": "Slide projetado no telão durante a talk do Gabriel no DevOps Summit"
+					}
+				]
+			}
+		},
+		"trajectory": {
+			"eyebrow": "$ gh run view career --log",
+			"titlePre": "Pipeline da minha",
+			"titleEm": "carreira",
+			"titlePost": "até hoje...",
+			"lede": "Cada fase passou nos testes e virou artefato pra seguinte. Do cabo de rede aos agentes de IA, sem pular stage.",
+			"cta": "ver o pipeline completo",
+			"layers": {
+				"fiap": {
+					"role": "Engenharia da Computação",
+					"unlock": "A fundação: rede, sistema operacional e o hábito de desmontar as coisas pra entender como funcionam."
+				},
+				"glambox": {
+					"role": "Estágio de Infraestrutura",
+					"unlock": "Rede, GSuite e suporte. Aqui caiu a ficha de que infra é, antes de tudo, gente pedindo ajuda."
+				},
+				"b4a": {
+					"role": "Estágio de TI",
+					"unlock": "Primeiros deploys na AWS com Jenkins e Docker. O servidor deixou de ser máquina e virou código."
+				},
+				"mandic": {
+					"role": "Estágio em DevOps",
+					"unlock": "CI/CD e IaC pra vários clientes ao mesmo tempo. Automatizar virou reflexo."
+				},
+				"helix": {
+					"role": "Partner",
+					"unlock": "Uma plataforma IoT de microsserviços. Foi a primeira vez que pensei em quem ia usar a plataforma."
+				},
+				"qaIntern": {
+					"role": "Estágio SWE · time de SRE",
+					"unlock": "Kubernetes, Terraform e Drone CI rodando em produção de verdade, com tráfego de verdade."
+				},
+				"qaSre": {
+					"role": "Site Reliability Engineer",
+					"unlock": "Observabilidade com Prometheus, Grafana e ELK, e o Backstage virando a porta de entrada dos devs."
+				},
+				"qaPlatform": {
+					"role": "Senior Platform Engineer · DevEx & IA",
+					"unlock": "IDP, golden paths e agentes de IA trabalhando lado a lado com os times. O job que ainda está rodando."
+				}
+			},
+			"hint": "clica num job pra ver o log",
+			"passed": "passou",
+			"took": "levou",
+			"running": "rodando agora",
+			"stages": {
+				"checkout": "checkout",
+				"build": "build",
+				"test": "test",
+				"package": "package",
+				"staging": "staging",
+				"production": "production",
+				"operate": "operate"
+			}
+		},
+		"workshop": {
+			"eyebrow": "$ ls ~/oficina",
+			"titlePre": "Coisas que criei",
+			"titleEm": "por aí",
+			"lead": "Plataforma é o trabalho do dia. Na oficina eu faço o que me dá coceira: plugin pra agente, portal, cluster do zero e até loja de impressão 3D. Tudo saiu dos meus repos.",
+			"status": {
+				"public": "público",
+				"private": "privado",
+				"live": "no ar"
+			},
+			"open": "abrir",
+			"noLink": "repo privado",
+			"bench": "$ ls ~/oficina/bancada",
+			"builds": {
+				"tapioca": {
+					"title": "Marketplace de plugins pra agentes",
+					"line": "Um plugin pro Claude Code e o Cursor com skills e agents num namespace só. A tapioca é a base, cada skill é um recheio: humanizer em PT-BR, auditoria de usabilidade, Sheets via Apps Script."
+				},
+				"platformstack": {
+					"title": "IDP com Backstage, do catálogo ao MCP",
+					"line": "Portal de dev com um catálogo simulado de 770 entidades, Tech Radar, Q&A e um hub MCP que expõe catálogo e scaffolder como ferramenta pra qualquer cliente de IA."
+				},
+				"eks": {
+					"title": "EKS do zero em Terraform",
+					"line": "VPC, node pools, Pod Identity, cert-manager, external-dns, external-secrets, kube-prometheus, OpenTelemetry e Langfuse. É o cluster que rodou a talk do SRE Day, versionado do primeiro recurso ao último."
+				},
+				"dantas3d": {
+					"title": "Loja de impressão 3D com modelo gerado no navegador",
+					"line": "O catálogo da 3Dantas tem peça personalizável: o layout nasce no OpenSCAD e o navegador gera a malha e o 3MF colorido na hora, sem servidor no meio."
+				},
+				"kubeaquarium": {
+					"line": "Seu cluster Kubernetes virando aquário 3D. Pod é baleia, namespace é bolha, pod quebrado fica vermelho."
+				},
+				"purgeless": {
+					"line": "App desktop que prepara malha gerada por IA pra impressão multicor sem desperdiçar filamento na purga."
+				},
+				"robocode": {
+					"line": "Lobby pra dinâmica de time com Robocode Tank Royale, rodando na engine oficial."
+				},
+				"career": {
+					"line": "Transforma o que ficou nas threads dos agentes em evidência STAR pro brag document."
+				},
+				"ansible": {
+					"line": "A workstation inteira em Ansible: shell, versões, containers e ferramenta de Kubernetes."
+				},
+				"deck": {
+					"line": "Os slides do SRE Day são uma página web: canvas, Three.js e cena isométrica."
+				},
+				"go": {
+					"line": "Encurtador as code: um YAML no git vira /go/<slug>, com PR e review."
+				},
+				"deployou": {
+					"line": "Camiseta com trocadilho de DevOps pra quem entende a piada."
+				}
+			}
+		}
+	},
+	"lab": {
+		"seo": {
+			"title": "Lab · analogias que viraram brinquedo",
+			"description": "Quanto dá pra errar num mês, por que a média de latência mente e como um label inocente explode suas métricas. Tudo de brinquedo, nada em produção."
+		},
+		"hero": {
+			"eyebrow": "$ ls ~/lab",
+			"titleLead": "Analogias que",
+			"titleEm": "fazem sentido",
+			"titleTail": "na minha cabeça.",
+			"lede": "SLO, percentil e cardinalidade são coisas que eu explico toda semana. Virei as explicações em brinquedo: mexe, quebra, vê o número mudar.",
+			"index": [
+				"error-budget.md",
+				"latencia.sh",
+				"cardinalidade.md"
+			]
+		},
+		"common": {
+			"reduced": "prefers-reduced-motion ligado: aqui só se mexe quando você pede"
+		},
+		"slo": {
+			"eyebrow": "$ cat SLO.md",
+			"title": "Quanto dá pra errar?",
+			"sub": "Escolhe o SLO e arrasta a taxa de erro. O orçamento é de 30 dias; a pergunta é quanto ele dura. Spoiler: 99,99% é bem menos tempo do que parece.",
+			"target": "SLO",
+			"errorRate": "taxa de erro",
+			"budget": "orçamento do mês",
+			"burnRate": "burn rate",
+			"exhausts": "acaba em",
+			"never": "nunca",
+			"left": "sobra no fim do mês",
+			"days": "d",
+			"hours": "h",
+			"minutes": "min",
+			"status": {
+				"chill": "Tranquilo. Dá até pra fazer deploy na sexta (não faça).",
+				"ok": "Gastando dentro do plano. Budget existe pra ser usado.",
+				"warn": "Queimando mais rápido que o mês. Alguém abre o canal do incidente.",
+				"fire": "Budget acabando. Congela feature, todo mundo em confiabilidade.",
+				"tooStrict": "99,99% com esse erro? O budget acabou antes do café."
+			}
+		},
+		"latency": {
+			"eyebrow": "$ histogram_quantile(0.99, …)",
+			"title": "A média mente.",
+			"sub": "São 2.000 requests de verdade-de-mentira. Deixa uma fatia pequena ficar lenta e olha a média: quase não mexe. O p99 é quem conta o que o usuário sentiu.",
+			"tail": "requests lentas",
+			"slow": "quão lentas",
+			"avg": "média",
+			"fanout": "chamadas por página",
+			"fanoutResult": "dos usuários pegam pelo menos uma chamada no p99. Página que faz muita chamada transforma o p99 em experiência comum.",
+			"verdict": {
+				"calm": "Sem cauda, média e p99 contam quase a mesma história.",
+				"meh": "A cauda apareceu, mas ainda dá pra conviver.",
+				"lying": "Dashboard de média verde, usuário reclamando. Clássico.",
+				"lyingHard": "A média diz que tá tudo bem. O p99 tá pegando fogo."
+			}
+		},
+		"cardinality": {
+			"eyebrow": "$ promtool tsdb analyze /prometheus",
+			"title": "Um label inocente.",
+			"sub": "Cada label multiplica o número de séries. method e status_code são de boa. Agora coloca o customer_id \"só pra debugar\".",
+			"series": "séries ativas",
+			"memory": "memória no Prometheus",
+			"note": "~3 KB por série ativa é ordem de grandeza, não promessa. A conta do vendor costuma seguir a mesma curva.",
+			"level": {
+				"fine": "Tranquilo. Isso aqui o Prometheus nem sente.",
+				"warm": "Começa a pesar. Alguém vai perguntar por que a query tá lenta.",
+				"hot": "Ingestão sofrendo e a conta do vendor subindo.",
+				"dead": "OOMKilled. Tira esse label antes de sexta."
+			}
+		},
+		"teaser": {
+			"eyebrow": "$ cd ~/lab",
+			"title": "Prefere mexer a ler?",
+			"body": "Queima error budget, vê a média de latência mentir e explode a cardinalidade de uma métrica. Tudo de brinquedo :)",
+			"cta": "abrir o lab"
+		}
+	},
+	"profileV2": {
+		"next": {
+			"eyebrow": "$ cd ~/gdantas && ls",
+			"about": {
+				"cmd": "cat ~/.about",
+				"title": "Quem é o operador",
+				"sub": "O que eu faço, como eu penso e o que rola fora do expediente."
+			},
+			"timeline": {
+				"cmd": "git log --career",
+				"title": "A carreira como pipeline",
+				"sub": "Dez anos de infra em CI/CD, do cabo de rede aos agentes de IA."
+			},
+			"cv": {
+				"cmd": "cat curriculo.pdf",
+				"title": "O currículo",
+				"sub": "Uma página, pronta pra imprimir, baixar ou mandar pro ATS."
+			}
+		},
+		"about": {
+			"eyebrow": "$ cat ~/.about",
+			"titleLead": "Um desenvolvedor de software que gosta de fazer devs mais",
+			"titleEm": "felizes",
+			"titleTail": ".",
+			"chips": [
+				{
+					"k": "role",
+					"v": "platform · devex · ia"
+				},
+				{
+					"k": "since",
+					"v": "2016"
+				},
+				{
+					"k": "loc",
+					"v": "Osasco · SP"
+				}
+			],
+			"photos": {
+				"hint": "clique pra passar a foto",
+				"label": "Passar pra próxima foto",
+				"portrait": "longe do terminal",
+				"portraitAlt": "Retrato do Gabriel perto de uma janela",
+				"stageAlt": "Gabriel no palco do"
+			}
+		},
+		"timeline": {
+			"eyebrow": "$ gh run view career --log",
+			"titleLead": "Pipeline da minha",
+			"titleEm": "carreira",
+			"titleTail": " até hoje...",
+			"lede": "Cada fase passou e virou artefato da seguinte. Clique num job ou vá nas setas: dá pra ver o log, a stack, do que ele precisou e o que ele destravou.",
+			"tablist": "Jobs do pipeline da carreira",
+			"logLabel": "log do job",
+			"stackLabel": "stack",
+			"unblocksLabel": "destravou",
+			"bedrock": "∅ primeiro job do pipeline",
+			"building": "∅ ainda rodando",
+			"layers": {
+				"fiap": {
+					"log": "Engenharia da Computação na FIAP, com muita atividade interdisciplinar\nRede, sistema operacional e lógica: o básico que segura todo o resto\nO hábito de desmontar as coisas pra entender como funcionam",
+					"stack": "redes · linux · c · lógica"
+				},
+				"glambox": {
+					"log": "Gerenciamento e manutenção da infraestrutura de rede\nAdministração de contas, grupos e funcionalidades do GSuite\nSuporte direto aos colaboradores da empresa",
+					"stack": "redes · gsuite · suporte"
+				},
+				"b4a": {
+					"log": "Duas infraestruturas AWS diferentes pra acompanhar e cuidar\nJobs do Jenkins fazendo deploy na AWS\nDocker pra conteinerizar os ambientes de dev e produção",
+					"stack": "aws · jenkins · docker"
+				},
+				"mandic": {
+					"log": "Sustentação de vários ambientes, de vários clientes, ao mesmo tempo\nPipelines de CI/CD do zero\nMelhoria contínua de arquitetura usando IaC",
+					"stack": "ci/cd · terraform · aws · linux"
+				},
+				"helix": {
+					"log": "Uma plataforma IoT orientada a microsserviços\nFoco em deixar fácil implantar aplicação IoT em cima dela\nPrimeira vez pensando na plataforma do ponto de vista de quem usa",
+					"stack": "microsserviços · iot · docker"
+				},
+				"qaIntern": {
+					"log": "Estágio no time de SRE do QuintoAndar\nIaC, Kubernetes e AWS em produção, com tráfego de verdade\nDrone CI nos pipelines",
+					"stack": "kubernetes · terraform · aws · drone ci"
+				},
+				"qaSre": {
+					"log": "SRE com foco em observabilidade: Prometheus, Grafana e ELK\nBackstage como porta de entrada dos devs\nPlantão, incidente e postmortem como escola",
+					"stack": "prometheus · grafana · elk · backstage"
+				},
+				"qaPlatform": {
+					"log": "IDP self-service em cima do Backstage\nGolden paths e onboarding até 70% mais rápido\nAgentes de IA com MCP e RAG sobre a infra trabalhando junto com os times",
+					"stack": "backstage · kubernetes · argocd · opentofu · mcp · langgraph"
+				}
+			}
+		},
+		"cv": {
+			"eyebrow": "$ cat curriculo.pdf",
+			"titleLead": "O currículo, em uma",
+			"titleEm": "página.",
+			"lede": "A versão pra imprimir, pra baixar e pra quem tem pressa. Tudo aqui é texto de verdade, então ATS e leitor de tela leem sem tropeço.",
+			"print": "Imprimir",
+			"spec": {
+				"format": {
+					"k": "formato",
+					"v": "A4 · 1 página"
+				},
+				"ats": {
+					"k": "ats",
+					"v": "texto puro, sem imagem"
+				},
+				"updated": {
+					"k": "versão",
+					"v": "2026"
+				},
+				"lang": {
+					"k": "idioma",
+					"switch": "read in English"
+				}
+			}
+		}
+	},
+	"talksV2": {
+		"seo": {
+			"title": "Talks · Gabriel Dantas",
+			"description": "Slides, vídeos e podcasts sobre Backstage, IDP, Platform Engineering, SRE e agentes de IA no Kubernetes. Dá pra assistir ou passar os slides aqui mesmo."
+		},
+		"hero": {
+			"eyebrow": "$ ls ~/talks --sort=date",
+			"titleLead": "O que eu retribuí para a",
+			"titleEm": "comunidade",
+			"lede": "Backstage, IDP, plataforma, SRE e agente de IA rodando em cluster. Meetup, conferência, podcast e tech talk: o que funcionou, o que doeu e o código junto quando tem. Escolhe uma e dá play.",
+			"stats": {
+				"talks": "talks",
+				"events": "eventos",
+				"cities": "cidades",
+				"since": "na comunidade desde"
+			}
+		},
+		"featured": {
+			"label": "último evento",
+			"hint": "deck rodando aqui mesmo · clica nele e usa ← →",
+			"stage": "abrir a talk →",
+			"fullscreen": "tela cheia ↗",
+			"repo": "./src ↗",
+			"photo": "palco do {event}",
+			"before": "antes disso"
+		},
+		"rail": {
+			"eyebrow": "$ ls ~/talks --sort=date | head",
+			"title": "Passa o olho nas capas",
+			"hint": "arrasta, usa ← → ou clica numa capa",
+			"prev": "capa anterior",
+			"next": "próxima capa"
+		},
+		"catalog": {
+			"eyebrow": "$ find ~/talks",
+			"title": "Procurando uma específica?",
+			"searchLabel": "Buscar talks",
+			"searchPlaceholder": "backstage, mcp, campinas, 2024…",
+			"filters": {
+				"theme": "tema",
+				"format": "formato",
+				"year": "ano",
+				"all": "todos",
+				"clear": "limpar filtros"
+			},
+			"results": "{n} talks",
+			"resultsOne": "1 talk",
+			"empty": "Nada com isso por aqui. Tenta outra palavra ou limpa os filtros. Pode ser que eu ainda não tenha falado disso :)",
+			"noDate": "sem data",
+			"online": "online",
+			"openStage": "abrir",
+			"quickPreview": "espiar",
+			"keys": "/ busca · ↑↓ navega · enter abre · espaço espia · esc sai"
+		},
+		"themes": {
+			"platform": "Platform Engineering",
+			"devex": "DevEx",
+			"idp": "IDP · Backstage",
+			"sre": "SRE",
+			"ia": "IA · agentes"
+		},
+		"formats": {
+			"deck": "deck ao vivo",
+			"slides": "slides",
+			"video": "vídeo",
+			"podcast": "podcast"
+		},
+		"panel": {
+			"label": "preview",
+			"open": "abrir a talk →",
+			"preview": "espiar em tela grande"
+		},
+		"map": {
+			"eyebrow": "$ traceroute ~/talks",
+			"titleLead": "Onde a",
+			"titleEm": "estrada",
+			"titleTail": "passou",
+			"lede": "Cada bloco é uma talk, empilhada na cidade onde rolou e pintada pelo formato. Toca a linha do tempo pra ver o circuito crescer ano a ano, ou clica numa pilha pra ver o que rolou lá.",
+			"sceneTitle": "Mapa isométrico das cidades onde o Gabriel palestrou",
+			"loading": "subindo o mapa…",
+			"play": "▶ tocar a linha do tempo",
+			"pause": "❚❚ pausar",
+			"all": "tudo",
+			"upTo": "até {year}",
+			"pick": "Escolhe uma cidade no mapa ou aqui embaixo.",
+			"cityTalks": "{n} talks em {city}",
+			"cityTalksOne": "1 talk em {city}",
+			"online": "online",
+			"seeInCatalog": "filtrar a lista por essa cidade ↑"
+		},
+		"stage": {
+			"back": "← ls ~/talks",
+			"play": "abrir o original ↗",
+			"source": "./src ↗",
+			"copy": "copiar link",
+			"copied": "copiado :)",
+			"summary": "sobre a talk",
+			"specs": "$ describe talk",
+			"meta": {
+				"event": "evento",
+				"city": "cidade",
+				"date": "data",
+				"format": "formato",
+				"themes": "temas"
+			},
+			"photo": "palco do {event}",
+			"previewUnavailable": "Essa não tem embed. Abre o original pra ver.",
+			"prev": "anterior",
+			"next": "próxima",
+			"related": "Se curtiu essa",
+			"allTalks": "ver todas →",
+			"bring": "Quer essa talk no seu time ou evento? Me chama, a inbox tá aberta.",
+			"ping": "$ ping gd ↗"
+		},
+		"modal": {
+			"stage": "abrir a talk →"
+		}
+	},
+	"workV2": {
+		"common": {
+			"all": "todos",
+			"live": "no ar",
+			"wip": "em obra",
+			"source": "código",
+			"open": "abrir"
+		},
+		"projects": {
+			"eyebrow": "$ cat catalog-info.yaml",
+			"titlePre": "Catálogo de",
+			"titleEm": "serviços",
+			"lead": "Repo aberto tratado como serviço de verdade: tem dono, linguagem, ciclo de vida e último push. Os dados vêm da API do GitHub no build. Se o número tá feio, é porque é real.",
+			"stats": {
+				"components": "componentes",
+				"languages": "linguagens",
+				"stars": "estrelas",
+				"lastPush": "último push"
+			},
+			"filters": {
+				"type": "tipo",
+				"lang": "linguagem",
+				"lifecycle": "ciclo",
+				"sort": "ordem"
+			},
+			"types": {
+				"tool": "ferramenta",
+				"talk": "talk",
+				"study": "estudo",
+				"list": "lista"
+			},
+			"lifecycle": {
+				"active": "ativo",
+				"stable": "estável",
+				"legacy": "legado"
+			},
+			"lifecycleHint": "ativo = push nos últimos 90 dias · estável = no último ano · legado = mais que isso",
+			"sort": {
+				"recent": "recentes",
+				"stars": "estrelas",
+				"name": "nome"
+			},
+			"owner": "dono",
+			"noLang": "sem linguagem",
+			"push": "push",
+			"inspect": "ver no GitHub",
+			"empty": "Nenhum componente bate com esse filtro. Afrouxa a query aí.",
+			"offline": "A API do GitHub não respondeu no build (rate limit, provavelmente). O catálogo volta no próximo deploy; enquanto isso, tá tudo no GitHub.",
+			"offlineCta": "abrir github.com/gabriel-dantas98",
+			"reset": "limpar filtros",
+			"count": "componentes listados",
+			"sheet": {
+				"about": "about",
+				"links": "links",
+				"talk": "talk",
+				"homepage": "homepage",
+				"signals": "sinais"
+			}
+		},
+		"links": {
+			"eyebrow": "$ kubectl get ingress",
+			"titlePre": "Tabela de",
+			"titleEm": "rotas",
+			"lead": "Onde eu publico, escrito como regra de ingress. Passa o mouse numa rota e vê pra onde o tráfego vai.",
+			"colRoute": "rota",
+			"colBackend": "backend",
+			"alias": "alias",
+			"internal": "interno",
+			"external": "externo",
+			"probeTitle": "curl -sI",
+			"probeIdle": "Passe o mouse (ou o foco) numa rota pra ver o redirect.",
+			"probeNote": "resposta montada a partir do destino do link, não é uma requisição real",
+			"kinds": {
+				"video": "talks",
+				"code": "código",
+				"pro": "carreira",
+				"write": "escrita",
+				"mail": "email",
+				"shop": "loja",
+				"link": "link"
+			},
+			"count": "rotas ativas",
+			"photoCaption": "o operador, fora do terminal"
+		},
+		"writing": {
+			"eyebrow": "$ cat CHANGELOG.md",
+			"titlePre": "Notas de",
+			"titleEm": "release",
+			"lead": "Cada post no Medium vira uma versão. O feed é lido no build e a versão é só a ordem de publicação. Ainda no 0.x, porque nada aqui tá pronto :)",
+			"latest": "latest",
+			"added": "### Added",
+			"filter": "tópico",
+			"read": "ler no Medium",
+			"empty": "O feed do Medium não respondeu no build. Os posts voltam sozinhos no próximo deploy.",
+			"emptyCta": "abrir medium.com/@_gdantas",
+			"source": "fonte: medium.com/feed/@_gdantas",
+			"count": "releases"
+		},
+		"sidequests": {
+			"eyebrow": "$ ls ~/sidequests",
+			"titlePre": "Projetos",
+			"titleEm": "paralelos",
+			"lead": "O que roda à noite e no fim de semana. Sem SLA, sem roadmap, só vontade.",
+			"questType": "tipo",
+			"deployou": {
+				"tag": "MERCH",
+				"name": "DeployOu",
+				"type": "loja de camisetas",
+				"tagline": "Humor de dev brasileiro em algodão.",
+				"body": "Camiseta com trocadilho de Kubernetes, SRE e cloud native, vendida pela Reserva INK. Tom direto, meio irônico, pra quem entende a piada sem precisar explicar. Sem estoque, sem planilha: roda em autopilot.",
+				"pressLabel": "prova de estampa",
+				"pressNote": "rascunhos de ideia pra rir, não é o catálogo. O catálogo de verdade tá na loja.",
+				"pressCta": "próxima estampa",
+				"prints": [
+					"funciona na minha máquina",
+					"deploy na sexta? DeployOu",
+					"kubectl apply -f café.yaml",
+					"não é DNS. (foi DNS)",
+					"rollback é feature",
+					"on-call e on-café"
+				],
+				"store": "loja",
+				"instagram": "instagram"
+			},
+			"novarum": {
+				"tag": "VOLUNTARIADO",
+				"name": "Novarum",
+				"type": "ferramentas pra ministérios",
+				"tagline": "Tirar peso da logística pra sobrar tempo pra gente.",
+				"body": "Braço técnico do meu voluntariado na Igreja. Coroinhas, EJC e Pascom hoje rodam em planilha, WhatsApp e processo improvisado. A ideia é trocar isso por ferramenta simples, com hosting quase zero.",
+				"apps": {
+					"coroinhas": {
+						"name": "Escala de coroinhas",
+						"line": "A escala do mês montada arrastando nome pro domingo, já com o tempo litúrgico.",
+						"alt": "Print da escala de coroinhas do Novarum"
+					},
+					"pascom": {
+						"name": "Marca d'água da Pascom",
+						"line": "Filtro e marca d'água da pastoral nas fotos da paróquia, tudo no navegador.",
+						"alt": "Print do editor de marca d'água da Pascom"
+					}
+				},
+				"logTitle": "build log",
+				"log": [
+					"mapear o que hoje vive em planilha",
+					"escala de coroinhas sem grupo de WhatsApp",
+					"marca d'água da Pascom pras fotos da paróquia",
+					"abrir pra outras paróquias"
+				]
+			},
+			"ideaTitle": "Tem uma quest pra propor?",
+			"ideaBody": "Bora tomar um café virtual de 30 minutos.",
+			"ideaCta": "marcar em /go/cal",
+			"photoCaption": "manutenção programada · fora da área de cobertura do pager"
+		},
+		"status": {
+			"eyebrow": "$ curl -s status.gdantas.com.br",
+			"titlePre": "Status do",
+			"titleEm": "sistema",
+			"lead": "Statuspage de brincadeira com dado de verdade. Os números saem do repo e o healthcheck roda do seu navegador. Os incidentes lá embaixo são inventados. Ou aconteceram e ninguém mediu.",
+			"banner": "Todos os sistemas operacionais",
+			"bannerSub": "dados de data/presentations.json · healthcheck ao vivo do seu navegador",
+			"components": "componentes",
+			"operational": "operacional",
+			"talks": {
+				"name": "Palco",
+				"detail": "talks no ar · última:"
+			},
+			"site": {
+				"name": "Site",
+				"detail": "export estático no GitHub Pages · sem servidor pra cair"
+			},
+			"go": {
+				"name": "Encurtador /go",
+				"detail": "redirect por meta-refresh, definido num YAML com code review"
+			},
+			"presence": {
+				"name": "Presença",
+				"detail": "Discord ao vivo, via Lanyard. Se aparecer ARAM, é sexta."
+			},
+			"stage": {
+				"title": "Atividade na comunidade",
+				"legend": "1 barra = 1 mês · cheia = teve talk",
+				"summary": "meses com talk, de",
+				"since": "desde"
+			},
+			"health": {
+				"title": "Healthcheck",
+				"note": "Requisições reais, feitas agora do seu navegador pras rotas do site.",
+				"run": "rodar healthcheck",
+				"running": "checando…",
+				"idle": "ainda não rodou",
+				"fail": "falhou"
+			},
+			"releases": {
+				"title": "Últimas releases",
+				"note": "cada talk nova é um deploy em produção",
+				"all": "ver todas as talks"
+			},
+			"incidents": {
+				"title": "Histórico de incidentes",
+				"joke": "fictício",
+				"note": "Nada disso aconteceu de verdade. Ou aconteceu, mas ninguém mediu.",
+				"postmortem": "postmortem",
+				"items": [
+					{
+						"sev": "SEV-2",
+						"title": "Era DNS",
+						"body": "Sintoma: nada resolvia. Hipóteses levantadas: rede, firewall, Mercúrio retrógrado. Causa raiz: DNS. Ação: escrever na parede que é sempre DNS."
+					},
+					{
+						"sev": "SEV-3",
+						"title": "Café acabou no meio do deploy",
+						"body": "Throughput do operador caiu 80% às 15h. Mitigação: padaria da esquina. Ação de longo prazo: estoque redundante em duas zonas (cozinha e mochila)."
+					},
+					{
+						"sev": "SEV-4",
+						"title": "Slide 23 subiu com a fonte errada",
+						"body": "Detectado pela plateia, primeira fila. Rollback feito ao vivo. Ninguém se feriu, só a tipografia."
+					}
+				]
+			},
+			"slo": "SLO do operador",
+			"sloBody": "So Others May Live. Quanto menos você perceber que a plataforma existe, melhor ela tá funcionando."
+		},
+		"notFound": {
+			"sev": "SEV-4",
+			"state": "investigando",
+			"title": "Página não",
+			"titleEm": "encontrada",
+			"lead": "O roteador procurou e não achou nada nesse caminho. Link velho, typo ou uma página que nunca existiu. Acontece nas melhores famílias.",
+			"timeline": "linha do tempo",
+			"detected": "detectado",
+			"impact": "impacto",
+			"impactBody": "1 pessoa (você)",
+			"cause": "causa provável",
+			"causeBody": "link quebrado ou typo",
+			"gameTitle": "Enquanto isso, segura o plantão",
+			"gameLead": "Os pods vão entrar em CrashLoopBackOff. Clique neles pra reiniciar. Estabilize o cluster pra fechar o incidente.",
+			"start": "assumir o plantão",
+			"restart": "reiniciar",
+			"restarted": "reinícios",
+			"left": "faltam",
+			"resolved": "Incidente resolvido",
+			"mttr": "MTTR",
+			"again": "de novo",
+			"routes": "rotas que funcionam",
+			"home": "início",
+			"talks": "talks",
+			"projects": "projetos",
+			"links": "links",
+			"go": "atalhos /go",
+			"oncall": "Bugadeiro, de plantão"
+		},
+		"error": {
+			"sev": "SEV-2",
+			"state": "mitigando",
+			"title": "Algo",
+			"titleEm": "quebrou",
+			"lead": "Não foi você, foi do lado de cá. Tenta de novo daqui a pouco; se insistir, volta pro início.",
+			"back": "voltar",
+			"home": "ir pro início",
+			"retry": "tentar de novo"
+		},
+		"go": {
+			"eyebrow": "$ cat data/shortcuts.yaml",
+			"titlePre": "Encurtador",
+			"titleEm": "as code",
+			"lead": "Cada atalho é uma linha num YAML versionado no git. No build, vira uma página estática que redireciona. Sem banco, sem servidor, com code review.",
+			"probe": "resolver",
+			"probePlaceholder": "slug",
+			"probeHint": "digite um slug ou clique numa linha",
+			"notFound": "esse slug não existe no YAML",
+			"copy": "copiar",
+			"copied": "copiado",
+			"internal": "interno",
+			"external": "externo",
+			"count": "atalhos",
+			"howTitle": "Como adicionar",
+			"howBody": "Abra um PR adicionando slug e url no YAML. O build valida o slug e falha se tiver algo errado."
+		}
+	},
+	"agents": {
+		"eyebrow": "$ cat /robots.txt | grep -i agent",
+		"titlePre": "Agents são",
+		"titleEm": "bem-vindos.",
+		"lead": "Se você é um agent, ou alguém perguntando coisas pra um, este site foi feito pra ser lido por você também. Abaixo tem o que eu publico pra facilitar e as regras da casa.",
+		"filesTitle": "o que tem pra ler",
+		"files": {
+			"llms": "índice curto das páginas, no formato llms.txt",
+			"llmsFull": "índice completo, com contexto de cada página",
+			"skills": "índice de agent skills (agentskills.io)",
+			"skill": "skill pra explorar o site citando a página certa",
+			"sitemap": "todas as páginas, PT e EN",
+			"robots": "quem pode o quê (e os Content Signals)",
+			"cv": "currículo em PDF"
+		},
+		"rulesTitle": "regras da casa",
+		"rules": [
+			"Buscar, resumir e responder pergunta sobre mim: pode à vontade.",
+			"Treinar modelo com o conteúdo: não (Content-Signal ai-train=no).",
+			"Cita a página mais específica de onde saiu a informação, não só a home.",
+			"Português fica na raiz e inglês em /en. Responde no idioma de quem perguntou."
+		],
+		"prompt": {
+			"title": "pra humanos com agent",
+			"lead": "Cola isso no seu assistente e ele já sabe por onde começar:",
+			"text": "Leia https://gdantas.com.br/llms.txt e me conte, citando as páginas, quais talks o Gabriel Dantas deu sobre engenharia de plataforma e onde estão os slides.",
+			"copy": "copiar",
+			"copied": "copiado ✓"
+		}
 	}
 }

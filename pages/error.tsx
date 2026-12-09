@@ -1,105 +1,90 @@
 import React from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/router';
+import posthog from 'posthog-js';
 
-import { OP, Prompt, Cursor, OperatorPage, useReveal } from '~/components/Operator';
+import { OP, OperatorPage } from '~/components/Operator';
+import { IncidentHero, usePathLocale } from '~/components/Work';
+import { I18nProvider, useT, withLocale } from '~/lib/i18n';
+
+// Página de erro genérica como incidente SEV-2. O código vem de ?status=.
 
 export default function ErrorPage() {
+	const locale = usePathLocale();
+	return (
+		<I18nProvider locale={locale}>
+			<ErrorInner />
+		</I18nProvider>
+	);
+}
+
+function ErrorInner() {
+	const t = useT();
+	const k = (key: string) => t(`workV2.error.${key}`);
+	const locale = usePathLocale();
 	const router = useRouter();
 	const { status } = router.query;
 	const code = (Array.isArray(status) ? status[0] : status) || '500';
-	const ref = useReveal({ stagger: 0.08, y: 20 });
+
+	const act = (action: 'back' | 'retry' | 'home') => posthog.capture('error_page_action_clicked', { action, code });
 
 	return (
-		<OperatorPage
-			title={`gdantas ─ ${code}`}
-			description="Algo deu errado do nosso lado."
-			active="/"
-			noIndex>
-			<div
-				ref={ref}
-				style={{
-					maxWidth: 720,
-					padding: '64px 0',
-					fontFamily: OP.font,
-				}}>
-				<div style={{ fontSize: 13, color: OP.dim }}>
-					<Prompt path="~">
-						tail -f /var/log/error.log
-						<Cursor />
-					</Prompt>
-				</div>
-
-				<div
-					style={{
-						marginTop: 32,
-						display: 'grid',
-						gridTemplateColumns: 'auto 1fr',
-						gap: 28,
-						alignItems: 'baseline',
-					}}>
-					<div
-						style={{
-							fontSize: 112,
-							color: OP.pager,
-							lineHeight: 1,
-							letterSpacing: '-0.04em',
-							fontWeight: 500,
-							textShadow: `0 0 22px ${OP.pager}55`,
-						}}>
-						{code}
-					</div>
-					<div>
-						<div style={{ fontSize: 22, color: OP.fg }}>
-							something <span style={{ color: OP.amber }}>broke</span>
-						</div>
-						<div style={{ marginTop: 8, fontSize: 14, color: OP.dim }}>
-							Não foi você. Foi do nosso lado. Já estamos investigando — tenta de
-							novo daqui a pouco.
-						</div>
-					</div>
-				</div>
-
-				<div
-					style={{
-						marginTop: 36,
-						display: 'flex',
-						gap: 12,
-						flexWrap: 'wrap',
-					}}>
+		<OperatorPage title={`${k('sev')} · ${code}`} description={k('lead')} active="/" noIndex>
+			<IncidentHero
+				sev={`${k('sev')} · ${code}`}
+				state={k('state')}
+				titlePre={k('title')}
+				titleEm={k('titleEm')}
+				lead={k('lead')}
+				timeline={[{ k: 'status', v: <span style={{ color: OP.pagerText }}>HTTP {code}</span> }]}>
+				<div className="er-actions">
 					<button
 						type="button"
-						onClick={() => history.go(-1)}
-						style={{
-							fontFamily: OP.font,
-							fontSize: 12,
-							color: OP.amber,
-							background: 'transparent',
-							border: `1px solid ${OP.amber}`,
-							padding: '8px 14px',
-							letterSpacing: '0.08em',
-							cursor: 'pointer',
-							minHeight: 36,
+						className="er-primary"
+						onClick={() => {
+							act('retry');
+							window.location.reload();
 						}}>
-						← back
+						{k('retry')} ↻
 					</button>
-					<Link href="/" style={{
-						fontFamily: OP.font,
-						fontSize: 12,
-						color: OP.ok,
-						background: 'transparent',
-						border: `1px solid ${OP.ok}`,
-						padding: '8px 14px',
-						letterSpacing: '0.08em',
-						textDecoration: 'none',
-						display: 'inline-block',
-						minHeight: 36,
-						lineHeight: '20px',
-					}}>
-						cd ~
-					</Link>
+					<button
+						type="button"
+						onClick={() => {
+							act('back');
+							history.go(-1);
+						}}>
+						← {k('back')}
+					</button>
+					<a href={withLocale('/', locale)} onClick={() => act('home')}>
+						{k('home')} →
+					</a>
 				</div>
-			</div>
+			</IncidentHero>
+			<style jsx>{`
+				.er-actions {
+					margin-top: 32px;
+					display: flex;
+					flex-wrap: wrap;
+					gap: 10px;
+				}
+				.er-actions button,
+				.er-actions a {
+					min-height: 44px;
+					padding: 10px 18px;
+					font-family: ${OP.font};
+					font-size: 13px;
+					color: ${OP.amber};
+					background: transparent;
+					border: 1px solid ${OP.amberLine};
+					border-radius: 999px;
+					text-decoration: none;
+					cursor: pointer;
+				}
+				.er-actions .er-primary {
+					color: ${OP.bg};
+					background: ${OP.amber};
+					border-color: ${OP.amber};
+				}
+			`}</style>
 		</OperatorPage>
 	);
 }

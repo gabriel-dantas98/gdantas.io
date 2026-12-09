@@ -10,6 +10,8 @@ export type Talk = {
 	slug: string;
 	title: string;
 	preview: string;
+	/** Capa (`/talks/thumbs/<slug>.jpg`). Tem prioridade sobre a thumb do YouTube e o iframe. */
+	thumbnail?: string;
 	runtime?: string;
 	slides?: number;
 	youtubeId?: string;
@@ -47,6 +49,7 @@ function useNearViewport<T extends HTMLElement>(margin = '300px') {
 }
 
 // Preview "CRT frame" usado no home. Renderiza:
+// - thumbnail → capa da talk (primeiro slide, thumb do vídeo, capa do episódio)
 // - youtubeId → thumb leve (img.youtube.com)
 // - slidesEmbed/canvaEmbed/pdfUrl → iframe lazy (só monta quando perto da
 //   viewport, via IntersectionObserver)
@@ -57,9 +60,9 @@ function useNearViewport<T extends HTMLElement>(margin = '300px') {
 export function TalkPreview({ talk }: { talk: Talk }) {
 	const isVideo = talk.kind === 'video';
 	const accent = isVideo ? OP.ok : OP.amber;
-	const thumb = talk.youtubeId
-		? `https://img.youtube.com/vi/${talk.youtubeId}/hqdefault.jpg`
-		: null;
+	const thumb =
+		talk.thumbnail ||
+		(talk.youtubeId ? `https://img.youtube.com/vi/${talk.youtubeId}/hqdefault.jpg` : null);
 	const embed = talk.slidesEmbed || talk.canvaEmbed || talk.pdfUrl || null;
 	const { ref: hostRef, near } = useNearViewport<HTMLDivElement>();
 	return (

@@ -13,8 +13,6 @@ Gabriel Dantas presents his work around Platform Engineering and Developer Exper
 
 ## Engineering principles and career
 
-- [Doctrine — Portuguese](https://gdantas.com.br/doctrine): published engineering principles and operating roles.
-- [Doctrine — English](https://gdantas.com.br/en/doctrine): English mirror of the doctrine page.
 - [Timeline — Portuguese](https://gdantas.com.br/timeline): public career roles and milestones.
 - [Timeline — English](https://gdantas.com.br/en/timeline): English mirror of the career timeline.
 - [Status — Portuguese](https://gdantas.com.br/status): current public operator/status page.
@@ -41,6 +39,14 @@ The site catalogues public talks, podcasts, slide decks, videos, and event appea
 - [Sidequests — English](https://gdantas.com.br/en/sidequests): English mirror of the sidequests page.
 - [Links — Portuguese](https://gdantas.com.br/links): public channels and profiles.
 - [Links — English](https://gdantas.com.br/en/links): English mirror of the links page.
+
+## Lab and agents
+
+- [Lab — Portuguese](https://gdantas.com.br/lab): interactive toys for SLO error budgets, latency percentiles and metric cardinality.
+- [Lab — English](https://gdantas.com.br/en/lab): English mirror of the lab.
+- [Agents welcome — Portuguese](https://gdantas.com.br/agents): resources published for agents and the house rules (search yes, training no).
+- [Agents welcome — English](https://gdantas.com.br/en/agents): English mirror of the agents page.
+- [CV — Portuguese](https://gdantas.com.br/cv): public résumé; PDF at https://gdantas.com.br/cv.pdf.
 
 ## Citation guidance
 

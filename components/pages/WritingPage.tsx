@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import type { GetStaticProps } from 'next';
 import Parser from 'rss-parser';
 import posthog from 'posthog-js';
 
-import { OP, Sec, Prompt, OperatorPage, useReveal } from '~/components/Operator';
+import { OP, OperatorPage, useReveal } from '~/components/Operator';
+import { ChipGroup, PageHero } from '~/components/Work';
 import { I18nProvider, useI18n, useT } from '~/lib/i18n';
 import { buildCollectionPage } from '~/lib/structured-data';
 
@@ -27,7 +28,7 @@ const MEDIUM_FEED_URL = 'https://medium.com/feed/@_gdantas';
 // JSX closing tags mesmo dentro de string.)
 function stripHtml(input: string): string {
 	return input
-		.replace(/<[^>]+>/g, '')
+		.replace(/<[^>]+>/g, ' ')
 		.replace(/\s+/g, ' ')
 		.trim();
 }
@@ -95,6 +96,9 @@ export const getStaticProps: GetStaticProps<WritingPageProps> = async () => {
 	}
 };
 
+// /writing como CHANGELOG.md: cada post do Medium é uma release. A versão é
+// só a ordem de publicação (v0.1.0 = o mais antigo); o feed é lido no build.
+
 export function WritingPage({ posts, locale = 'pt' }: WritingPageProps & { locale?: 'pt' | 'en' }) {
 	return (
 		<I18nProvider locale={locale}>
@@ -103,12 +107,40 @@ export function WritingPage({ posts, locale = 'pt' }: WritingPageProps & { local
 	);
 }
 
+const ALL = 'all';
+
 function WritingPageInner({ posts }: { posts: MediumPost[] }) {
 	const t = useT();
 	const { locale } = useI18n();
-	const ref = useReveal({ stagger: 0.05, y: 16 });
-	const hasPosts = posts.length > 0;
+	const k = (key: string) => t(`workV2.writing.${key}`);
+	const [topic, setTopic] = useState(ALL);
 	const path = locale === 'en' ? '/en/writing' : '/writing';
+
+	// posts vem do mais novo pro mais antigo; versão = posição a partir do fim.
+	const releases = useMemo(
+		() => posts.map((p, i) => ({ ...p, version: `v0.${posts.length - i}.0`, latest: i === 0 })),
+		[posts],
+	);
+
+	const topics = useMemo(() => {
+		const counts = new Map<string, number>();
+		posts.forEach((p) => counts.set(p.topic, (counts.get(p.topic) ?? 0) + 1));
+		return Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+	}, [posts]);
+
+	const visible = releases.filter((r) => topic === ALL || r.topic === topic);
+	const byYear = useMemo(() => {
+		const groups: { year: string; items: typeof visible }[] = [];
+		visible.forEach((r) => {
+			const year = r.date.slice(0, 4) || '----';
+			const g = groups[groups.length - 1];
+			if (g && g.year === year) g.items.push(r);
+			else groups.push({ year, items: [r] });
+		});
+		return groups;
+	}, [visible]);
+
+	const listRef = useReveal({ stagger: 0.05, y: 16, scroll: true });
 
 	return (
 		<OperatorPage
@@ -122,150 +154,254 @@ function WritingPageInner({ posts }: { posts: MediumPost[] }) {
 				items: posts.map((post) => ({ name: post.title, url: post.href })),
 			})}
 			active="/writing">
-			<div ref={ref}>
-				<Sec
-					as="h1"
-					label={t('writing.section.label')}
-					title={t('writing.section.title')}
-					sub={t('writing.section.sub')}
-				/>
+			<PageHero eyebrow={k('eyebrow')} titlePre={k('titlePre')} titleEm={k('titleEm')} lead={k('lead')} />
 
-				<div style={{ marginTop: 18, fontSize: 13 }}>
-					<Prompt path="~/.writing">{t('writing.prompt')}</Prompt>
+			{posts.length === 0 ? (
+				<div className="wr-empty">
+					<p>{k('empty')}</p>
+					<a
+						href="https://medium.com/@_gdantas"
+						target="_blank"
+						rel="noopener noreferrer"
+						onClick={() =>
+							posthog.capture('writing_post_opened', {
+								post_title: 'medium-profile',
+								post_slug: 'https://medium.com/@_gdantas',
+								topic: 'profile',
+							})
+						}>
+						{k('emptyCta')} ↗
+					</a>
 				</div>
-
-				<div
-					className="op-writing-card"
-					style={{
-						marginTop: 20,
-						border: `1px solid ${OP.rule}`,
-						background: 'rgba(17,14,27,0.65)',
-						padding: '22px 28px',
-						fontFamily: OP.font,
-						fontSize: 13,
-						color: OP.fg,
-						overflow: 'hidden',
-					}}>
-					<div
-						className="op-writing-head"
-						style={{
-							display: 'grid',
-							gridTemplateColumns: '90px 70px 1fr 140px',
-							gap: 16,
-							fontSize: 11,
-							color: OP.dim,
-							letterSpacing: '0.08em',
-							paddingBottom: 10,
-							borderBottom: `1px dashed ${OP.rule2}`,
-						}}>
-						<span>{t('writing.colDate')}</span>
-						<span>{t('writing.colStatus')}</span>
-						<span>{t('writing.colTitle')}</span>
-						<span style={{ textAlign: 'right' }}>{t('writing.colTopic')}</span>
-					</div>
-
-					{hasPosts ? (
-						posts.map((p) => {
-							const baseStyle: React.CSSProperties = {
-								display: 'grid',
-								gridTemplateColumns: '90px 70px 1fr 140px',
-								gap: 16,
-								padding: '12px 0',
-								borderBottom: `1px dashed ${OP.rule}`,
-								alignItems: 'center',
-								textDecoration: 'none',
-								color: OP.fg,
-							};
-							return (
-								<a
-									key={p.href}
-									href={p.href}
-									target="_blank"
-									rel="noreferrer noopener"
-									className="op-writing-row"
-									onClick={() => posthog.capture('writing_post_opened', { post_title: p.title, post_slug: p.href, topic: p.topic })}
-									style={baseStyle}>
-									<span className="op-writing-date" style={{ color: OP.dim }}>{p.date}</span>
-									<span
-										style={{
-											fontSize: 10,
-											color: OP.ok,
-											border: `1px solid ${OP.ok}`,
-											padding: '1px 6px',
-											letterSpacing: '0.08em',
-											alignSelf: 'center',
-											justifySelf: 'start',
-										}}>
-										{t('writing.statusLive')}
-									</span>
-									<span style={{ color: OP.fg }}>{p.title}</span>
-									<span
-										className="op-writing-topic"
-										style={{
-											color: OP.violet,
-											textAlign: 'right',
-											overflow: 'hidden',
-											textOverflow: 'ellipsis',
-											whiteSpace: 'nowrap',
-										}}>
-										#{p.topic}
-									</span>
-								</a>
-							);
-						})
-					) : (
-						<div
-							style={{
-								padding: '24px 0',
-								color: OP.dim,
-								fontSize: 13,
-								textAlign: 'center',
-							}}>
-							{t('writing.emptyState')}
+			) : (
+				<>
+					{topics.length > 1 && (
+						<div className="wr-filter">
+							<ChipGroup
+								name={k('filter')}
+								value={topic}
+								onChange={(v) => {
+									setTopic(v);
+									posthog.capture('writing_topic_filtered', { topic: v });
+								}}
+								options={[
+									{ value: ALL, label: t('workV2.common.all'), count: posts.length },
+									...topics.map(([name, count]) => ({ value: name, label: `#${name}`, count })),
+								]}
+							/>
 						</div>
 					)}
 
-					<div style={{ marginTop: 14, color: OP.dim, fontSize: 12 }}>
-						{t('writing.footerPromptPre')}{' '}
-						<span style={{ color: OP.amber }}>
-							{posts.length} {t('writing.footerEntries')}
-						</span>{' '}
-						{t('writing.footerNote')}
+					<div ref={listRef} className="wr-log">
+						{byYear.map((g) => (
+							<section key={g.year} className="wr-year">
+								<h2 className="wr-year-h">
+									<span style={{ color: OP.dim2 }}>## </span>
+									{g.year}
+								</h2>
+								<ol className="wr-list">
+									{g.items.map((r) => (
+										<li key={r.href} className="wr-rel">
+											<div className="wr-rail" aria-hidden="true">
+												<span className={`wr-node ${r.latest ? 'is-latest' : ''}`} />
+											</div>
+											<div className="wr-card">
+												<div className="wr-meta">
+													<span className="wr-ver">[{r.version}]</span>
+													<span style={{ color: OP.dim2 }}>— {r.dateIso.slice(0, 10)}</span>
+													{r.latest && <span className="wr-latest">{k('latest')}</span>}
+												</div>
+												<div className="wr-added">{k('added')}</div>
+												<a
+													href={r.href}
+													target="_blank"
+													rel="noopener noreferrer"
+													className="wr-title"
+													onClick={() =>
+														posthog.capture('writing_post_opened', {
+															post_title: r.title,
+															post_slug: r.href,
+															topic: r.topic,
+														})
+													}>
+													{r.title} <span aria-hidden="true">↗</span>
+												</a>
+												{r.excerpt && <p className="wr-excerpt">- {r.excerpt}</p>}
+												<span className="wr-topic">#{r.topic}</span>
+											</div>
+										</li>
+									))}
+								</ol>
+							</section>
+						))}
 					</div>
-				</div>
 
-				<div style={{ marginTop: 28, fontSize: 13 }}>
-					<Prompt path="~/.writing">{t('writing.readmePrompt')}</Prompt>
-				</div>
-				<p
-					style={{
-						margin: '10px 0 0',
-						fontFamily: OP.sans,
-						fontSize: 16,
-						color: OP.dim,
-						maxWidth: 720,
-						lineHeight: 1.6,
-					}}>
-					{t('writing.readmeBody')}
-				</p>
-			</div>
+					<p className="wr-foot">
+						<span style={{ color: OP.amber }}>{visible.length}</span> {k('count')} · {k('source')}
+					</p>
+				</>
+			)}
 
-			<style jsx global>{`
+			<style jsx>{`
+				.wr-filter {
+					padding: 16px 20px;
+					border: 1px solid ${OP.rule2};
+					background: ${OP.bg2};
+					border-radius: 6px;
+				}
+				.wr-log {
+					margin-top: 40px;
+					max-width: 900px;
+				}
+				.wr-year + .wr-year {
+					margin-top: 36px;
+				}
+				.wr-year-h {
+					margin: 0 0 18px;
+					font-family: ${OP.font};
+					font-stretch: 87.5%;
+					font-weight: 500;
+					font-size: 28px;
+					color: ${OP.fg};
+				}
+				.wr-list {
+					list-style: none;
+					margin: 0;
+					padding: 0;
+				}
+				.wr-rel {
+					display: grid;
+					grid-template-columns: 28px minmax(0, 1fr);
+					gap: 16px;
+				}
+				.wr-rail {
+					position: relative;
+					display: flex;
+					justify-content: center;
+				}
+				.wr-rail::before {
+					content: '';
+					position: absolute;
+					top: 0;
+					bottom: 0;
+					width: 1px;
+					background: ${OP.rule2};
+				}
+				.wr-node {
+					position: relative;
+					margin-top: 24px;
+					width: 11px;
+					height: 11px;
+					border-radius: 50%;
+					background: ${OP.bg};
+					border: 2px solid ${OP.dim2};
+				}
+				.wr-node.is-latest {
+					border-color: ${OP.amber};
+					background: ${OP.amber};
+					box-shadow: 0 0 0 4px ${OP.amberSoft};
+				}
+				.wr-card {
+					min-width: 0;
+					margin-bottom: 14px;
+					padding: 18px 22px;
+					border: 1px solid ${OP.rule};
+					background: ${OP.bg2};
+					border-radius: 6px;
+					transition: border-color 140ms ease;
+				}
+				.wr-card:hover,
+				.wr-card:focus-within {
+					border-color: ${OP.amberLine};
+				}
+				.wr-meta {
+					display: flex;
+					flex-wrap: wrap;
+					align-items: center;
+					gap: 6px 12px;
+					font-family: ${OP.font};
+					font-size: 13px;
+				}
+				.wr-ver {
+					color: ${OP.amber};
+				}
+				.wr-latest {
+					font-size: 10.5px;
+					letter-spacing: 0.12em;
+					text-transform: uppercase;
+					color: ${OP.ok};
+					border: 1px solid ${OP.ok};
+					padding: 1px 6px;
+				}
+				.wr-added {
+					margin-top: 12px;
+					font-family: ${OP.font};
+					font-size: 12px;
+					color: ${OP.dim2};
+				}
+				.wr-title {
+					display: inline-block;
+					margin-top: 6px;
+					font-family: ${OP.font};
+					font-stretch: 87.5%;
+					font-size: 20px;
+					line-height: 1.3;
+					color: ${OP.fg};
+					text-decoration: none;
+					overflow-wrap: anywhere;
+				}
+				.wr-title:hover,
+				.wr-title:focus-visible {
+					color: ${OP.amberHi};
+				}
+				.wr-excerpt {
+					margin: 10px 0 0;
+					font-family: ${OP.sans};
+					font-size: 15px;
+					line-height: 1.6;
+					color: ${OP.dim};
+				}
+				.wr-topic {
+					display: inline-block;
+					margin-top: 12px;
+					font-family: ${OP.font};
+					font-size: 12px;
+					color: ${OP.violetText};
+				}
+				.wr-foot {
+					margin: 24px 0 0;
+					font-family: ${OP.font};
+					font-size: 13px;
+					color: ${OP.dim};
+				}
+				.wr-empty {
+					padding: 28px 24px;
+					border: 1px dashed ${OP.rule2};
+					font-family: ${OP.sans};
+					font-size: 16px;
+					color: ${OP.dim};
+				}
+				.wr-empty p {
+					margin: 0 0 14px;
+				}
+				.wr-empty a {
+					font-family: ${OP.font};
+					font-size: 13px;
+					color: ${OP.amber};
+				}
 				@media (max-width: 640px) {
-					.op-writing-card {
-						padding: 18px 16px !important;
+					.wr-rel {
+						grid-template-columns: 14px minmax(0, 1fr);
+						gap: 10px;
 					}
-					.op-writing-head {
-						display: none !important;
+					.wr-card {
+						padding: 16px;
 					}
-					.op-writing-row {
-						grid-template-columns: 1fr !important;
-						gap: 6px !important;
-						padding: 14px 0 !important;
+					.wr-title {
+						font-size: 17px;
 					}
-					.op-writing-date,
-					.op-writing-topic {
-						text-align: left !important;
+					.wr-filter {
+						padding: 14px;
 					}
 				}
 			`}</style>

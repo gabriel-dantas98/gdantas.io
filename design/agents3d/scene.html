@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elenco · passa o pacote</title>
+<style>
+html,body{margin:0;background:#09080d;color:#a39fb0;font:12px ui-monospace,Menlo,monospace}
+#stage{width:600px;height:340px;margin:24px auto 8px;position:relative}
+#stage canvas{display:block}
+p{text-align:center}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<div id="stage"></div>
+<p id="status">carregando…</p>
+<script type="module">
+// Cena do GIF: Vigia, Grafos, Helm e Jerônimo passam um pacote âmbar de mão em mão.
+// Tudo é função do tempo global t num loop de L segundos (poseAt), então o GIF fecha sem emenda.
+// ?record manda cada quadro pro tools/gif.py, que monta o GIF.
+import { THREE, createStage, plinth, loadAgent } from './stage.js';
+
+const W = 600, H = 340, FPS = 20, L = 4.8;
+const NAMES = ['vigia', 'grafos', 'helm', 'jeronimo'];
+// Quem pega o pacote reage com o gesto que é a cara dele.
+const REACT = { vigia: 'quirk_pager', grafos: 'quirk_point', helm: 'quirk_steer', jeronimo: 'quirk_eureka' };
+const X = [-2.1, -0.7, 0.7, 2.1];
+// Voos do pacote: de, para, início, fim. O último volta lá pro começo num arco alto.
+const FLIGHTS = [
+	{ from: 0, to: 1, t0: 0.0, t1: 0.6, h: 0.55 },
+	{ from: 1, to: 2, t0: 1.2, t1: 1.8, h: 0.55 },
+	{ from: 2, to: 3, t0: 2.4, t1: 3.0, h: 0.55 },
+	{ from: 3, to: 0, t0: 3.6, t1: 4.2, h: 1.25 },
+];
+
+const el = document.getElementById('stage');
+const { renderer, scene, camera } = createStage(el, { size: [W, H] });
+scene.background = new THREE.Color(0x111018);
+camera.position.set(0, 1.5, 7.3);
+camera.lookAt(0, 1.0, 0);
+scene.add(plinth(6.2, 1.7));
+
+const packet = new THREE.Mesh(
+	new THREE.BoxGeometry(0.2, 0.2, 0.2),
+	new THREE.MeshStandardMaterial({ color: 0xdea627, emissive: 0xdea627, emissiveIntensity: 0.55, roughness: 0.6 }),
+);
+packet.castShadow = true;
+scene.add(packet);
+
+const agents = await Promise.all(NAMES.map(loadAgent));
+agents.forEach((a, i) => { a.root.position.x = X[i]; scene.add(a.root); });
+
+const mod = (v, m) => ((v % m) + m) % m;
+const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+// Clipe em loop tocado k vezes por loop da cena (k inteiro), pra fechar certinho.
+const looped = (a, name, t, phase = 0) => {
+	const len = a.actions[name].getClip().duration;
+	const k = Math.max(1, Math.round(L / len));
+	return mod((t / L) * k + phase, 1) * len;
+};
+// Ângulo de quem olha de i pra j (o modelo olha pra +Z; girar +y vira pra +X).
+const toward = (i, j) => Math.sign(X[j] - X[i]) * 0.6;
+
+// Pra onde cada agente olha: vira pro vizinho que vai jogar (antes de pegar) e pro que vai receber (antes de jogar).
+function yawAt(i, t) {
+	const keys = [];
+	for (const f of FLIGHTS) {
+		if (f.to === i) keys.push([f.t0 - 0.35, 0], [f.t0, toward(i, f.from)], [f.t1 + 0.15, toward(i, f.from)], [f.t1 + 0.55, 0]);
+		if (f.from === i) keys.push([f.t0 - 0.55, 0], [f.t0 - 0.2, toward(i, f.to)], [f.t0 + 0.3, toward(i, f.to)], [f.t0 + 0.7, 0]);
+	}
+	let yaw = 0;
+	// Cada grupo de 4 chaves é uma rampa curta; checa t e t±L pra cobrir a volta do loop.
+	for (let k = 0; k < keys.length; k += 4) {
+		for (const tt of [t, t - L, t + L]) {
+			const [[a0], [a1, v], [b0], [b1]] = keys.slice(k, k + 4);
+			if (tt < a0 || tt > b1) continue;
+			const y = tt < a1 ? v * smooth((tt - a0) / (a1 - a0)) : tt <= b0 ? v : v * (1 - smooth((tt - b0) / (b1 - b0)));
+			if (Math.abs(y) > Math.abs(yaw)) yaw = y; // rampas que se cruzam: vale a mais forte
+		}
+	}
+	return yaw;
+}
+
+// Onde o pacote fica quando está na mão de i: na frente do peito, do lado pra onde ele olha.
+const holdAt = (i, t) => {
+	const yaw = yawAt(i, t);
+	return new THREE.Vector3(X[i] + Math.sin(yaw) * 0.42, 0.62, Math.cos(yaw) * 0.42);
+};
+
+function frame(t) {
+	agents.forEach((a, i) => {
+		const name = NAMES[i];
+		const catchAt = FLIGHTS.find((f) => f.to === i).t1;
+		const q = REACT[name];
+		const qlen = a.actions[q].getClip().duration;
+		const qt = mod(t - catchAt, L);
+		const w = qt < qlen ? Math.min(1, qt / 0.25, (qlen - qt) / 0.25) : 0;
+		a.poseAt({
+			idle: [looped(a, 'idle', t, i * 0.21), 1],
+			sway: [looped(a, 'sway', t, i * 0.21), 1 - w],
+			blink: [looped(a, 'blink', t, i * 0.27), 1],
+			[q]: [Math.min(qt, qlen), w],
+		});
+		a.root.rotation.y = yawAt(i, t);
+		// Pulinho de quem pega.
+		a.root.position.y = qt < 0.3 ? 0.07 * Math.sin((Math.PI * qt) / 0.3) : 0;
+	});
+	const f = FLIGHTS.find((f) => t >= f.t0 && t < f.t1);
+	if (f) {
+		const u = (t - f.t0) / (f.t1 - f.t0);
+		const p = holdAt(f.from, t).lerp(holdAt(f.to, t), u);
+		p.y += f.h * 4 * u * (1 - u);
+		packet.position.copy(p);
+		packet.rotation.set(u * Math.PI * 2, u * Math.PI, 0);
+	} else {
+		// Quem está segurando: o último que pegou.
+		const holder = [...FLIGHTS].reverse().find((f) => f.t1 <= t) ?? FLIGHTS[FLIGHTS.length - 1];
+		packet.position.copy(holdAt(holder.to, t));
+		packet.position.y += 0.03 * Math.sin(t * 9);
+		packet.rotation.set(0, t * 2, 0);
+	}
+	renderer.render(scene, camera);
+}
+
+const status = document.getElementById('status');
+window.__frame = frame;
+if (new URLSearchParams(location.search).has('record')) {
+	const N = Math.round(L * FPS);
+	for (let i = 0; i < N; i++) {
+		frame(i / FPS);
+		const blob = await new Promise((r) => renderer.domElement.toBlob(r, 'image/png'));
+		await fetch(`/frame?i=${i}`, { method: 'POST', body: blob });
+		status.textContent = `gravando ${i + 1}/${N}`;
+	}
+	status.textContent = await (await fetch(`/done?fps=${FPS}`, { method: 'POST' })).text();
+} else {
+	status.textContent = `loop de ${L}s · abra com ?record (via tools/gif.py) pra gravar`;
+	const start = performance.now();
+	renderer.setAnimationLoop(() => frame(mod((performance.now() - start) / 1000, L)));
+}
+</script>
+</body>
+</html>

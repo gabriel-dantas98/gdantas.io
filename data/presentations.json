@@ -7,12 +7,13 @@
 		"color": "#dea627",
 		"description": "Slides da palestra Cluster Agêntico com kagent no SRE Day Campinas 2026: agentes de IA no Kubernetes, do jeito que a gente já opera o resto.",
 		"githubUrl": "https://github.com/gabriel-dantas98/sre-day-2026-cluster-agentico-kagent",
-		"contentUrl": "/talks/sre-day-2026/deck/index.html",
+		"contentUrl": "/talks/sre-day-2026/deck/",
+		"thumbnail": "/talks/thumbs/sre-day-2026.jpg",
 		"date": "2026-12-02",
 		"location": "Campinas, SP",
 		"preview": {
 			"type": "local-iframe",
-			"deckUrl": "/talks/sre-day-2026/deck/index.html"
+			"deckUrl": "/talks/sre-day-2026/deck/"
 		}
 	},
 	{
@@ -23,6 +24,7 @@
 		"color": "#ffe600",
 		"description": "Slides da talk no Codecon Summit 2026 em Curitiba: como tornar a engenharia navegável com Internal Developer Portals.",
 		"contentUrl": "https://docs.google.com/presentation/d/1sYWscL09tUXO0_Ptq0Hcs7IhLaxxhZudtoFWfz4zs7w/edit?usp=sharing",
+		"thumbnail": "/talks/thumbs/engenharia-navegavel.jpg",
 		"date": "2026-08-15",
 		"location": "Curitiba, PR",
 		"preview": {
@@ -38,6 +40,7 @@
 		"color": "#ff7a45",
 		"description": "Slides da apresentação que fiz no CNCF Campinas sobre como transformamos o Backstage em um hub de MCPs: Actions Registry, OAuth, os limites atuais dessa camada de IA no Developer Portal e o caminho até um AI Marketplace de MCPs, Skills, Subagents e Rules.",
 		"contentUrl": "https://docs.google.com/presentation/d/1aUIx47YCVrsTAOFaK25rTr6QvkCSscPjZQ1L6HMLXAo/edit?usp=sharing",
+		"thumbnail": "/talks/thumbs/idp-hub-mcps.jpg",
 		"date": "2026-07-30",
 		"location": "Campinas, SP",
 		"preview": {
@@ -53,6 +56,7 @@
 		"color": "#4568dc",
 		"description": "Slides da apresentação que fiz no DevOps Summit Bluepprint 2025 no SP",
 		"contentUrl": "https://www.canva.com/design/DAG1K_yOuwc/HOCw_nGAM77blCVRM9XRNw/edit?utm_content=DAG1K_yOuwc&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton",
+		"thumbnail": "/talks/thumbs/idp-portals.jpg",
 		"date": "2025-12-02",
 		"location": "São Paulo, SP",
 		"preview": {
@@ -68,6 +72,7 @@
 		"color": "#c4302b",
 		"description": "Tech Talk no canal do QuintoAndar sobre como aplicar GenAI ao ciclo de validação de releases, explorando como usar dados gerados por testes para produzir insights acionáveis, identificar rapidamente a causa raiz de falhas e obter sugestões de correção imediatas.",
 		"contentUrl": "https://www.youtube.com/watch?v=uJ4BVndB6FU",
+		"thumbnail": "/talks/thumbs/flaky-to-confident.jpg",
 		"date": "2025-11-25",
 		"location": "Online",
 		"preview": {
@@ -84,6 +89,7 @@
 		"description": "Código & Slides da apresentação que fiz no Platform Days 2025 no SP",
 		"githubUrl": "https://github.com/gfranco9/Platform-Days-Database-MCP",
 		"contentUrl": "https://drive.google.com/file/d/1Jk8cweq_AKYDymIbmPwheR5PBAmRxODh/view?usp=sharing",
+		"thumbnail": "/talks/thumbs/cursor-mcp-db.jpg",
 		"date": "2025-11-18",
 		"location": "São Paulo, SP",
 		"preview": {
@@ -100,6 +106,7 @@
 		"description": "Código & Slides da apresentação que fiz no DevPR Config 2025 no Paraná",
 		"githubUrl": "https://github.com/gabriel-dantas98/devparana-incident-agent-mcps",
 		"contentUrl": "https://docs.google.com/presentation/d/1caZhQFIXv2K4e1ljIR9I85Xv51vegV3-S64tanx4Q4M",
+		"thumbnail": "/talks/thumbs/incident-mcps.jpg",
 		"date": "2025-08-24",
 		"location": "Maringá, PR",
 		"preview": {
@@ -116,6 +123,7 @@
 		"description": "Slides da apresentação que fiz no Platform Days SP 2025",
 		"githubUrl": "https://github.com/gabriel-dantas98/platform-talks-rag-idp",
 		"contentUrl": "https://docs.google.com/presentation/d/1JAKOJF8vri4hrO1z1IBOaAATrHyrMkxcThGcoq4bXxk/edit?usp=sharing",
+		"thumbnail": "/talks/thumbs/rag-idp.jpg",
 		"date": "2025-06-10",
 		"location": "São Paulo, SP",
 		"preview": {
@@ -132,6 +140,7 @@
 		"description": "Apresentação sobre o Internal Developer Portal do QuintoAndar no Platform Talks",
 		"date": "2025-05-16",
 		"contentUrl": "https://www.youtube.com/watch?v=KUsXbWtMXzc",
+		"thumbnail": "/talks/thumbs/qa-idp.jpg",
 		"preview": {
 			"type": "youtube",
 			"youtubeId": "KUsXbWtMXzc"
@@ -145,6 +154,7 @@
 		"color": "#9b59b6",
 		"description": "Conteúdo explicando sobre os ganhos de uma IDP e contando um pouco sobre a experiência com Backstage.",
 		"contentUrl": "https://www.canva.com/design/DAGKZ5Yu57g/XTtQmS-vgwjAAiDMHFbmlg/edit",
+		"thumbnail": "/talks/thumbs/comunidade-backstage.jpg",
 		"date": "2024-11-07",
 		"preview": {
 			"type": "canva",
@@ -159,6 +169,7 @@
 		"color": "#ffba00",
 		"description": "Slides da apresentação que fiz no DevopsDays SP 2024",
 		"contentUrl": "https://docs.google.com/presentation/d/1y6YO9QQjlpEsgxMAOMtUvVcA0OznyMycgAR0EQYAaI8/edit?usp=sharing",
+		"thumbnail": "/talks/thumbs/backstage-tf.jpg",
 		"date": "2024-10-01",
 		"location": "São Paulo, SP",
 		"preview": {
@@ -174,6 +185,7 @@
 		"color": "#1ed760",
 		"description": "Episódio que compartilho junto com o Victor Fonseca, Leo Vieira e Caio Queiroz sobre o case de criação de uma plataforma para desenvolvedores com o Backstage no QuintoAndar.",
 		"contentUrl": "https://techleadership.rocks/2023/10/22/plataforma-de-desenvolvedores-com-victor-fonseca-gabriel-dantas-leo-vieira-e-caio-queiroz/",
+		"thumbnail": "/talks/thumbs/tech-leadership-rocks.jpg",
 		"date": "2023-10-22",
 		"preview": {
 			"type": "spotify",
@@ -188,6 +200,7 @@
 		"color": "#c4302b",
 		"description": "Tech Talk no canal do QuintoAndar onde apresentamos um pouco sobre o uso do Backstage.io no QuintoAndar",
 		"contentUrl": "https://www.youtube.com/watch?v=Y57gUwb1v3g",
+		"thumbnail": "/talks/thumbs/idp-backstage.jpg",
 		"date": "2023-07-12",
 		"location": "Online",
 		"preview": {
@@ -203,6 +216,7 @@
 		"color": "#c4302b",
 		"description": "Um bate-papo sobre Carreira de SRE",
 		"contentUrl": "https://www.youtube.com/watch?v=3Y396fXecpE",
+		"thumbnail": "/talks/thumbs/carreira-sre.jpg",
 		"date": "2022-08-01",
 		"location": "Online",
 		"preview": {
@@ -218,6 +232,7 @@
 		"color": "#1ed760",
 		"description": "O podcast dos times de tecnologia do QuintoAndar. Onde compartilhamos um pouco da jornada de criar um portal para nossa engenharia usando Backstage.io",
 		"contentUrl": "https://open.spotify.com/episode/5VUnjZGGIHBqiD8HHKHyd0?si=lxiCal3yTUm-huSh5b7Acw",
+		"thumbnail": "/talks/thumbs/quintocast-backstage.jpg",
 		"preview": {
 			"type": "spotify",
 			"spotifyEmbedUrl": "https://open.spotify.com/embed/episode/5VUnjZGGIHBqiD8HHKHyd0"
@@ -231,6 +246,7 @@
 		"color": "#ffba00",
 		"description": "Slides da apresentação que fiz para alunos do Senac, sobre Cultura DevOps e Engenharia de Plataforma",
 		"contentUrl": "https://www.canva.com/design/DAGRQj47Z0k/19PvBT5qAvg8glBwc6dHCA/edit?utm_content=DAGRQj47Z0k&utm_campaign=designshare&utm_medium=link2&utm_source=sharebutton",
+		"thumbnail": "/talks/thumbs/jornada-devops.jpg",
 		"preview": {
 			"type": "canva",
 			"canvaEmbedUrl": "https://www.canva.com/design/DAGRQj47Z0k/VEidx9XPoMZk6Sx3M8VgeA/view"

@@ -1,7 +1,11 @@
 import React from 'react';
+import Link from 'next/link';
+import posthog from 'posthog-js';
 
 import { OP } from './tokens';
 import { Prompt } from './primitives';
+import { useUptime } from './hooks';
+import { useI18n, useT, withLocale } from '~/lib/i18n';
 
 interface ContactLink {
 	url: string;
@@ -14,57 +18,144 @@ const CONTACTS: ContactLink[] = [
 	{ url: 'https://medium.com/@_gdantas', label: 'medium/@_gdantas' },
 ];
 
+// Mesmo bloco de contato que fecha a home v2, agora em todas as páginas
+// internas. O evento é o mesmo (contact_link_clicked) pra somar no insight.
 export function OperatorFooter() {
+	const t = useT();
+	const { locale } = useI18n();
+	const uptime = useUptime();
 	return (
-		<footer
-			style={{
-				marginTop: 96,
-				padding: '32px 28px 40px',
-				borderTop: `1px solid ${OP.rule}`,
-				display: 'grid',
-				gridTemplateColumns: '1fr auto',
-				gap: 32,
-				alignItems: 'end',
-				fontFamily: OP.font,
-				fontSize: 13,
-				color: OP.dim,
-			}}>
-			<div>
+		<footer className="op-footer">
+			<div className="op-footer-inner">
 				<div>
-					<Prompt path="~">echo $SIGN</Prompt>
+					<div style={{ fontSize: 13, color: OP.dim }}>
+						<Prompt path="~">{t('footer.prompt')}</Prompt>
+					</div>
+					<div
+						style={{
+							fontSize: OP.h2,
+							fontWeight: 500,
+							letterSpacing: '-0.025em',
+							marginTop: 14,
+							color: OP.fg,
+						}}>
+						— <span style={{ color: OP.amber }}>gd</span>
+					</div>
+					<div style={{ fontSize: 13, color: OP.dim, marginTop: 8 }}>{t('footer.baseValue')}</div>
 				</div>
-				<div
-					style={{
-						fontSize: 48,
-						fontWeight: 500,
-						letterSpacing: '-0.025em',
-						marginTop: 10,
-						color: OP.fg,
-					}}>
-					— <span style={{ color: OP.amber }}>gd</span>
-				</div>
-				<div style={{ marginTop: 6 }}>Osasco / São Paulo · BR</div>
-			</div>
-			<div style={{ textAlign: 'right' }}>
-				<div style={{ color: OP.dim }}>./contact</div>
-				{CONTACTS.map((c) => (
-					<div key={c.url} style={{ marginTop: 4 }}>
+				<div className="op-footer-contacts">
+					<div style={{ color: OP.dim2, letterSpacing: '.14em', fontSize: 12 }}>
+						{t('footer.contactLabel')}
+					</div>
+					{CONTACTS.map((c) => (
 						<a
+							key={c.url}
 							href={c.url}
 							target="_blank"
 							rel="noreferrer noopener"
-							style={{
-								color: OP.fg,
-								textDecoration: 'none',
-								display: 'inline-block',
-								padding: '6px 0',
-								minHeight: 24,
-							}}>
-							{c.label} ↗
+							className="op-footer-link"
+							onClick={() => posthog.capture('contact_link_clicked', { label: c.label })}>
+							{c.label} <span aria-hidden>↗</span>
 						</a>
-					</div>
-				))}
+					))}
+				</div>
 			</div>
+			<div className="op-footer-strip">
+				{/* lema do primeiro time de plataforma dele; não se traduz */}
+				<span>
+					<span style={{ color: OP.dim2 }}># </span>
+					<span style={{ color: OP.amber }}>So Others May Live</span>
+				</span>
+				<Link
+					href={withLocale('/agents', locale)}
+					className="op-footer-agents"
+					onClick={() => posthog.capture('footer_agents_clicked', {})}>
+					<span style={{ color: OP.dim2 }}>$ </span>
+					{t('footer.agents')} <span aria-hidden>→</span>
+				</Link>
+				<span suppressHydrationWarning>
+					uptime {uptime || '—'} <span style={{ color: OP.dim2 }}>·</span> sa-east-1{' '}
+					<span style={{ color: OP.dim2 }}>·</span> <span style={{ color: OP.ok }}>● healthy</span>
+				</span>
+			</div>
+			<style jsx>{`
+				.op-footer {
+					margin-top: 120px;
+					border-top: 1px solid ${OP.rule};
+					font-family: ${OP.font};
+					color: ${OP.dim};
+				}
+				.op-footer-inner {
+					max-width: 1200px;
+					margin: 0 auto;
+					padding: 48px 28px 40px;
+					display: grid;
+					grid-template-columns: 1fr auto;
+					gap: 32px;
+					align-items: end;
+				}
+				.op-footer-strip {
+					max-width: 1200px;
+					margin: 0 auto;
+					padding: 16px 28px 28px;
+					border-top: 1px dashed ${OP.rule};
+					display: flex;
+					flex-wrap: wrap;
+					justify-content: space-between;
+					gap: 8px 24px;
+					font-size: 12px;
+					letter-spacing: 0.04em;
+				}
+				.op-footer-strip :global(.op-footer-agents) {
+					color: ${OP.dim};
+					text-decoration: none;
+				}
+				.op-footer-strip :global(.op-footer-agents:hover),
+				.op-footer-strip :global(.op-footer-agents:focus-visible) {
+					color: ${OP.amber};
+				}
+				.op-footer-contacts {
+					display: flex;
+					flex-direction: column;
+					align-items: flex-end;
+					gap: 2px;
+					font-size: 14px;
+				}
+				.op-footer-link {
+					color: ${OP.fg};
+					text-decoration: none;
+					padding: 6px 0;
+					transition: color 0.15s;
+				}
+				.op-footer-link:hover,
+				.op-footer-link:focus-visible {
+					color: ${OP.amber};
+				}
+				@media (max-width: 760px) {
+					.op-footer {
+						margin-top: 80px;
+					}
+					.op-footer-inner {
+						grid-template-columns: minmax(0, 1fr);
+						padding: 40px 16px 48px;
+					}
+					.op-footer-strip {
+					max-width: 1200px;
+					margin: 0 auto;
+					padding: 16px 28px 28px;
+					border-top: 1px dashed ${OP.rule};
+					display: flex;
+					flex-wrap: wrap;
+					justify-content: space-between;
+					gap: 8px 24px;
+					font-size: 12px;
+					letter-spacing: 0.04em;
+				}
+				.op-footer-contacts {
+						align-items: flex-start;
+					}
+				}
+			`}</style>
 		</footer>
 	);
 }

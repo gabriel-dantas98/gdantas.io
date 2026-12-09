@@ -28,7 +28,10 @@ class MyDocument extends Document<Props> {
 			<Html lang={lang}>
 				<Head>
 					<link rel="icon" type="image/png" href="/favicon.png" />
-					{/* Fontes IBM Plex Mono + Sans self-hosted via next/font/google
+					{/* Descoberta por agents: catálogo ARD. GitHub Pages não deixa mandar
+					   Link header, então vai como <link>. */}
+					<link rel="ai-catalog" type="application/json" href="/.well-known/ai-catalog.json" />
+					{/* Fontes Martian Mono + IBM Plex Sans self-hosted via next/font/google
 					   (lib/fonts.ts) — zero render-blocking, zero requests ao gstatic. */}
 					<link
 						rel="preconnect"
