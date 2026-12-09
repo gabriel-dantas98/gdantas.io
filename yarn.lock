@@ -1071,13 +1071,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@splitbee/web@npm:^0.3.0":
-  version: 0.3.0
-  resolution: "@splitbee/web@npm:0.3.0"
-  checksum: 2714124ced793af98cd869f46e51f1ddeb140ec2e081fb6d97a512f48797a3a8a219fd7cba1efa436aa0eba76e2d59aad254064d885743eccc5188fd3f143a78
-  languageName: node
-  linkType: hard
-
 "@swc/helpers@npm:0.5.2":
   version: 0.5.2
   resolution: "@swc/helpers@npm:0.5.2"
@@ -3497,7 +3490,6 @@ __metadata:
     "@iconify/react": ^3.0.1
     "@playwright/test": ^1.60.0
     "@remotion/player": ^4.0.464
-    "@splitbee/web": ^0.3.0
     "@types/canvas-confetti": ^1.4.2
     "@types/js-yaml": ^4.0.9
     "@types/node": ^16.10.1

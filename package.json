@@ -48,7 +48,6 @@
     "@hookstate/persistence": "^3.0.0",
     "@iconify/react": "^3.0.1",
     "@remotion/player": "^4.0.464",
-    "@splitbee/web": "^0.3.0",
     "canvas-confetti": "^1.4.0",
     "clsx": "^1.1.1",
     "copy-to-clipboard": "^3.3.1",

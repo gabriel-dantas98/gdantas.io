@@ -1,5 +1,4 @@
 import NProgress from 'nprogress';
-import splitbee from '@splitbee/web';
 import posthog from 'posthog-js';
 import { AppProps } from 'next/app';
 import { ThemeProvider } from 'next-themes';
@@ -74,11 +73,6 @@ export default function App({ Component, pageProps }: AppProps) {
 		} catch {
 			// localStorage bloqueado (modo privado iOS): ignora a detecção.
 		}
-
-		if (process.env.NODE_ENV === 'production')
-			splitbee.init({
-				disableCookie: true,
-			});
 
 		posthog.init(
 			process.env.NEXT_PUBLIC_POSTHOG_KEY ||
