@@ -7,6 +7,7 @@ import { THREE, LabStage, loadAgent, type Agent, type AgentName } from '~/compon
 // com o ponteiro) e, no chão, um time de plataforma trabalhando em linha:
 //   bugadeiro  escreve o código e joga o commit (cubo com logo) pra frente
 //   jeronimo   é o CI: carimba o cubo (pulinho + contorno) e passa adiante
+//   indice     registra o deploy e consulta o catálogo quando o pager toca
 //   helm       é o scheduler: pega o cubo e encaixa como pod no cluster
 //   grafos     cuida do gráfico flutuante, que sobe a cada deploy
 //   vigia      está de plantão: quando um pod fica magenta, o pager pisca e
@@ -14,7 +15,7 @@ import { THREE, LabStage, loadAgent, type Agent, type AgentName } from '~/compon
 // Animações procedurais em cima do rig dos .glb (arm_r, root). No celular só
 // ficam bugadeiro, helm e vigia. Reduced-motion: nem monta (useBattleGate).
 
-const LINE: AgentName[] = ['bugadeiro', 'jeronimo', 'helm', 'grafos', 'vigia'];
+const LINE: AgentName[] = ['bugadeiro', 'jeronimo', 'indice', 'helm', 'grafos', 'vigia'];
 const NARROW_KEEP: AgentName[] = ['bugadeiro', 'helm', 'vigia'];
 const GRAVITY = -9.8;
 const SLOTS = 6; // pods no cluster (3 colunas × 2 andares)
@@ -218,7 +219,7 @@ export default function HeroBattleScene({ onReady }: { onReady?: () => void }) {
 		});
 
 		// ---- agentes
-		const FACE: Record<AgentName, number> = { bugadeiro: 1.05, jeronimo: 0.9, helm: 0.7, grafos: -0.5, vigia: -0.95 };
+		const FACE: Record<AgentName, number> = { bugadeiro: 1.05, jeronimo: 0.9, indice: 0.35, helm: 0.7, grafos: -0.5, vigia: -0.95 };
 		const spawn = (name: AgentName) =>
 			loadAgent(name).then((agent) => {
 				if (disposed) return;
@@ -323,6 +324,7 @@ export default function HeroBattleScene({ onReady }: { onReady?: () => void }) {
 					mesh.rotation.set(0, 0, 0);
 					bars.push(Math.min(1, 0.35 + pods.filter(Boolean).length / SLOTS * 0.5 + Math.random() * 0.1));
 					bars.shift();
+					active('indice')?.agent.play('quirk_register');
 					const g = active('grafos');
 					if (g && !g.agent.busy && Math.random() < 0.3) g.agent.play();
 				}, 3),
@@ -336,6 +338,7 @@ export default function HeroBattleScene({ onReady }: { onReady?: () => void }) {
 			const [pod] = live[Math.floor(Math.random() * live.length)];
 			pod!.broken = 0.001;
 			pod!.mesh.material = brokenMat;
+			active('indice')?.agent.play('quirk_lookup');
 			spike = 1;
 		}
 

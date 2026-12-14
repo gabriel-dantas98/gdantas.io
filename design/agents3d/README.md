@@ -1,6 +1,6 @@
 # agents3d · o elenco em blocos
 
-Os cinco agentes do deck (Bugadeiro, Vigia, Grafos, Helm e Jerônimo) como modelos 3D low-poly em cubos, com pixel art. A técnica é a dos "monstrinhos de blocos" de mods de Minecraft: poucos cubos, uma textura 64×64 em box UV, cabeça grande e animação por ossos. Daqui **só sai técnica**. Nenhum modelo, textura ou nome de terceiros entra aqui, e cada agente sai da sprite dele no grupo **Elenco** do DS (gdantas · Operator).
+Os cinco agentes do deck e o Índice, do portal de engenharia, como modelos 3D low-poly em cubos, com pixel art. A técnica é a dos "monstrinhos de blocos" de mods de Minecraft: poucos cubos, uma textura 64×64 em box UV, cabeça grande e animação por ossos. Daqui **só sai técnica**. Nenhum modelo, textura ou nome de terceiros entra aqui. Os cinco originais vêm dos sprites do grupo **Elenco** e o Índice foi desenhado direto no rig.
 
 ```
 design/agents3d/
@@ -27,6 +27,9 @@ design/agents3d/
 | Grafos | `sre-observability` | 21 | 8 | 43 KB | capacete laranja com 2 antenas | gráfico na tela do peito, gauge no pulso (esq.) |
 | Helm | `sre` | 35 | 9 | 59 KB | leme: aro, 8 raios e 8 manoplas (osso `wheel`), cubo central dourado com o visor | — |
 | Jerônimo | `sao-jeronimo` | 19 | 10 | 49 KB | livro aberto em V (ossos `page_l`/`page_r`) | manual na mão (esq.) |
+| Índice | `developer-portal` | 21 | 8 | 40 KB | fichário verde com abas | crachá e árvore do catálogo no peito |
+
+O Índice aparece na home em telas largas. Use `node design/agents3d/build.mjs` e copie o modelo atualizado e o manifesto de `out/` para `public/models/agents/`.
 
 ## Pipeline: modelar → exportar .glb → carregar no three.js
 
@@ -41,7 +44,7 @@ Escolha **uma** fonte da verdade por agente. Se o Blockbench virar o editor, o `
 
 #### O rig compartilhado (`lib/rig.mjs`)
 
-Os cinco têm o mesmo corpo. O que muda é a cabeça, os adereços, a paleta e os gestos. O `humanoid({ props: { r, l } })` devolve os ossos do corpo, com os adereços de cada mão:
+Todos têm o mesmo corpo. O que muda é a cabeça, os adereços, a paleta e os gestos. O `humanoid({ props: { r, l } })` devolve os ossos do corpo, com os adereços de cada mão:
 
 ```
 root
@@ -114,6 +117,8 @@ Um quirk é um clipe curto (2 a 3 s, `loop: false`) que mostra o que o agente *f
 | Helm | `quirk_wave` | acenar | braço direito aberto pro lado, três balanços e a cabeça inclina junto |
 | Jerônimo | `quirk_read` | ler | ergue o manual, inclina a cabeça e a página direita vira duas vezes |
 | Jerônimo | `quirk_eureka` | eureka | as páginas batem como asas, os braços abrem e ele dá dois pulinhos |
+| Índice | `quirk_register` | registrar o serviço | carimba o registro quando o Helm termina o deploy |
+| Índice | `quirk_lookup` | consultar o catálogo | ergue o crachá e procura o time quando o pager toca |
 
 **Como o quirk entra sem brigar com o idle** (`stage.js`, `Agent.play`):
 

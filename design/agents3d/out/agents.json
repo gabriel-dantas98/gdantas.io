@@ -93,5 +93,24 @@
 				"label": "eureka"
 			}
 		]
+	},
+	{
+		"name": "indice",
+		"order": 6,
+		"cubes": 21,
+		"bones": 8,
+		"label": "Índice",
+		"role": "developer-portal",
+		"blurb": "o catálogo de serviços. Registra o deploy e procura o time responsável quando o pager toca.",
+		"quirks": [
+			{
+				"name": "quirk_lookup",
+				"label": "consultar o catálogo"
+			},
+			{
+				"name": "quirk_register",
+				"label": "registrar o serviço"
+			}
+		]
 	}
 ]
