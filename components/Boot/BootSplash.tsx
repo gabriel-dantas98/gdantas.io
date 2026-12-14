@@ -167,7 +167,7 @@ export function BootSplash() {
 											posthog.capture('cta_clicked', { cta: 'terminal_enter', via: event.detail ? 'click' : 'keyboard', locale });
 											setPhase('checking');
 										}}>
-										{t('boot.enter')} <span aria-hidden>↵</span>
+										{t('boot.enter')} <kbd aria-hidden>↵</kbd>
 									</button>
 								)}
 							</div>
@@ -259,19 +259,22 @@ export function BootSplash() {
 				}
 				button { font: inherit; cursor: pointer; }
 				.enter {
-					font-size: max(13px, 1.05em);
-					color: ${OP.bg};
-					background: ${OP.amberHi};
-					font-weight: 600;
-					margin-top: 1.12em;
-					padding: .54em 1.1em;
+					font-size: clamp(12px, .85em, 15px);
+					color: ${OP.amberHi};
+					background: transparent;
+					margin-top: .55em;
+					padding: 0 .65em;
 					min-height: 44px;
 					border: none;
-					border-radius: 4px;
-					box-shadow: 0 3px 0 ${OP.amber2};
 				}
-				button:focus-visible { outline: 2px solid ${OP.amber}; outline-offset: 4px; }
-				.enter:active { transform: translateY(2px); box-shadow: none; }
+				.enter kbd { border-color: ${OP.amberLine}; }
+				.enter:hover, .enter:focus-visible {
+					outline: none;
+					text-decoration: underline;
+					text-underline-offset: .3em;
+				}
+				.enter:active { transform: translateY(1px); }
+				.skip:focus-visible { outline: 2px solid ${OP.amber}; outline-offset: 4px; }
 				.crew {
 					position: absolute;
 					width: 100%;
@@ -329,7 +332,7 @@ export function BootSplash() {
 				.boot[data-phase='flying'] .crew, .boot[data-phase='flying'] .screen,
 				.boot[data-phase='flying'] .actions { opacity: 0; }
 				@media (max-width: 450px), (max-height: 480px) {
-					.enter { margin-top: .65em; padding: .35em 1em; }
+					.enter { margin-top: 0; }
 					.question { font-size: 1.92em; }
 					.actions { flex-direction: column; gap: 0; min-height: 61px; justify-content: end; }
 					.command { display: none; }
