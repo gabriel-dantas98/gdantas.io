@@ -7,7 +7,7 @@ import { GLTFLoader, type GLTF, type GLTFLoaderPlugin } from 'three/examples/jsm
 
 export { THREE };
 
-export const AGENT_NAMES = ['bugadeiro', 'vigia', 'grafos', 'helm', 'jeronimo', 'indice'] as const;
+export const AGENT_NAMES = ['bugadeiro', 'vigia', 'grafos', 'helm', 'jeronimo', 'indice', 'gabriel'] as const;
 export type AgentName = (typeof AGENT_NAMES)[number];
 
 export const COLORS = {

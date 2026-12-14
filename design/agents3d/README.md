@@ -1,6 +1,6 @@
 # agents3d · o elenco em blocos
 
-Os cinco agentes do deck e o Índice, do portal de engenharia, como modelos 3D low-poly em cubos, com pixel art. A técnica é a dos "monstrinhos de blocos" de mods de Minecraft: poucos cubos, uma textura 64×64 em box UV, cabeça grande e animação por ossos. Daqui **só sai técnica**. Nenhum modelo, textura ou nome de terceiros entra aqui. Os cinco originais vêm dos sprites do grupo **Elenco** e o Índice foi desenhado direto no rig.
+Os cinco agentes do deck, o Índice e o Gabriel como modelos 3D low-poly em cubos, com pixel art. A técnica é a dos "monstrinhos de blocos" de mods de Minecraft: poucos cubos, uma textura 64×64 em box UV, cabeça grande e animação por ossos. Daqui **só sai técnica**. Nenhum modelo, textura ou nome de terceiros entra aqui. Os cinco originais vêm dos sprites do grupo **Elenco** e o Índice foi desenhado direto no rig. O avatar do Gabriel usa as referências pessoais e um esqueleto próprio.
 
 ```
 design/agents3d/
@@ -28,8 +28,11 @@ design/agents3d/
 | Helm | `sre` | 35 | 9 | 59 KB | leme: aro, 8 raios e 8 manoplas (osso `wheel`), cubo central dourado com o visor | — |
 | Jerônimo | `sao-jeronimo` | 19 | 10 | 49 KB | livro aberto em V (ossos `page_l`/`page_r`) | manual na mão (esq.) |
 | Índice | `developer-portal` | 21 | 8 | 40 KB | fichário verde com abas | crachá e árvore do catálogo no peito |
+| Gabriel | `platform-engineer` | 41 | 9 | 59 KB | óculos redondos e barba | notebook, relógio, tênis brancos |
 
-O Índice aparece na home em telas largas. Use `node design/agents3d/build.mjs` e copie o modelo atualizado e o manifesto de `out/` para `public/models/agents/`.
+O Gabriel tem 32 pixels por bloco e atlas de 128×128. O exportador aplica a escala na raiz do GLB. Assim o reflexo dos óculos, os dedos e a barba têm mais detalhe e o avatar continua da altura dos bots. O `.bbmodel` conserva as coordenadas originais.
+
+Na home, Gabriel acena ao entrar e confirma o chamado depois que o Índice consulta o catálogo. Use `node design/agents3d/build.mjs` e copie o modelo atualizado e o manifesto de `out/` para `public/models/agents/`.
 
 ## Pipeline: modelar → exportar .glb → carregar no three.js
 
@@ -44,7 +47,7 @@ Escolha **uma** fonte da verdade por agente. Se o Blockbench virar o editor, o `
 
 #### O rig compartilhado (`lib/rig.mjs`)
 
-Todos têm o mesmo corpo. O que muda é a cabeça, os adereços, a paleta e os gestos. O `humanoid({ props: { r, l } })` devolve os ossos do corpo, com os adereços de cada mão:
+Os bots têm o mesmo corpo. O que muda é a cabeça, os adereços, a paleta e os gestos. O `humanoid({ props: { r, l } })` devolve os ossos do corpo, com os adereços de cada mão:
 
 ```
 root
@@ -119,6 +122,8 @@ Um quirk é um clipe curto (2 a 3 s, `loop: false`) que mostra o que o agente *f
 | Jerônimo | `quirk_eureka` | eureka | as páginas batem como asas, os braços abrem e ele dá dois pulinhos |
 | Índice | `quirk_register` | registrar o serviço | carimba o registro quando o Helm termina o deploy |
 | Índice | `quirk_lookup` | consultar o catálogo | ergue o crachá e procura o time quando o pager toca |
+| Gabriel | `quirk_wave` | acenar | levanta o braço livre e acena com o antebraço |
+| Gabriel | `quirk_ack` | confirmar o chamado | olha pro Índice e faz que sim com a cabeça |
 
 **Como o quirk entra sem brigar com o idle** (`stage.js`, `Agent.play`):
 

@@ -112,5 +112,24 @@
 				"label": "registrar o serviço"
 			}
 		]
+	},
+	{
+		"name": "gabriel",
+		"order": 7,
+		"cubes": 41,
+		"bones": 9,
+		"label": "Gabriel",
+		"role": "platform-engineer",
+		"blurb": "o operador. Notebook debaixo do braço e de olho nos alertas do Índice.",
+		"quirks": [
+			{
+				"name": "quirk_wave",
+				"label": "acenar"
+			},
+			{
+				"name": "quirk_ack",
+				"label": "confirmar o chamado"
+			}
+		]
 	}
 ]

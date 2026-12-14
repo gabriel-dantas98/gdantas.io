@@ -7,16 +7,17 @@ import { THREE, LabStage, loadAgent, type Agent, type AgentName } from '~/compon
 // com o ponteiro) e, no chão, um time de plataforma trabalhando em linha:
 //   bugadeiro  escreve o código e joga o commit (cubo com logo) pra frente
 //   jeronimo   é o CI: carimba o cubo (pulinho + contorno) e passa adiante
+//   gabriel    acena na entrada e confirma o chamado do Índice
 //   indice     registra o deploy e consulta o catálogo quando o pager toca
 //   helm       é o scheduler: pega o cubo e encaixa como pod no cluster
 //   grafos     cuida do gráfico flutuante, que sobe a cada deploy
 //   vigia      está de plantão: quando um pod fica magenta, o pager pisca e
 //              ele joga o fix (faísca verde) até o pod voltar
-// Animações procedurais em cima do rig dos .glb (arm_r, root). No celular só
-// ficam bugadeiro, helm e vigia. Reduced-motion: nem monta (useBattleGate).
+// Animações procedurais em cima do rig dos .glb (arm_r, root). No celular,
+// Gabriel manda o commit direto pro Helm. Reduced-motion: nem monta (useBattleGate).
 
-const LINE: AgentName[] = ['bugadeiro', 'jeronimo', 'indice', 'helm', 'grafos', 'vigia'];
-const NARROW_KEEP: AgentName[] = ['bugadeiro', 'helm', 'vigia'];
+const LINE: AgentName[] = ['bugadeiro', 'jeronimo', 'gabriel', 'indice', 'helm', 'grafos', 'vigia'];
+const NARROW_KEEP: AgentName[] = ['gabriel', 'indice', 'helm', 'vigia'];
 const GRAVITY = -9.8;
 const SLOTS = 6; // pods no cluster (3 colunas × 2 andares)
 const BARS = 6;
@@ -85,9 +86,10 @@ export default function HeroBattleScene({ onReady }: { onReady?: () => void }) {
 		const blockMats: THREE.Material[] = [];
 		let hw = 8;
 		let hh = 5;
+		let cameraY = 0;
 		const pointer = { x: 0, y: 0 };
 		const cam = { x: 0, y: 0 };
-		let nextCommit = 1.2;
+		let nextCommit = 2.5;
 		let nextIncident = 7;
 		let nextTick = 0;
 		const bars: number[] = new Array(BARS).fill(0.25);
@@ -99,12 +101,14 @@ export default function HeroBattleScene({ onReady }: { onReady?: () => void }) {
 			fov: 30,
 			exposure: 1.15,
 			onResize: (w, h, camera) => {
-				// ~70px por agente, chão a ~8% da borda de baixo.
+				// Mantém o chão a 40px da base. Em telas altas, o arco do commit
+				// precisa caber no espaço reservado abaixo da citação.
 				hh = Math.max(4.2, h / 116);
 				const d = hh / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
 				hw = hh * (w / h);
-				camera.position.set(0, hh * 0.84, d);
-				camera.lookAt(0, hh * 0.84, 0);
+				cameraY = hh - (2 * hh * 40) / h;
+				camera.position.set(0, cameraY, d);
+				camera.lookAt(0, cameraY, 0);
 				if (built) layout();
 			},
 			onFrame: (dt, time) => frame(dt, time),
@@ -158,7 +162,7 @@ export default function HeroBattleScene({ onReady }: { onReady?: () => void }) {
 			const n = narrow();
 			const line = LINE.filter((name) => workers.has(name));
 			const shown = n ? line.filter((name) => NARROW_KEEP.includes(name)) : line;
-			const span = hw * (n ? 0.72 : 0.84);
+			const span = hw * (n ? 0.75 : 0.84);
 			shown.forEach((name, i) => {
 				const w = workers.get(name)!;
 				const x = -span + (i / Math.max(1, shown.length - 1)) * span * 2;
@@ -219,7 +223,7 @@ export default function HeroBattleScene({ onReady }: { onReady?: () => void }) {
 		});
 
 		// ---- agentes
-		const FACE: Record<AgentName, number> = { bugadeiro: 1.05, jeronimo: 0.9, indice: 0.35, helm: 0.7, grafos: -0.5, vigia: -0.95 };
+		const FACE: Record<AgentName, number> = { bugadeiro: 1.05, jeronimo: 0.9, gabriel: 0.32, indice: -0.35, helm: 0.7, grafos: -0.5, vigia: -0.95 };
 		const spawn = (name: AgentName) =>
 			loadAgent(name).then((agent) => {
 				if (disposed) return;
@@ -241,6 +245,7 @@ export default function HeroBattleScene({ onReady }: { onReady?: () => void }) {
 			layout();
 			workers.forEach((w) => w.agent.root.position.copy(w.home));
 			stage.render();
+			active('gabriel')?.agent.play('quirk_wave');
 			ready.current?.();
 		});
 
@@ -279,9 +284,9 @@ export default function HeroBattleScene({ onReady }: { onReady?: () => void }) {
 
 		// Pipeline: commit → (CI) → scheduler → pod.
 		function commit() {
-			const dev = active('bugadeiro');
+			const dev = active('bugadeiro') ?? active('gabriel');
 			const sched = active('helm');
-			if (!dev || !sched || !blockMats.length) return;
+			if (!dev || dev.agent.busy || !sched || !blockMats.length) return;
 			const mesh = new THREE.Mesh(podGeo, blockMats[Math.floor(Math.random() * blockMats.length)]);
 			const ci = active('jeronimo');
 			swing(dev, () => {
@@ -343,6 +348,7 @@ export default function HeroBattleScene({ onReady }: { onReady?: () => void }) {
 		}
 
 		function fix(pod: Pod) {
+			active('gabriel')?.agent.play('quirk_ack');
 			const vigia = active('vigia');
 			if (!vigia) return;
 			swing(vigia, () => {
@@ -361,7 +367,7 @@ export default function HeroBattleScene({ onReady }: { onReady?: () => void }) {
 			cam.x += (pointer.x * 1.2 - cam.x) * Math.min(1, dt * 2);
 			cam.y += (-pointer.y * 0.6 - cam.y) * Math.min(1, dt * 2);
 			stage.camera.position.x = cam.x;
-			stage.camera.lookAt(cam.x * 0.4, hh * 0.84 + cam.y * 0.3, 0);
+			stage.camera.lookAt(cam.x * 0.4, cameraY + cam.y * 0.3, 0);
 
 			logos.forEach((l) => {
 				const t = time * l.speed + l.phase;
