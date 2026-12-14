@@ -23,7 +23,6 @@ import { LabTeaser } from '~/components/Lab/LabTeaser';
 import { AgentCameo } from '~/components/Lab/AgentCameo';
 import styles from '../../pages/home.module.css';
 import { I18nProvider, useI18n, useT } from '~/lib/i18n';
-import { BootSplash } from '~/components/Boot/BootSplash';
 import { StructuredData } from '~/components/Seo/StructuredData';
 import { buildPerson, buildWebSite } from '~/lib/structured-data';
 
@@ -48,7 +47,6 @@ const CONTACTS = [
 export function HomePage({ locale = 'pt' }: { locale?: 'pt' | 'en' }) {
 	return (
 		<I18nProvider locale={locale}>
-			<BootSplash />
 			<HomePageInner />
 		</I18nProvider>
 	);

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
 import { HERO_ICONS } from '~/components/Operator/data';
-import { THREE, LabStage, loadAgent, type Agent, type AgentName } from '~/components/Lab/three/stage';
+import { THREE, LabStage, hasWebGL, loadAgent, type Agent, type AgentName } from '~/components/Lab/three/stage';
 
 // Fundo do hero: os logos das ferramentas flutuando em profundidade (parallax
 // com o ponteiro) e, no chão, um time de plataforma trabalhando em linha:
@@ -77,7 +77,7 @@ export default function HeroBattleScene({ onReady }: { onReady?: () => void }) {
 
 	useEffect(() => {
 		const el = hostRef.current;
-		if (!el) return;
+		if (!el || !hasWebGL) return;
 		let disposed = false;
 		const workers = new Map<AgentName, Worker>();
 		const flying: Flying[] = [];

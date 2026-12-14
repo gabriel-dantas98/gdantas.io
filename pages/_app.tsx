@@ -8,6 +8,7 @@ import { useRouter } from 'next/router';
 import 'nprogress/nprogress.css';
 import 'windi.css';
 
+import { BootSplash } from '~/components/Boot/BootSplash';
 import { colors, useClick } from '~/lib';
 import { buildAiReferralEvent } from '~/lib/ai-referrals';
 import { ensureGsap } from '~/lib/gsap-loader';
@@ -111,6 +112,7 @@ export default function App({ Component, pageProps }: AppProps) {
 			   inspector issue; análise não justificava o custo de perf/BP. */}
 			<I18nProvider>
 				<div className={fontVars} style={{ minHeight: '100vh' }}>
+					{(router.pathname === '/' || router.pathname === '/en') && <BootSplash />}
 					<Component {...pageProps} />
 				</div>
 			</I18nProvider>

@@ -488,19 +488,9 @@
 		"home": "cd ~"
 	},
 	"boot": {
-		"aria": "carregando — verificando se hoje é dia de deploy",
-		"question": "should I deploy today?",
-		"checking": "consultando o oráculo…",
-		"fallback": "API offline — vai que dá certo",
-		"skipHint": "esc · click pra pular",
-		"crew": {
-			"bugWait": "bora subir?",
-			"vigiaWait": "segura aí",
-			"bugYes": "manda!",
-			"vigiaYes": "pode ir",
-			"bugNo": "mas é só um hotfix…",
-			"vigiaNo": "NÃO."
-		}
+		"aria": "Terminal de Gabriel Dantas",
+		"enter": "Abrir plataforma",
+		"auto": "Abre automaticamente em 3 s"
 	},
 	"presentation": {
 		"header": {
@@ -588,7 +578,7 @@
 			}
 		},
 		"manifesto": {
-			"rescueAria": "O Vigia joga a boia e tira o Bugadeiro da água do incidente.",
+			"rescueAria": "Gabriel joga a boia e puxa os bots de volta para a plataforma, um por vez.",
 			"emblemAria": "Emblema: boia salva-vidas com o lema So Others May Live",
 			"lines": [
 				"Fazemos **coisas complexas** para que **outros não precisem**,",

@@ -488,19 +488,9 @@
 		"home": "cd ~"
 	},
 	"boot": {
-		"aria": "loading — checking if today is a good day to deploy",
-		"question": "should I deploy today?",
-		"checking": "asking the oracle…",
-		"fallback": "API offline — let's just go",
-		"skipHint": "esc · click to skip",
-		"crew": {
-			"bugWait": "ship it?",
-			"vigiaWait": "hold on",
-			"bugYes": "ship it!",
-			"vigiaYes": "go ahead",
-			"bugNo": "it's just a hotfix…",
-			"vigiaNo": "NO."
-		}
+		"aria": "Gabriel Dantas’ terminal",
+		"enter": "Open platform",
+		"auto": "Opens automatically in 3s"
 	},
 	"presentation": {
 		"header": {
@@ -588,7 +578,7 @@
 			}
 		},
 		"manifesto": {
-			"rescueAria": "Vigia throws the lifebuoy and pulls Bugadeiro out of the incident water.",
+			"rescueAria": "Gabriel throws a lifebuoy and pulls the bots back onto the platform, one at a time.",
 			"emblemAria": "Emblem: a life ring with the motto So Others May Live",
 			"lines": [
 				"We do **the complex stuff** so **others don't have to**,",

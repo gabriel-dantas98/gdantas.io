@@ -6,37 +6,30 @@ import { LazyMount } from '~/components/Lab/LazyMount';
 
 const RescueScene = dynamic(() => import('./three/RescueScene'), { ssr: false });
 
-// Agentes se ajudando do lado do manifesto: o vigia tira o bugadeiro da água.
-// Até o three carregar (ou sem WebGL) ficam os sprites do deck lado a lado.
+// O mesmo resgate em um quadro estático até o Three carregar ou sem WebGL.
 export function Rescue({ label }: { label: string }) {
 	const [ready, setReady] = useState(false);
-	const sprite = (name: string, left: string) => (
-		<span
-			key={name}
+	const still = (
+		<div
 			aria-hidden
 			style={{
 				position: 'absolute',
-				left,
-				bottom: '14%',
-				width: '22%',
-				aspectRatio: '72 / 74',
-				background: `url(/talks/sre-day-2026/deck/assets/${name}.png) 0 0 / 600% 100% no-repeat`,
-				imageRendering: 'pixelated',
-				opacity: ready ? 0 : 0.9,
+				inset: 0,
+				background: 'url(/models/agents/rescue.webp) center / contain no-repeat',
+				opacity: ready ? 0 : 1,
 				transition: 'opacity .3s',
 				pointerEvents: 'none',
 			}}
 		/>
 	);
-	const sprites = [sprite('vigia', '14%'), sprite('bugadeiro', '44%')];
 	return (
 		<div
 			role="img"
 			aria-label={label}
 			onClick={() => posthog.capture('rescue_scene_clicked', { source: 'manifesto' })}
 			style={{ position: 'relative', width: '100%', maxWidth: 440, aspectRatio: '16 / 10' }}>
-			<LazyMount style={{ position: 'absolute', inset: 0 }} placeholder={<>{sprites}</>} rootMargin="160px">
-				{sprites}
+			<LazyMount style={{ position: 'absolute', inset: 0 }} placeholder={still} rootMargin="160px">
+				{still}
 				<RescueScene onReady={() => setReady(true)} />
 			</LazyMount>
 		</div>

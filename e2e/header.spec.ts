@@ -2,7 +2,10 @@ import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
 	await page.route('**/*posthog.com/**', (route) => route.abort());
-	await page.addInitScript(() => localStorage.setItem('lang', 'pt'));
+	await page.addInitScript(() => {
+		localStorage.setItem('lang', 'pt');
+		sessionStorage.setItem('gdantas:entered', '1');
+	});
 });
 
 for (const locale of ['pt', 'en']) {
