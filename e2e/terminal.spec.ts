@@ -88,6 +88,25 @@ test('Esc continua liberando o terminal', async ({ page }) => {
 	await expect(page.getByRole('dialog')).toBeHidden({ timeout: 2200 });
 });
 
+test('sem WebGL, Gabriel e Índice aparecem na abertura e na chamada do Lab', async ({ page }) => {
+	await page.addInitScript(() => Object.defineProperty(window, 'WebGLRenderingContext', { value: undefined }));
+	await page.route(api, (route) => route.fulfill({ json: { shouldideploy: false } }));
+	await page.goto('/');
+	const terminal = page.getByRole('dialog');
+	for (const name of ['gabriel', 'indice']) {
+		const avatar = terminal.locator(`[data-agent="${name}"]`);
+		await expect(avatar).toBeVisible();
+		await expect(avatar).toHaveCSS('background-image', new RegExp(`/models/agents/${name}\\.webp`));
+	}
+	await page.keyboard.press('Enter');
+	await expect(terminal).toHaveAttribute('data-phase', 'no');
+	await page.keyboard.press('Escape');
+	const cast = page.locator('.lab-teaser-cast');
+	await cast.scrollIntoViewIfNeeded();
+	await expect(cast.locator('span')).toHaveCount(7);
+	await expect.poll(() => cast.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
 test('sem WebGL o manifesto mantém o quadro estático do resgate', async ({ page }) => {
 	await page.addInitScript(() => Object.defineProperty(window, 'WebGLRenderingContext', { value: undefined }));
 	const fallback = page.waitForResponse((res) => res.url().endsWith('/models/agents/rescue.webp'));

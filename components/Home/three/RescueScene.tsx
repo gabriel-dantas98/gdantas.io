@@ -13,7 +13,7 @@ const EDGE_X = 0.62;
 const SINK_Y = -0.82;
 const RADIUS = 0.39;
 const HOME = { bot: 0.05, gabriel: -1.05 };
-const BOTS = ['bugadeiro', 'indice', 'vigia'] as const;
+const BOTS = ['indice', 'bugadeiro', 'vigia'] as const;
 
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 const seg = (t: number, a: number, b: number) => THREE.MathUtils.clamp((t - a) / (b - a), 0, 1);

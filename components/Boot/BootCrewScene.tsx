@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import { THREE, LabStage, hasWebGL, loadAgent, type Agent, type AgentName } from '~/components/Lab/three/stage';
+import { CREW, agentSprite } from '~/components/Lab/crew';
+import { THREE, LabStage, hasWebGL, loadAgent, type Agent } from '~/components/Lab/three/stage';
 
 export type CrewMood = 'wait' | 'yes' | 'no';
 
@@ -9,11 +10,10 @@ export type CrewMood = 'wait' | 'yes' | 'no';
 // no → o vigia entra na frente do bugadeiro, que cai sentado, e o resto treme.
 // A cena carrega junto com a pergunta. Se o WebGL não abrir, ficam os sprites.
 
-const CREW: AgentName[] = ['jeronimo', 'grafos', 'bugadeiro', 'vigia', 'helm'];
-const SPACING = 1.34;
-const CREW_X = CREW.map((_, i) => (i - 2) * SPACING);
+const SPACING = 1.3;
+const CREW_X = CREW.map((_, i) => (i - (CREW.length - 1) / 2) * SPACING);
 // Onde o vigia para quando a resposta é não: entre ele e o bugadeiro, um pouco à frente.
-const BLOCK_X = CREW_X[2] + SPACING * 0.55;
+const BLOCK_X = CREW_X[CREW.indexOf('bugadeiro')] + SPACING * 0.6;
 
 export default function BootCrewScene({ mood }: { mood: CrewMood }) {
 	const hostRef = useRef<HTMLDivElement>(null);
@@ -34,8 +34,8 @@ export default function BootCrewScene({ mood }: { mood: CrewMood }) {
 			exposure: 1.2,
 			onResize: (w, h, cam) => {
 				const tn = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-				// Enquadra a fileira inteira na largura (5 agentes + folga).
-				const dist = Math.max(1.23 / tn, 3.46 / (tn * (w / h)));
+				const halfWidth = (CREW.length * SPACING) / 2 + 0.18;
+				const dist = Math.max(1.23 / tn, halfWidth / (tn * (w / h)));
 				cam.position.set(0, dist * 0.22, dist);
 				cam.lookAt(0, 0.91, 0);
 			},
@@ -78,7 +78,8 @@ export default function BootCrewScene({ mood }: { mood: CrewMood }) {
 							rz = f * f * 0.36;
 							r.position.z = 0.5 * f;
 						} else {
-							if (name === 'grafos' || name === 'jeronimo') x -= 0.28 * k;
+							if (name === 'indice') x -= 0.32 * k;
+							if (name === 'gabriel') x -= 0.12 * k;
 							if (since < 0.6) x += Math.sin(since * 60) * 0.05;
 						}
 					}
@@ -89,9 +90,11 @@ export default function BootCrewScene({ mood }: { mood: CrewMood }) {
 				});
 				if (!quirked && m !== 'wait' && since > 0.4) {
 					quirked = true;
-					agents.forEach((a, i) => {
+					agents.forEach((a) => {
 						if (!a) return;
-						if (m === 'yes' || CREW[i] === 'vigia') a.play();
+						if (a.name === 'gabriel') a.play(m === 'yes' ? 'quirk_wave' : 'quirk_ack');
+						else if (a.name === 'indice') a.play(m === 'yes' ? 'quirk_register' : 'quirk_lookup');
+						else if (m === 'yes' || a.name === 'vigia') a.play();
 					});
 				}
 			},
@@ -131,22 +134,25 @@ export default function BootCrewScene({ mood }: { mood: CrewMood }) {
 			{!ready && (
 				<div className="sprites" data-mood={mood}>
 					{CREW.map((bot, i) => (
-						<i key={bot} style={{ backgroundImage: `url(/talks/sre-day-2026/deck/assets/${bot}.png)`, animationDelay: `${i * 90}ms` }} />
+						<i key={bot} data-agent={bot} style={{ backgroundImage: agentSprite(bot), animationDelay: `${i * 90}ms` }} />
 					))}
 				</div>
 			)}
 			<style jsx>{`
 				.sprites {
 					position: absolute;
-					inset: 8% 5% 4%;
+					inset: 8% 2% 6%;
 					display: flex;
 					align-items: end;
-					justify-content: space-between;
+					justify-content: space-around;
 				}
-				.sprites i { width: 20%; aspect-ratio: 72 / 74; background-size: 600% 100%; image-rendering: pixelated; }
+				.sprites i { flex: 0 0 21%; margin-inline: -4%; aspect-ratio: 72 / 74; background-size: contain; image-rendering: pixelated; }
 				.sprites[data-mood='yes'] i { animation: hop .55s ease-out 2; }
-				.sprites[data-mood='no'] i:nth-child(3) { transform: rotate(-18deg); transition: transform .4s; }
-				.sprites[data-mood='no'] i:nth-child(4) { transform: translateX(-32%) scale(1.1); transition: transform .35s; }
+				.sprites[data-mood='no'] i { transition: transform .35s; }
+				.sprites[data-mood='no'] [data-agent='gabriel'] { transform: rotate(7deg); }
+				.sprites[data-mood='no'] [data-agent='indice'] { transform: translateX(-12%) rotate(-8deg); }
+				.sprites[data-mood='no'] [data-agent='bugadeiro'] { transform: rotate(-18deg); }
+				.sprites[data-mood='no'] [data-agent='vigia'] { transform: translateX(-20%) scale(1.1); }
 				@keyframes hop { 50% { transform: translateY(-35%); } }
 			`}</style>
 		</div>

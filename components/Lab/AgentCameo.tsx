@@ -3,13 +3,13 @@ import dynamic from 'next/dynamic';
 import posthog from 'posthog-js';
 
 import { LazyMount } from './LazyMount';
-import type { AgentName } from './three/stage';
+import { agentSprite, type AgentName } from './crew';
 
 const CameoScene = dynamic(() => import('./three/CameoScene'), { ssr: false });
 
 // Participação especial de um agente 3D fora do /lab. O chunk de three + .glb
 // só baixa quando o bloco chega perto da tela; até lá (e sem WebGL) fica o
-// sprite 2D do deck no lugar.
+// sprite 2D do próprio modelo no lugar.
 export function AgentCameo({
 	name,
 	source,
@@ -40,8 +40,7 @@ export function AgentCameo({
 				width: '46%',
 				aspectRatio: '72 / 74',
 				transform: 'translateX(-50%)',
-				// Sprite do deck: folha de 6 quadros, mostra o primeiro.
-				background: `url(/talks/sre-day-2026/deck/assets/${name}.png) 0 0 / 600% 100% no-repeat`,
+				background: `${agentSprite(name)} center / contain no-repeat`,
 				imageRendering: 'pixelated',
 				opacity: ready ? 0 : 0.9,
 				transition: 'opacity .3s',

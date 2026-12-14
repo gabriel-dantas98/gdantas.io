@@ -277,26 +277,28 @@ export function BootSplash() {
 				.skip:focus-visible { outline: 2px solid ${OP.amber}; outline-offset: 4px; }
 				.crew {
 					position: absolute;
-					width: 100%;
+					width: 114%;
+					left: -7%;
 					bottom: -4%;
-					aspect-ratio: 3.1;
+					aspect-ratio: 3.55;
 					opacity: 1;
 					transition: opacity 280ms;
 					pointer-events: none;
 				}
 				.bubbles {
 					position: absolute;
-					bottom: 94%;
+					bottom: 99%;
 					left: 0;
 					width: 100%;
-					display: flex;
-					justify-content: center;
+					display: grid;
+					grid-template-columns: 55% 1fr;
 					align-items: end;
-					gap: 1.2em;
+					gap: 2%;
 					font-size: clamp(11px, calc(var(--size) * .022), 15px);
 				}
 				.bubbles span {
 					position: relative;
+					justify-self: end;
 					background: ${OP.bg2};
 					padding: .43em .8em;
 					border: 1px solid ${OP.rule2};
@@ -306,7 +308,6 @@ export function BootSplash() {
 					content: '';
 					position: absolute;
 					bottom: -5px;
-					left: 65%;
 					width: 8px;
 					height: 8px;
 					background: ${OP.bg2};
@@ -314,7 +315,10 @@ export function BootSplash() {
 					border: solid ${OP.rule2};
 					border-width: 0 1px 1px 0;
 				}
-				.bubbles span + span { color: var(--accent); font-weight: 600; }
+				.bubbles span:first-child::after { right: calc(var(--size) * .057 - 4px); }
+				.bubbles span + span { justify-self: start; color: var(--accent); font-weight: 600; }
+				.bubbles span + span::after { left: min(45%, calc(var(--size) * .074 - 4px)); }
+				.boot[data-reply='no'] .bubbles span + span::after { left: .7em; }
 				.actions {
 					position: relative;
 					display: flex;
