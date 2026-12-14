@@ -45,7 +45,7 @@ const SOCIALS = [
 	},
 ];
 
-export function SocialLinks() {
+function SocialLinks() {
 	return (
 		<span className="op-social">
 			{SOCIALS.map((s) => (
@@ -66,22 +66,16 @@ export function SocialLinks() {
 				.op-social {
 					display: inline-flex;
 					align-items: center;
-					gap: 2px;
+					gap: 8px;
 				}
 				.op-social :global(a) {
 					display: inline-grid;
 					place-items: center;
-					width: 30px;
-					height: 30px;
+					width: 44px;
+					height: 44px;
 					border-radius: 999px;
 					color: ${OP.dim};
 					transition: color 0.15s, background 0.15s;
-				}
-				@media (max-width: 560px) {
-					.op-social :global(a) {
-						width: 26px;
-						height: 26px;
-					}
 				}
 				.op-social :global(a):hover,
 				.op-social :global(a):focus-visible {
@@ -93,7 +87,6 @@ export function SocialLinks() {
 	);
 }
 
-// Abaixo disso a barra vira burger. 9 itens em mono + redes não cabem antes.
 const COLLAPSE_AT = 1360;
 const HEADER_H = 57;
 
@@ -144,6 +137,10 @@ function ScrollProgress() {
 	);
 }
 
+function trackNavigation(href: string) {
+	posthog.capture('link_clicked', { link_type: 'navigation', link_url: href });
+}
+
 export function OperatorHeader({ active }: { active?: string }) {
 	const clock = useUtcClock();
 	const { locale, t } = useI18n();
@@ -152,10 +149,8 @@ export function OperatorHeader({ active }: { active?: string }) {
 		href: withLocale(l.href, locale),
 		canonicalHref: l.href,
 	}));
-	const drawerItems = [
-		{ label: t('nav.home'), href: withLocale('/', locale) },
-		...links.map(({ label, href }) => ({ label, href })),
-	];
+	const home = withLocale('/', locale);
+	const drawerItems = [{ label: t('nav.home'), href: home }, ...links];
 
 	return (
 		<>
@@ -168,8 +163,11 @@ export function OperatorHeader({ active }: { active?: string }) {
 							<span className="op-dot" style={{ background: OP.amber }} />
 							<span className="op-dot" style={{ background: OP.ok }} />
 						</span>
-						<Link href={withLocale('/', locale)} className="op-header-home">
-							tty/0 <span style={{ color: OP.dim2 }}>·</span> gdantas.io
+						<Link
+							href={home}
+							className="op-header-home"
+							onClick={() => trackNavigation(home)}>
+							<span className="op-tty">tty/0 · </span>gdantas.io
 						</Link>
 						<span className="op-header-region">
 							<span style={{ color: OP.dim2 }}>·</span> sa-east-1
@@ -179,13 +177,14 @@ export function OperatorHeader({ active }: { active?: string }) {
 						</span>
 					</div>
 
-					<nav className="op-nav-desktop" aria-label="main">
+					<nav className="op-nav-desktop" aria-label={t('nav.main')}>
 						{links.map((l) => {
 							const isActive = active === l.canonicalHref;
 							return (
 								<Link
 									key={l.href}
 									href={l.href}
+									onClick={() => trackNavigation(l.href)}
 									aria-current={isActive ? 'page' : undefined}
 									className={`op-nav-link${isActive ? ' is-active' : ''}`}>
 									<span aria-hidden className="op-nav-caret">
@@ -198,16 +197,19 @@ export function OperatorHeader({ active }: { active?: string }) {
 					</nav>
 
 					<div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
-						<SocialLinks />
+						<span className="op-header-social">
+							<SocialLinks />
+						</span>
 						<span className="op-lang-desktop">
 							<LangSwitcher />
 						</span>
 						<MobileMenuDrawer
 							items={drawerItems}
 							active={active && withLocale(active, locale)}
-							topOffset={HEADER_H}
-							collapseAt={COLLAPSE_AT}
-						/>
+							onNavigate={trackNavigation}
+							collapseAt={COLLAPSE_AT}>
+							<SocialLinks />
+						</MobileMenuDrawer>
 					</div>
 				</div>
 			</header>
@@ -255,10 +257,14 @@ export function OperatorHeader({ active }: { active?: string }) {
 					display: block;
 				}
 				.op-header-home {
+					display: inline-flex;
+					align-items: center;
+					min-height: 44px;
 					color: ${OP.fg};
 					text-decoration: none;
 					letter-spacing: 0.06em;
 				}
+				.op-tty { margin-right: 0.6em; }
 				.op-header-home:hover {
 					color: ${OP.amber};
 				}
@@ -279,7 +285,8 @@ export function OperatorHeader({ active }: { active?: string }) {
 					display: inline-flex;
 					align-items: center;
 					gap: 6px;
-					padding: 6px 9px;
+					padding: 0 7px;
+					min-height: 44px;
 					border-radius: 999px;
 					color: ${OP.dim};
 					text-decoration: none;
@@ -299,29 +306,19 @@ export function OperatorHeader({ active }: { active?: string }) {
 					background: rgba(244, 242, 248, 0.07);
 					box-shadow: inset 0 0 0 1px ${OP.rule2};
 				}
-				@media (max-width: 1560px) {
+				@media (max-width: 1660px) {
 					.op-header-clock {
 						display: none;
 					}
 				}
-				@media (max-width: 1500px) {
-					.op-header-region {
-						display: none;
-					}
-				}
-				@media (max-width: 1320px) and (min-width: ${COLLAPSE_AT + 1}px) {
-					.op-header-region {
-						display: none;
-					}
-				}
-				@media (max-width: 400px) {
+				@media (max-width: 1430px) {
 					.op-header-region {
 						display: none;
 					}
 				}
 				@media (max-width: ${COLLAPSE_AT}px) {
 					.op-nav-desktop,
-					.op-lang-desktop {
+					.op-header-social {
 						display: none !important;
 					}
 				}
@@ -332,7 +329,8 @@ export function OperatorHeader({ active }: { active?: string }) {
 					}
 				}
 				@media (max-width: 560px) {
-					.op-header-dots {
+					.op-header-dots,
+					.op-tty {
 						display: none;
 					}
 				}

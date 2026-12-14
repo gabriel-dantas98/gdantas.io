@@ -70,3 +70,11 @@ test('english first visit still mirrors pages that exist in both locales', () =>
 		'/go',
 	);
 });
+
+test('home mantém a busca e a âncora ao trocar de idioma', () => {
+	assert.equal(withLocale('/?ref=site#palco', 'en'), '/en?ref=site#palco');
+	assert.equal(withLocale('/en?ref=site#palco', 'pt'), '/?ref=site#palco');
+	assert.equal(withLocale('/en#oficina', 'en'), '/en#oficina');
+	assert.equal(withLocale('/en/#oficina', 'pt'), '/#oficina');
+	assert.equal(initialLocaleRedirect('/en#palco', en), null);
+});

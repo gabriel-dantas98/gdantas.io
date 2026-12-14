@@ -1,6 +1,5 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import Head from 'next/head';
-import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { NextSeo } from 'next-seo';
 import posthog from 'posthog-js';
@@ -9,15 +8,11 @@ import { useSeoProps } from '~/lib';
 import {
 	OP,
 	useReveal,
-	useUtcClock,
-	useGsapReady,
 	PLATFORM_TOOLS,
 	Prompt,
 	Sec,
-	MobileMenuDrawer,
+	OperatorHeader,
 } from '~/components/Operator';
-import { LangSwitcher } from '~/components/Operator/LangSwitcher';
-import { SocialLinks } from '~/components/Operator/Header';
 import { HeroSection } from '~/components/Home/Hero';
 import { ManifestoSection } from '~/components/Home/Manifesto';
 import { TrajectorySection } from '~/components/Home/Trajectory';
@@ -69,19 +64,6 @@ function HomePageInner() {
 		description: t('seo.home.description'),
 	});
 	const pingRef = useReveal({ stagger: 0.1, y: 22, scroll: true });
-	const progressRef = useRef<HTMLDivElement>(null);
-	const clock = useUtcClock();
-
-	const topbarLinks: Array<[string, string]> = [
-		[t('nav.about'), '/about'],
-		[t('nav.career'), '/timeline'],
-		[t('nav.cv'), '/cv'],
-		[t('nav.talks'), '/talks'],
-		[t('nav.projects'), '/projects'],
-		[t('nav.sidequests'), '/sidequests'],
-		[t('nav.lab'), '/lab'],
-		[t('nav.writing'), '/writing'],
-	];
 
 	const ctas = CTA_META.map((meta, i) => ({
 		...meta,
@@ -90,47 +72,14 @@ function HomePageInner() {
 		desc: t(`ping.ctas[${i}].desc`),
 	}));
 
-	useGsapReady(() => {
-		window.gsap.registerPlugin(window.ScrollTrigger);
-		if (!progressRef.current) return;
-		const tween = window.gsap.to(progressRef.current, {
-			scaleX: 1,
-			ease: 'none',
-			scrollTrigger: {
-				trigger: document.body,
-				start: 'top top',
-				end: 'bottom bottom',
-				scrub: 0.2,
-			},
-		});
-		return () => {
-			tween.scrollTrigger?.kill();
-			tween.kill();
-		};
-	}, []);
-
 	return (
 		<>
 			<NextSeo {...seo} />
 			<StructuredData data={[buildPerson(locale), buildWebSite(locale)]} />
 			<Head>
-				<style>{`html, body { background: ${OP.bg}; scroll-behavior: smooth; } body { font-family: ${OP.sans}; color: ${OP.fg}; margin: 0; }`}</style>
+				<style>{`html, body { background: ${OP.bg}; scroll-behavior: smooth; } @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } } body { font-family: ${OP.sans}; color: ${OP.fg}; margin: 0; }`}</style>
 			</Head>
-			<div
-				ref={progressRef}
-				style={{
-					position: 'fixed',
-					top: 0,
-					left: 0,
-					right: 0,
-					height: 2,
-					background: OP.amber,
-					transformOrigin: '0 50%',
-					transform: 'scaleX(0)',
-					zIndex: 50,
-					boxShadow: `0 0 12px ${OP.amber}88`,
-				}}
-			/>
+			<OperatorHeader active="/" />
 			<main
 				className={styles.host}
 				style={{
@@ -143,83 +92,6 @@ function HomePageInner() {
 					overflow: 'hidden',
 				}}
 			>
-				{/* TOP BAR */}
-				<div
-					className={styles.hostPad}
-					style={{ padding: '40px 64px 0', position: 'relative', zIndex: 2 }}
-				>
-					<div
-						style={{
-							display: 'flex',
-							alignItems: 'center',
-							justifyContent: 'space-between',
-							gap: 16,
-							flexWrap: 'wrap',
-						}}
-					>
-						<div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-							<span
-								style={{
-									width: 10,
-									height: 10,
-									borderRadius: 99,
-									background: OP.pager,
-								}}
-							/>
-							<span
-								style={{
-									width: 10,
-									height: 10,
-									borderRadius: 99,
-									background: OP.amber,
-								}}
-							/>
-							<span
-								style={{
-									width: 10,
-									height: 10,
-									borderRadius: 99,
-									background: OP.ok,
-								}}
-							/>
-							<span style={{ marginLeft: 14, fontSize: 12, color: OP.dim }}>
-								tty/0 · gdantas.io ·{' '}
-								<span style={{ color: OP.ok }} suppressHydrationWarning>
-									{clock || '—'}
-								</span>
-							</span>
-						</div>
-						<div
-							className={styles.topbarNav}
-							style={{ display: 'flex', gap: 22, fontSize: 13 }}
-						>
-							{topbarLinks.map(([label, href]) => (
-								<Link
-									key={href}
-									href={href}
-									style={{
-										color: OP.dim,
-										textDecoration: 'none',
-										transition: 'color .15s',
-									}}
-									onMouseEnter={(e) => (e.currentTarget.style.color = OP.amber)}
-									onMouseLeave={(e) => (e.currentTarget.style.color = OP.dim)}
-								>
-									<span style={{ color: OP.amber }}>›</span> {label}
-								</Link>
-							))}
-						</div>
-						<div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-							<SocialLinks />
-							<LangSwitcher />
-							<MobileMenuDrawer
-								items={topbarLinks.map(([label, href]) => ({ label, href }))}
-								topOffset={0}
-							/>
-						</div>
-					</div>
-				</div>
-
 				<HeroSection />
 				<ManifestoSection />
 				<TrajectorySection />

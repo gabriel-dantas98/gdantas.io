@@ -1,5 +1,8 @@
 {
 	"nav": {
+		"main": "Navegação principal",
+		"openMenu": "Abrir menu",
+		"closeMenu": "Fechar menu",
 		"lab": "./lab",
 		"home": "./home",
 		"about": "./about",

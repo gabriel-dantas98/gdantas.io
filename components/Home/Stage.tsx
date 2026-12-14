@@ -196,7 +196,6 @@ export function StageSection({ talks }: { talks?: StageTalk[] } = {}) {
 
 	return (
 		<section
-			id="palco"
 			style={{
 				padding: '144px 0',
 				background: OP.bg,
@@ -261,7 +260,7 @@ export function StageSection({ talks }: { talks?: StageTalk[] } = {}) {
 
 				{/* DESTAQUE */}
 				{featured && featuredCopy && (
-					<div ref={featRef} className="stage-featured">
+					<div id="palco" ref={featRef} className="stage-featured">
 						<div style={{ minWidth: 0 }}>
 							{featuredItem ? (
 								<PresentationPreview
@@ -664,6 +663,7 @@ export function StageSection({ talks }: { talks?: StageTalk[] } = {}) {
 					border-left: 1px solid ${OP.rule};
 				}
 				.stage-featured {
+					scroll-margin-top: 80px;
 					display: grid;
 					grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
 					gap: 40px;
