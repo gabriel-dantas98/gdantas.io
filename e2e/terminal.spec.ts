@@ -5,32 +5,70 @@ test.beforeEach(async ({ page }) => {
 	await page.route('**/*posthog.com/**', (route) => route.abort());
 });
 
-test('Enter abre a plataforma e o terminal só aparece uma vez na aba', async ({ page }) => {
+const api = 'https://shouldideploy.today/api?*';
+
+test('Enter consulta a API, o Vigia barra o deploy e o notebook vai para a home', async ({ page }) => {
+	const requests: URL[] = [];
+	await page.route(api, (route) => {
+		requests.push(new URL(route.request().url()));
+		return route.fulfill({ json: { shouldideploy: false, message: 'Hoje não.' } });
+	});
 	await page.goto('/');
 	const terminal = page.getByRole('dialog', { name: 'Terminal de Gabriel Dantas' });
-	await expect(terminal.getByRole('button', { name: /Abrir plataforma/ })).toBeFocused();
+	await expect(terminal.getByText('Should I deploy today?')).toBeVisible();
+	await expect(terminal.getByRole('button', { name: /Pressione Enter/ })).toBeFocused();
+	expect(requests).toHaveLength(0);
 	await page.keyboard.press('Enter');
-	await expect(terminal).toBeHidden({ timeout: 2200 });
+	await expect(terminal).toHaveAttribute('data-phase', 'no');
+	expect(requests).toHaveLength(1);
+	expect(requests[0].searchParams.get('lang')).toBe('pt');
+	expect(requests[0].searchParams.get('tz')).toBe(await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone));
+	await expect(terminal.getByRole('status')).toContainText('Hoje não.');
+	await expect(terminal.getByText('mas é só um hotfix…')).toBeVisible();
+	await expect(terminal).toHaveAttribute('data-phase', 'flying');
+	await expect(terminal).toBeHidden();
 	await expect(page.locator('html')).not.toHaveAttribute('data-boot', 'on');
+	await expect(page.locator('[data-hero-notebook]')).toBeVisible();
 	await page.reload();
 	await expect(page.getByTestId('boot-splash')).toBeHidden();
 	await expect(page.locator('#hero h1')).toBeVisible();
 });
 
-test('toque ou clique abre a home em inglês', async ({ page, isMobile }) => {
+test('toque ou clique consulta em inglês e os bots comemoram o sim', async ({ page, isMobile }) => {
+	await page.route(api, (route) => route.fulfill({ json: { shouldideploy: true, message: 'All clear.' } }));
 	await page.goto('/en');
-	const start = page.getByRole('button', { name: /Open platform/ });
+	const start = page.getByRole('button', { name: /Press Enter/ });
+	const request = page.waitForRequest(api);
 	if (isMobile) await start.tap();
 	else await start.click();
-	await expect(page.getByTestId('boot-splash')).toBeHidden({ timeout: 2200 });
+	expect(new URL((await request).url()).searchParams.get('lang')).toBe('en');
+	const terminal = page.getByRole('dialog');
+	await expect(terminal).toHaveAttribute('data-phase', 'yes');
+	await expect(terminal.getByRole('status')).toContainText('YES');
+	await expect(terminal.getByText('go ahead')).toBeVisible();
+	await expect(terminal).toBeHidden();
 	await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
-test('sem interação o terminal libera a página sozinho', async ({ page }) => {
+test('o caminho automático consulta o oráculo e lida com resposta inválida', async ({ page }) => {
+	await page.route(api, (route) => route.fulfill({ json: { shouldideploy: 'false' } }));
 	await page.goto('/');
-	await expect(page.getByRole('dialog')).toBeVisible();
-	await expect(page.getByRole('dialog')).toBeHidden({ timeout: 6000 });
-	await expect(page.locator('html')).not.toHaveAttribute('data-boot', 'on');
+	const terminal = page.getByRole('dialog');
+	await expect(terminal).toHaveAttribute('data-phase', 'offline', { timeout: 7000 });
+	await expect(terminal.getByText('Oráculo fora do ar')).toBeVisible();
+	await expect(terminal).toBeHidden();
+});
+
+test('o tempo limite libera a home quando o oráculo demora', async ({ page }) => {
+	await page.route(api, async (route) => {
+		await new Promise((resolve) => setTimeout(resolve, 3500));
+		await route.fulfill({ json: { shouldideploy: true } });
+	});
+	await page.goto('/');
+	await page.getByRole('button', { name: /Pressione Enter/ }).click();
+	await expect(page.getByRole('dialog')).toHaveAttribute('data-phase', 'offline');
+	await expect(page.getByRole('dialog')).toBeHidden();
+	await expect(page.locator('[data-hero-notebook]')).toBeVisible();
 });
 
 test('links para seções e movimento reduzido pulam o terminal', async ({ page }) => {

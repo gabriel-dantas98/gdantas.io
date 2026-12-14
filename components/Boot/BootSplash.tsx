@@ -1,13 +1,20 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import posthog from 'posthog-js';
 
+import { Notebook } from '~/components/Home/Notebook';
 import { OP } from '~/components/Operator/tokens';
 import { Cursor, Prompt } from '~/components/Operator/primitives';
 import { useI18n } from '~/lib/i18n';
+import type { CrewMood } from './BootCrewScene';
 
-// A marca em _document aparece antes da hidratação. O diálogo assume o foco
-// e só então começam a digitação e a contagem para abrir a plataforma.
-const WAIT_MS = 3000;
+const BootCrewScene = dynamic(() => import('./BootCrewScene'), { ssr: false });
+const AUTO_MS = 3000;
+const TIMEOUT_MS = 2200;
+const FLY_MS = 850;
+type Verdict = 'yes' | 'no' | 'offline';
+type Phase = 'closed' | 'ask' | 'checking' | Verdict | 'done';
+
 const WORDMARK = ` █████╗ ██████╗  █████╗ ███╗  ██╗████████╗ █████╗ ███████╗
 ██╔═══╝ ██╔══██╗██╔══██╗████╗ ██║╚══██╔══╝██╔══██╗██╔════╝
 ██║ ███╗██║  ██║███████║██╔██╗██║   ██║   ███████║███████╗
@@ -18,90 +25,177 @@ const WORDMARK = ` █████╗ ██████╗  █████╗ 
 export function BootSplash() {
 	const { locale, t } = useI18n();
 	const dialog = useRef<HTMLDialogElement>(null);
-	const leaving = useRef(false);
-
-	const enter = useCallback((via: 'keyboard' | 'click' | 'auto') => {
-		const el = dialog.current;
-		if (!el?.open || leaving.current) return;
-		leaving.current = true;
-		if (via !== 'auto') posthog.capture('cta_clicked', { cta: 'terminal_enter', via, locale });
-		try {
-			sessionStorage.setItem('gdantas:entered', '1');
-		} catch {
-			// O acesso ao armazenamento pode mudar durante a visita.
-		}
-
-		const finish = () => {
-			el.close();
-			delete document.documentElement.dataset.boot;
-		};
-		const screen = document.querySelector('[data-hero-notebook] .nb-screen')?.getBoundingClientRect();
-		if (!el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
-		// Só encolhe até o notebook quando a tela toda dele está à vista.
-		const dock = screen && screen.top > 0 && screen.bottom < innerHeight;
-		const end = dock
-			? `translate(${screen.left}px, ${screen.top}px) scale(${screen.width / el.offsetWidth}, ${screen.height / el.offsetHeight})`
-			: 'translateY(-8%)';
-		const animation = el.animate(
-			[{ transform: 'none', opacity: 1 }, { opacity: 1, offset: 0.5 }, { transform: end, opacity: 0 }],
-			{ duration: dock ? 620 : 320, easing: 'cubic-bezier(.65,0,.2,1)', fill: 'forwards' },
-		);
-		animation.onfinish = animation.oncancel = finish;
-	}, [locale]);
+	const notebook = useRef<HTMLDivElement>(null);
+	const [phase, setPhase] = useState<Phase>('closed');
+	const [message, setMessage] = useState('');
+	const [flight, setFlight] = useState('');
+	const flying = Boolean(flight);
+	const decided = phase === 'yes' || phase === 'no' || phase === 'offline';
+	const mood: CrewMood = phase === 'yes' || phase === 'no' ? phase : 'wait';
 
 	useEffect(() => {
 		const el = dialog.current;
 		const root = document.documentElement;
-		if (!el || root.dataset.boot !== 'on') return;
+		if (!el || root.dataset.boot !== 'on') {
+			setPhase('done');
+			return;
+		}
 		el.showModal();
-		const timer = window.setTimeout(() => enter('auto'), WAIT_MS);
+		const lid = window.setTimeout(() => setPhase((p) => p === 'closed' ? 'ask' : p), 60);
 		return () => {
-			clearTimeout(timer);
+			clearTimeout(lid);
 			el.close();
 			if (!el.isConnected) delete root.dataset.boot;
 		};
-	}, [enter]);
+	}, []);
+
+	function finish() {
+		try {
+			sessionStorage.setItem('gdantas:entered', '1');
+		} catch {
+			// Acesso ao armazenamento pode mudar durante a visita.
+		}
+		dialog.current?.close();
+		delete document.documentElement.dataset.boot;
+		setPhase('done');
+	}
+
+	function skip(via: 'keyboard' | 'click') {
+		posthog.capture('cta_clicked', { cta: 'terminal_skip', via, locale });
+		finish();
+	}
+
+	useEffect(() => {
+		if (phase === 'ask') {
+			const timer = window.setTimeout(() => setPhase('checking'), AUTO_MS);
+			return () => clearTimeout(timer);
+		}
+		if (phase !== 'checking') return;
+
+		const controller = new AbortController();
+		const timeout = window.setTimeout(() => controller.abort(), TIMEOUT_MS);
+		let cancelled = false;
+		let reveal: number;
+		const started = performance.now();
+		async function check() {
+			let result: Verdict = 'offline';
+			let text = '';
+			try {
+				const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+				const query = new URLSearchParams({ tz, lang: locale });
+				const response = await fetch(`https://shouldideploy.today/api?${query}`, { signal: controller.signal });
+				if (response.ok) {
+					const data = await response.json();
+					if (typeof data?.shouldideploy === 'boolean') {
+						result = data.shouldideploy ? 'yes' : 'no';
+						if (typeof data.message === 'string') text = data.message;
+					}
+				}
+			} catch {
+				// Sem resposta válida, não atribua ao oráculo um sim ou um não.
+			} finally {
+				clearTimeout(timeout);
+			}
+			if (cancelled) return;
+			// Mesmo com a API em cache, deixe a tampa abrir antes do veredito.
+			reveal = window.setTimeout(() => {
+				setMessage(text);
+				setPhase(result);
+			}, Math.max(0, 700 - (performance.now() - started)));
+		}
+		void check();
+		return () => {
+			cancelled = true;
+			clearTimeout(timeout);
+			clearTimeout(reveal);
+			controller.abort();
+		};
+	}, [phase, locale]);
+
+	useEffect(() => {
+		if (flying) {
+			const timer = window.setTimeout(finish, FLY_MS);
+			return () => clearTimeout(timer);
+		}
+		if (!decided) return;
+		const timer = window.setTimeout(() => {
+			const from = notebook.current?.getBoundingClientRect();
+			const to = document.querySelector('[data-hero-notebook]')?.getBoundingClientRect();
+			if (!from || !to || matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
+			const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+			const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+			setFlight(`translate(${dx}px, ${dy}px) scale(${to.width / from.width})`);
+		}, phase === 'offline' ? 1450 : 2200);
+		return () => clearTimeout(timer);
+	}, [decided, flying, phase]);
+
+	if (phase === 'done') return null;
+	const reply = mood === 'yes' ? 'Yes' : mood === 'no' ? 'No' : 'Wait';
 
 	return (
 		<dialog
 			ref={dialog}
 			className="boot"
+			data-reply={decided ? phase : 'wait'}
 			data-testid="boot-splash"
+			data-phase={flying ? 'flying' : phase}
 			aria-label={t('boot.aria')}
-			aria-describedby="boot-hint"
-			onClick={(e) => enter(e.detail ? 'click' : 'keyboard')}
-			onCancel={(e) => { e.preventDefault(); enter('keyboard'); }}
-			onKeyDown={(e) => {
-				if (e.key === 'Enter') {
-					e.preventDefault();
-					if (!e.repeat) enter('keyboard');
-				}
-			}}>
-			<div className="chrome" aria-hidden>
-				<i style={{ background: OP.pager }} /><i style={{ background: OP.amber }} /><i style={{ background: OP.ok }} />
-				<span>tty/0 · gdantas.io</span>
-			</div>
-			<div className="shell">
-				<div className="session">
-					<div aria-hidden><Prompt>whoami</Prompt></div>
-					<pre aria-hidden>{WORDMARK}</pre>
-					<div className="name">Gabriel Dantas <span>· {t('hero.role')}</span></div>
-					<div className="command" aria-hidden>
-						<Prompt><span className="typed">./start --ui</span><Cursor /></Prompt>
-					</div>
-					<div className="actions">
-						<button type="button"><kbd>Enter ↵</kbd> {t('boot.enter')}</button>
-						<span id="boot-hint">{t('boot.auto')}</span>
-					</div>
+			onCancel={(e) => { e.preventDefault(); skip('keyboard'); }}>
+			<div className="backdrop" />
+			<div className="stage">
+				<div className="computer" ref={notebook} style={{ transform: flight || undefined }}>
+					<Notebook width="var(--size)" open={phase !== 'closed'} tilt={flying}>
+						<div className="screen">
+							<div className="command" aria-hidden>
+								<Prompt><span>curl -s shouldideploy.today/api</span><Cursor /></Prompt>
+							</div>
+							<div className="content">
+								{!decided && !flying && <pre aria-hidden>{WORDMARK}</pre>}
+								<div className="question" lang="en">{t('boot.question')}</div>
+								<div role="status" aria-live="polite" aria-atomic="true">
+									{phase === 'checking' && <div className="checking">{t('boot.checking')}</div>}
+									{decided && (
+										<>
+											<strong className="verdict">{t(`boot.${phase}`)}</strong>
+											<div className="message">{phase === 'offline' ? t('boot.fallback') : message}</div>
+										</>
+									)}
+								</div>
+								{(phase === 'ask' || phase === 'closed') && (
+									<button type="button" className="enter" aria-describedby="boot-hint"
+										onClick={(event) => {
+											posthog.capture('cta_clicked', { cta: 'terminal_enter', via: event.detail ? 'click' : 'keyboard', locale });
+											setPhase('checking');
+										}}>
+										{t('boot.enter')} <span aria-hidden>↵</span>
+									</button>
+								)}
+							</div>
+						</div>
+					</Notebook>
 				</div>
+				<div className="crew" aria-hidden>
+					{phase !== 'closed' && <BootCrewScene mood={mood} />}
+					{phase !== 'offline' && (
+						<div className="bubbles">
+							<span>{t(`boot.crew.bug${reply}`)}</span>
+							<span>{t(`boot.crew.vigia${reply}`)}</span>
+						</div>
+					)}
+				</div>
+			</div>
+			<div className="actions">
+				{phase === 'ask' && <span id="boot-hint">{t('boot.auto')}</span>}
+				<button type="button" className="skip" onClick={(e) => skip(e.detail ? 'click' : 'keyboard')}>
+					<kbd>Esc</kbd> {t('boot.skip')}
+				</button>
 			</div>
 			<style jsx>{`
 				:global(html[data-boot='on']) { overflow: hidden; }
-				:global(html[data-boot='on']) .boot {
-					display: flex;
-					flex-direction: column;
-				}
+				:global(html[data-boot='on']) .boot { display: flex; }
 				.boot {
+					--size: min(680px, 83vw, 73vh);
+					--accent: ${OP.amberHi};
 					display: none;
 					position: fixed;
 					inset: 0;
@@ -113,82 +207,137 @@ export function BootSplash() {
 					border: 0;
 					margin: 0;
 					padding: 0;
-					background: ${OP.bg};
+					background: transparent;
 					color: ${OP.fg};
-					font: clamp(13px, 1.5vw, 17px)/1.6 ${OP.font};
-					transform-origin: top left;
-					cursor: pointer;
-					overflow: auto;
-				}
-				.boot::backdrop { background: transparent; }
-				.chrome {
-					display: flex;
+					font: 14px/1.4 ${OP.font};
+					flex-direction: column;
 					align-items: center;
-					gap: 7px;
-					min-height: 57px;
-					padding: 0 clamp(16px, 3vw, 28px);
-					border-bottom: 1px solid ${OP.rule};
-					font-size: 13px;
-				}
-				.chrome i { width: 10px; height: 10px; border-radius: 50%; }
-				.chrome span { margin-left: 8px; }
-				.shell { flex: 1; display: grid; place-items: center; padding: 24px 6vw 9vh; }
-				.session { width: min(88vw, 760px); }
-				pre {
-					margin: clamp(18px, 4vh, 36px) 0 14px;
-					color: ${OP.amber};
-					font: min(2.42vw, 21px)/1 monospace;
-					letter-spacing: 0;
-					text-shadow: 0 0 20px ${OP.amberSoft};
-					white-space: pre;
-				}
-				.name span { text-transform: capitalize; }
-				.name span, .actions > span { color: ${OP.dim}; }
-				.command { margin: clamp(24px, 6vh, 60px) 0 18px; }
-				.typed {
-					display: inline-block;
-					vertical-align: bottom;
-					white-space: pre;
+					justify-content: center;
 					overflow: hidden;
-					width: 0;
 				}
-				.boot[open] .typed {
-					animation: type 680ms steps(12) 440ms both;
+				.boot[data-reply='yes'] { --accent: ${OP.ok}; }
+				.boot[data-reply='no'] { --accent: ${OP.pagerText}; }
+				.boot::backdrop { background: transparent; }
+				.backdrop {
+					position: absolute;
+					inset: 0;
+					background: radial-gradient(${OP.dotGrid} 1px, transparent 1px) center / 20px 20px, ${OP.bg};
+					transition: opacity 700ms ease-in;
 				}
-				@keyframes type { from { width: 0; } to { width: 12ch; } }
-				.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 22px; font-size: 13px; }
-				button {
-					display: inline-flex;
+				.stage { position: relative; width: var(--size); }
+				.computer { transition: transform ${FLY_MS}ms cubic-bezier(.65,0,.2,1); }
+				.screen {
+					height: 100%;
+					font-size: calc(var(--size) * .026);
+					padding: 1.25em;
+					display: flex;
+					flex-direction: column;
+					transition: opacity 240ms;
+				}
+				.command { font-size: .89em; white-space: nowrap; }
+				.command span { color: ${OP.codeFg}; }
+				.content { margin: auto 0; text-align: center; }
+				pre {
+					color: ${OP.amber};
+					font: calc(var(--size) * .019)/1 monospace;
+					text-shadow: 0 0 18px ${OP.amberSoft};
+					white-space: pre;
+					margin: 0 auto 1.25em;
+				}
+				.question { font-size: 1.67em; letter-spacing: -.055em; font-weight: 600; }
+				.checking { color: ${OP.amber}; font-size: 1.2em; margin-top: 1.25em; }
+				.verdict { display: block; margin: .24em 0 .14em; font-size: 4.2em; color: var(--accent); line-height: 1.05; }
+				.boot[data-reply='offline'] .verdict { font-size: 2em; margin: .65em 0; }
+				.message {
+					font-size: max(11px, 1.08em);
+					line-height: 1.4;
+					overflow-wrap: anywhere;
+					display: -webkit-box;
+					-webkit-box-orient: vertical;
+					-webkit-line-clamp: 3;
+					overflow: hidden;
+				}
+				button { font: inherit; cursor: pointer; }
+				.enter {
+					font-size: max(13px, 1.05em);
+					color: ${OP.bg};
+					background: ${OP.amberHi};
+					font-weight: 600;
+					margin-top: 1.12em;
+					padding: .54em 1.1em;
+					min-height: 44px;
+					border: none;
+					border-radius: 4px;
+					box-shadow: 0 3px 0 ${OP.amber2};
+				}
+				button:focus-visible { outline: 2px solid ${OP.amber}; outline-offset: 4px; }
+				.enter:active { transform: translateY(2px); box-shadow: none; }
+				.crew {
+					position: absolute;
+					width: 100%;
+					bottom: -4%;
+					aspect-ratio: 3.1;
+					opacity: 1;
+					transition: opacity 280ms;
+					pointer-events: none;
+				}
+				.bubbles {
+					position: absolute;
+					bottom: 94%;
+					left: 0;
+					width: 100%;
+					display: flex;
+					justify-content: center;
+					align-items: end;
+					gap: 1.2em;
+					font-size: clamp(11px, calc(var(--size) * .022), 15px);
+				}
+				.bubbles span {
 					position: relative;
-					align-items: center;
-					gap: 12px;
-					padding: 10px 16px;
-					min-height: 48px;
-					border: 1px solid ${OP.amberLine};
-					background: ${OP.amberWash};
-					color: ${OP.amberHi};
-					cursor: pointer;
-					font: inherit;
+					background: ${OP.bg2};
+					padding: .43em .8em;
+					border: 1px solid ${OP.rule2};
+					border-radius: 6px;
 				}
-				.boot[open] button::after {
+				.bubbles span::after {
 					content: '';
 					position: absolute;
-					inset: auto 0 0;
-					height: 2px;
-					background: ${OP.amber};
-					transform-origin: left;
-					animation: countdown ${WAIT_MS}ms linear;
+					bottom: -5px;
+					left: 65%;
+					width: 8px;
+					height: 8px;
+					background: ${OP.bg2};
+					transform: rotate(45deg);
+					border: solid ${OP.rule2};
+					border-width: 0 1px 1px 0;
 				}
-				@keyframes countdown { from { transform: scaleX(0); } }
-				button:hover, button:focus-visible { outline: 1px solid ${OP.amber}; outline-offset: -1px; background: ${OP.amberSoft}; }
-				kbd { font: inherit; color: ${OP.bg}; background: ${OP.amberHi}; border-radius: 3px; padding: 1px 6px; }
-				@media (max-width: 360px) {
-					.name { font-size: 11px; }
+				.bubbles span + span { color: var(--accent); font-weight: 600; }
+				.actions {
+					position: relative;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					gap: 1.6em;
+					color: ${OP.dim};
+					margin-top: calc(var(--size) * .05);
+					font-size: clamp(12px, 2.9vw, 13px);
+					transition: opacity 200ms;
 				}
-				@media (max-height: 450px) {
-					.shell { padding-block: 16px; }
-					.command { margin: 14px 0; }
-					pre { font-size: min(2.42vw, 3.4vh); margin: 10px 0; }
+				.skip { color: ${OP.fg}; min-height: 44px; background: transparent; border: 0; padding: 0; }
+				kbd { border: 1px solid ${OP.rule2}; border-radius: 3px; padding: .2em .4em; font: inherit; }
+				.boot[data-phase='closed'] .crew, .boot[data-phase='flying'] .backdrop,
+				.boot[data-phase='flying'] .crew, .boot[data-phase='flying'] .screen,
+				.boot[data-phase='flying'] .actions { opacity: 0; }
+				@media (max-width: 450px), (max-height: 480px) {
+					.enter { margin-top: .65em; padding: .35em 1em; }
+					.question { font-size: 1.92em; }
+					.actions { flex-direction: column; gap: 0; min-height: 61px; justify-content: end; }
+					.command { display: none; }
+				}
+				@media (max-height: 420px) and (orientation: landscape) {
+					.boot { --size: 78vh; }
+					.actions { position: absolute; right: 12px; bottom: 8px; min-height: 44px; }
+					.actions span { display: none; }
 				}
 			`}</style>
 		</dialog>

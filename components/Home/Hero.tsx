@@ -159,6 +159,9 @@ export function HeroSection() {
 					flex-direction: column;
 					align-items: center;
 				}
+				:global(html[data-boot='on']) .hero-v2-side :global([data-hero-notebook]) {
+					visibility: hidden;
+				}
 				.hero-v2-panel {
 					height: 100%;
 					padding: 14px 16px;

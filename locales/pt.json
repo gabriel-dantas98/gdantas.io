@@ -489,8 +489,23 @@
 	},
 	"boot": {
 		"aria": "Terminal de Gabriel Dantas",
-		"enter": "Abrir plataforma",
-		"auto": "Abre automaticamente em 3 s"
+		"question": "Should I deploy today?",
+		"enter": "Pressione Enter",
+		"auto": "Consulta automática em 3 s",
+		"checking": "Consultando o oráculo…",
+		"yes": "SIM",
+		"no": "NÃO",
+		"offline": "Oráculo fora do ar",
+		"fallback": "Bora abrir a plataforma mesmo assim.",
+		"skip": "Pular abertura",
+		"crew": {
+			"bugWait": "bora subir?",
+			"vigiaWait": "segura aí",
+			"bugYes": "manda!",
+			"vigiaYes": "pode ir",
+			"bugNo": "mas é só um hotfix…",
+			"vigiaNo": "NÃO."
+		}
 	},
 	"presentation": {
 		"header": {

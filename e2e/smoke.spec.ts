@@ -7,6 +7,7 @@ const TALK_COUNT = presentations.length;
 // gera ruído + latência. Não afeta funcionalidade visível.
 test.beforeEach(async ({ page }) => {
 	await page.addInitScript(() => window.localStorage.setItem('lang', 'pt'));
+	await page.route('https://shouldideploy.today/api?*', (route) => route.abort());
 	await page.route('**/posthog.com/**', (route) => route.abort());
 	await page.route('**/i.posthog.com/**', (route) => route.abort());
 	await page.route('**/us.i.posthog.com/**', (route) => route.abort());
@@ -58,7 +59,7 @@ test.describe('smoke · EN routes', () => {
 test.describe('golden flows · home', () => {
 	test('LangSwitcher na home troca de PT pra EN', async ({ page }) => {
 		await page.goto('/');
-		await page.getByRole('button', { name: /Abrir plataforma/ }).click();
+		await page.getByRole('button', { name: /Pular abertura/ }).click();
 		await expect(page.getByTestId('boot-splash')).toBeHidden();
 		// Após o click, o botão vira disabled (estado ativo da nova lingua) e
 		// o auto-retry do Playwright falha. Promise.all garante que a espera
@@ -85,6 +86,7 @@ test.describe('golden flows · home', () => {
 
 	test('card mais recente leva para a página individual da talk', async ({ page }) => {
 		await page.goto('/');
+		await page.getByRole('button', { name: /Pular abertura/ }).click();
 		// `.click()` aguarda o elemento ficar estável após hydration — evita
 		// "Element is not attached to the DOM" quando o card re-monta.
 		await page.locator('main a[href="/talks/sre-day-2026"]').first().click();
