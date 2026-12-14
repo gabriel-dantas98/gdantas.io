@@ -141,6 +141,22 @@ test.describe('golden flows · navegação', () => {
 });
 
 test.describe('golden flows · páginas individuais de talks', () => {
+	for (const prefix of ['', '/en']) {
+		test(`trechos do YouTube em ${prefix || '/'} apontam para o instante escolhido`, async ({ page }) => {
+			for (const talk of presentations) {
+				if (!talk.momentSeconds) continue;
+				await page.goto(`${prefix}/talks/${talk.slug}`);
+				const links = page.locator('.tk-moments a');
+				await expect(links).toHaveCount(talk.momentSeconds.length);
+				for (let i = 0; i < talk.momentSeconds.length; i++) {
+					const seconds = talk.momentSeconds[i];
+					await expect(links.nth(i)).toHaveAttribute('href', `${talk.contentUrl}&t=${seconds}s`);
+					await expect(links.nth(i)).not.toContainText('talks.items.');
+				}
+			}
+		});
+	}
+
 	const TALK_SLUG = 'idp-hub-mcps';
 
 	test('página individual PT expõe conteúdo e SEO próprios', async ({ page }) => {

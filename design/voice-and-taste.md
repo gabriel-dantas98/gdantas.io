@@ -15,7 +15,7 @@ Leia, além disto, `git show HEAD:locales/pt.json` (copy do site em produção) 
 - Humor seco de quem está de plantão: "pra que o time de produto consiga fazer o trabalho deles sem tropeçar em yaml", "Quando dev e ops compartilham o mesmo pager, o código sai diferente", "Plantão é uma excelente forma de aprender como os sistemas funcionam".
 - Opinião clara, sem hedge: "DevOps pra mim é cultura, não ferramenta nem cargo". "Métrica preferida: tempo que outros ganharam sem perceber. Quanto mais invisível, melhor."
 - O manifesto, que precisa voltar: "Plataforma é um trabalho de bastidores… O primeiro time de plataforma em que trabalhei tinha o lema **"So Others May Live"**: fazemos coisas complexas pra que outros não precisem, vamos onde outros não iriam, pra fazer aquilo que não fariam, sem ninguém notar que a gente existe."
-- Números concretos e reais: −70% de onboarding, 6+ anos, Certified Backstage Associate, FIAP. Não invente métrica.
+- Prefira exemplos das talks públicas, como o catálogo de serviços do Backstage e os templates criados pelos times. Só cite métricas com fonte pública.
 - Pessoa de verdade: pós em ML Eng, MBA em AI Eng + multi-agents, teologia pastoral, mangá, podcast na CPTM, ARAM na sexta.
 - Terminal como linguagem: títulos como comandos (`cat ~/.doctrine`, `ls ~/talks`, `kubectl get pods --watch`). É referência dele, não decoração. Use com intenção, misturado a títulos humanos grandes.
 - `:)` e `—` aparecem no texto dele. Emoji decorativo, não.

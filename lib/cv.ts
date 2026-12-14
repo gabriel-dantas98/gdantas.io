@@ -164,10 +164,8 @@ export const CV_PROFILES: Record<Locale, CvProfile> = {
 								{ text: '; práticas SRE.' },
 							],
 							[
-								{ text: 'Developer Experience com ' },
+								{ text: 'Catálogo de serviços e templates de autoatendimento no ' },
 								{ text: 'Backstage.io', strong: true },
-								{ text: ' (IDP, golden paths); impacto: ' },
-								{ text: '−70% onboarding', strong: true },
 								{ text: '.' },
 							],
 						],
@@ -379,10 +377,8 @@ export const CV_PROFILES: Record<Locale, CvProfile> = {
 								{ text: '; SRE practices.' },
 							],
 							[
-								{ text: 'Developer Experience with ' },
+								{ text: 'Service catalog and self-service templates in ' },
 								{ text: 'Backstage.io', strong: true },
-								{ text: ' (IDP, golden paths); impact: ' },
-								{ text: '−70% onboarding', strong: true },
 								{ text: '.' },
 							],
 						],

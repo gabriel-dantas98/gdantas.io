@@ -134,6 +134,28 @@ export function TalksStyles() {
 				text-decoration: underline;
 				text-underline-offset: 3px;
 			}
+			.tk-moments {
+				margin-top: 32px;
+			}
+			.tk-moments .tk-link {
+				display: grid;
+				grid-template-columns: 8ch 1fr auto;
+				gap: 12px;
+				align-items: center;
+				min-height: 48px;
+				padding: 12px 0;
+				border-bottom: 1px solid ${OP.rule2};
+				color: ${OP.fg};
+				font: 16px/1.45 ${OP.sans};
+				text-decoration: none;
+			}
+			.tk-moments .tk-link span {
+				color: ${OP.amber};
+				font: 12px ${OP.font};
+			}
+			.tk-moments .tk-link:hover {
+				color: ${OP.amber};
+			}
 			.tk-chip {
 				font-family: ${OP.font};
 				font-size: 11px;

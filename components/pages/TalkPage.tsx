@@ -36,6 +36,7 @@ function TalkPageInner({ presentation }: TalkPageProps) {
 	const path = withLocale(`/talks/${slug}`, locale);
 	const socialImage = `${SITE_URL}${getTalkSocialImagePath(slug, locale)}`;
 	const contentLink = presentation.contentUrl || presentation.url;
+	const youtubeId = presentation.preview?.type === 'youtube' && presentation.preview.youtubeId;
 	const event = presentation.event || '';
 	const [copied, setCopied] = useState(false);
 
@@ -153,6 +154,33 @@ function TalkPageInner({ presentation }: TalkPageProps) {
 						<p className="tk-lede" style={{ marginTop: 12 }}>
 							{copy.description}
 						</p>
+						{youtubeId && presentation.momentSeconds && (
+							<section className="tk-moments">
+								<h2 style={eyebrow}>{tt('stage.moments')}</h2>
+								{presentation.momentSeconds.map((seconds, i) => {
+									const time = new Date(seconds * 1000).toISOString().slice(seconds < 3600 ? 14 : 11, 19);
+									return (
+										<a
+											key={seconds}
+											className="tk-link"
+											href={`https://www.youtube.com/watch?v=${youtubeId}&t=${seconds}s`}
+											target="_blank"
+											rel="noopener noreferrer"
+											onClick={() => posthog.capture('presentation_played', {
+												title: copy.title,
+												talk_slug: slug,
+												preview_type: 'youtube',
+												source: 'talk_moment',
+												start_seconds: seconds,
+											})}>
+											<span>{time}</span>
+											{t(`talks.items.${slug}.moments[${i}]`)}
+											<span aria-hidden>↗</span>
+										</a>
+									);
+								})}
+							</section>
+						)}
 					</div>
 
 					<aside style={{ minWidth: 0 }}>
