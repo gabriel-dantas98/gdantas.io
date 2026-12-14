@@ -210,6 +210,15 @@ const animations = [
 		rotation('arm_r', [[0, REST], [0.65, [28, 0, 20]], [1.5, [28, 0, 20]], [2, REST]]),
 		rotation('elbow', [[0, REST], [0.65, [85, 0, -30]], [1.5, [85, 0, -30]], [2, REST]]),
 	]},
+	{ name: 'quirk_backstage', label: 'mostrar a camiseta', length: 2.5, loop: false, tracks: [
+		// Os 18° iniciais da home completam a meia-volta. A cabeça antecipa cada giro.
+		rotation('root', [[0, REST], [0.12, REST], [0.68, [0, 162, 0]], [1.82, [0, 162, 0]], [2.45, REST], [2.5, REST]]),
+		rotation('head', [[0, REST], [0.28, [0, 30, 0]], [0.68, REST], [1.65, REST], [1.98, [0, -30, 0]], [2.5, REST]]),
+		{ bone: 'root', channel: 'position', ...poses([
+			[0, REST], [0.15, REST], [0.4, [0, 1.4, 0]], [0.65, REST],
+			[1.85, REST], [2.13, [0, 1.4, 0]], [2.42, REST], [2.5, REST],
+		]) },
+	]},
 ];
 
 export default {

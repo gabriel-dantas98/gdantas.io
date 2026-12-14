@@ -129,6 +129,10 @@
 			{
 				"name": "quirk_ack",
 				"label": "confirmar o chamado"
+			},
+			{
+				"name": "quirk_backstage",
+				"label": "mostrar a camiseta"
 			}
 		]
 	}

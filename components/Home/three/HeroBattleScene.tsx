@@ -7,7 +7,7 @@ import { THREE, LabStage, loadAgent, type Agent, type AgentName } from '~/compon
 // com o ponteiro) e, no chão, um time de plataforma trabalhando em linha:
 //   bugadeiro  escreve o código e joga o commit (cubo com logo) pra frente
 //   jeronimo   é o CI: carimba o cubo (pulinho + contorno) e passa adiante
-//   gabriel    acena na entrada e confirma o chamado do Índice
+//   gabriel    acena, mostra a camiseta do Backstage e confirma o chamado do Índice
 //   indice     registra o deploy e consulta o catálogo quando o pager toca
 //   helm       é o scheduler: pega o cubo e encaixa como pod no cluster
 //   grafos     cuida do gráfico flutuante, que sobe a cada deploy
@@ -90,6 +90,7 @@ export default function HeroBattleScene({ onReady }: { onReady?: () => void }) {
 		const pointer = { x: 0, y: 0 };
 		const cam = { x: 0, y: 0 };
 		let nextCommit = 2.5;
+		let nextTurn = 3.2;
 		let nextIncident = 7;
 		let nextTick = 0;
 		const bars: number[] = new Array(BARS).fill(0.25);
@@ -283,10 +284,9 @@ export default function HeroBattleScene({ onReady }: { onReady?: () => void }) {
 		};
 
 		// Pipeline: commit → (CI) → scheduler → pod.
-		function commit() {
-			const dev = active('bugadeiro') ?? active('gabriel');
+		function commit(dev: Worker) {
 			const sched = active('helm');
-			if (!dev || dev.agent.busy || !sched || !blockMats.length) return;
+			if (!sched || !blockMats.length) return;
 			const mesh = new THREE.Mesh(podGeo, blockMats[Math.floor(Math.random() * blockMats.length)]);
 			const ci = active('jeronimo');
 			swing(dev, () => {
@@ -379,16 +379,28 @@ export default function HeroBattleScene({ onReady }: { onReady?: () => void }) {
 				l.sprite.material.rotation = Math.sin(t * 0.7) * 0.4;
 			});
 
-			// relógio do pipeline
+			// No celular o próprio Gabriel lança o commit. Se ele estiver de costas,
+			// o lançamento aguarda a volta sem perder a vez.
+			const gabriel = active('gabriel');
+			const dev = active('bugadeiro') ?? gabriel;
 			nextCommit -= dt;
-			if (nextCommit <= 0) {
-				commit();
+			if (nextCommit <= 0 && dev && !dev.agent.busy) {
+				commit(dev);
 				nextCommit = 2.6 + Math.random() * 1.6;
 			}
 			nextIncident -= dt;
 			if (nextIncident <= 0) {
 				incident();
 				nextIncident = 8 + Math.random() * 5;
+			}
+			const brokenPod = pods.find((p) => p && p.broken > 0) ?? null;
+			nextTurn -= dt;
+			if (nextTurn <= 0 && gabriel && gabriel.swingT < 0 && !gabriel.agent.busy && !brokenPod) {
+				const turn = gabriel.agent.actions.quirk_backstage;
+				if (turn && nextIncident > turn.getClip().duration) {
+					gabriel.agent.play('quirk_backstage');
+					nextTurn = 16 + Math.random() * 6;
+				}
 			}
 			nextTick -= dt;
 			if (nextTick <= 0) {
@@ -427,7 +439,6 @@ export default function HeroBattleScene({ onReady }: { onReady?: () => void }) {
 			// pager do vigia: verde calmo, magenta piscando com pod quebrado
 			const vigia = active('vigia');
 			pager.visible = !!vigia;
-			const brokenPod = pods.find((p) => p && p.broken > 0) ?? null;
 			if (vigia) {
 				pager.position.copy(vigia.agent.root.position).add(new THREE.Vector3(0, 1.75 + Math.sin(time * 3) * 0.04, 0));
 				const m = pager.material as THREE.MeshStandardMaterial;
