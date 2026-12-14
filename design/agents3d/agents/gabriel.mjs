@@ -7,7 +7,8 @@ const hair = ['#302831', '#19171c', '#100f13', '#09090e'];
 const shirt = ['#36353f', '#1c1b22', '#141419', '#0c0c11'];
 const jeans = ['#394d77', '#213560', '#152446', '#101834'];
 const white = ['#fffdf2', '#ede9dd', '#bdbbbc', '#85828c'];
-const glass = ['#f6ffff', '#b7e3f6', '#80b6d3', '#4684a0'];
+const cord = ['#ff92cf', '#ed409c', '#c11c78', '#711045'];
+const frame = ['#493539', '#271d20', '#191417', '#100f13'];
 const metal = ['#e3e5e7', '#989ba3', '#626771', '#41434c'];
 const gold = ['#fffbc1', '#ffda59', '#e4a62a', '#b4710e'];
 
@@ -17,7 +18,7 @@ function part(name, from, to, ramp, extra) {
 	const c = cube(name, from, to, [0, 0], name, extra);
 	const [w, h, d] = size(c);
 	const width = 2 * (w + d);
-	if (u + width > 128) {
+	if (u + width > 256) {
 		v += row;
 		u = row = 0;
 	}
@@ -29,23 +30,29 @@ function part(name, from, to, ramp, extra) {
 }
 
 const head = [
-	part('face', [-7, 32, -6], [7, 46, 6], skin),
+	part('face', [-7, 32, -6], [7, 46, 6], skin, { uvSize: [28, 28, 12] }),
 	part('cabelo', [-7.2, 45, -6.2], [7.2, 48, 6.2], hair),
 	part('topete', [-6, 48, -5], [5, 49, 5], hair),
 	part('nuca', [-7.1, 37, 4], [7.1, 45, 6.1], hair),
 	part('queixo', [-4.5, 31, -6.1], [4.5, 32, -1], hair),
 	part('nariz', [-1, 36, -7.1], [1, 38, -6], skin),
-	part('ponte', [-1, 39, -7.45], [1, 40, -6.6], hair),
+	part('ponte', [-1.1, 40, -7.1], [1.1, 40.55, -6.55], frame),
 ];
 for (const side of [1, -1]) {
-	const x = side * 4;
+	const x = side * 3.6;
 	head.push(
 		part('orelha' + side, [side * 7 - 1, 36, -1], [side * 7 + 1, 40, 2], skin),
-		part('haste' + side, [side * 7 - 0.4, 39, -7], [side * 7 + 0.4, 40, 1], hair),
-		part('aro' + side, [x - 3.5, 37, -7.35], [x + 3.5, 42, -6], hair),
-		part('aroVertical' + side, [x - 2.5, 36, -7.35], [x + 2.5, 43, -6], hair),
-		part('lente' + side, [x - 2.5, 37, -7.6], [x + 2.5, 42, -7.35], glass),
+		part('haste' + side, [side * 7 - 0.25, 40.4, -7], [side * 7 + 0.25, 41, 1], frame),
+		part('dobradica' + side, [side * 6.65 - 0.65, 40.4, -7.15], [side * 6.65 + 0.65, 41.2, -6.6], frame),
 	);
+	// Aro aberto. A borda de cima é mais espessa, como na armação da foto.
+	for (let i = 0; i < 12; i++) {
+		const angle = i * Math.PI / 6;
+		const cx = x - 2.78 * Math.sin(angle);
+		const cy = 39.6 + 2.48 * Math.cos(angle);
+		const thick = Math.cos(angle) > 0.4 ? 0.35 : 0.23;
+		head.push(part('aro' + side + '_' + i, [cx - 0.81, cy - thick, -7.1], [cx + 0.81, cy + thick, -6.6], frame, { rot: [0, 0, i * 30] }));
+	}
 }
 
 function leg(side) {
@@ -64,15 +71,19 @@ const bones = [
 	{ name: 'root', pivot: REST, cubes: [] },
 	leg(1), leg(-1),
 	{ name: 'body', parent: 'root', pivot: [0, 16, 0], cubes: [
-		part('camiseta', [-6, 16, -3.5], [6, 30, 3.5], shirt),
+		part('camiseta', [-6, 16, -3.5], [6, 30, 3.5], shirt, { uvSize: [40, 46, 7] }),
+		part('cordaoR', [1.35, 24.4, -3.86], [2.1, 30.6, -3.51], cord, { rot: [0, 0, -28] }),
+		part('cordaoL', [-2.1, 24.4, -3.86], [-1.35, 30.6, -3.51], cord, { rot: [0, 0, 28] }),
+		part('presilha', [-0.5, 24.3, -4.05], [0.5, 25.4, -3.6], metal),
+		part('credencial', [-1.9, 19.9, -4.25], [1.9, 24.5, -3.8], white, { uvSize: [12, 15, 1] }),
 		part('gola', [-3.5, 29.8, -3], [3.5, 30.5, 3], hair),
 		part('pescoco', [-3, 30, -2.5], [3, 33, 2.5], skin),
 	]},
 	{ name: 'head', parent: 'body', pivot: [0, 32, 0], cubes: head },
-	{ name: 'brilho', parent: 'head', pivot: [6, 42, -8], cubes: [
-		part('reflexoV', [5.5, 39.5, -8.1], [6.5, 44.5, -7.9], gold),
-		part('reflexoH', [4.5, 41.5, -8.2], [7.5, 42.5, -8], gold),
-		part('ponto', [5.5, 41.5, -8.3], [6.5, 42.5, -8.2], white),
+	{ name: 'brilho', parent: 'head', pivot: [5.9, 41.3, -7.3], cubes: [
+		part('reflexoV', [5.65, 39.8, -7.4], [6.15, 42.8, -7.2], gold),
+		part('reflexoH', [4.8, 41.05, -7.5], [7, 41.55, -7.3], gold),
+		part('ponto', [5.6, 41, -7.6], [6.2, 41.6, -7.5], white),
 	]},
 	{ name: 'arm_r', parent: 'body', pivot: [7.5, 28, 0], cubes: [
 		part('mangaR', [5.8, 24, -2.6], [10, 29, 2.6], shirt),
@@ -86,7 +97,7 @@ const bones = [
 	{ name: 'arm_l', parent: 'body', pivot: [-8, 28, 0], cubes: [
 		part('mangaL', [-10.5, 24, -2.6], [-5.8, 29, 2.6], shirt),
 		part('bracoL', [-10, 19, -2], [-6.6, 24, 2], skin),
-		part('notebook', [-9, 15, -5.3], [1, 23, -4], metal),
+		part('notebook', [-10.5, 14, -5.3], [-1.8, 21.5, -4.55], metal),
 		part('antebracoL', [-10, 16, -7], [-7, 20, 0], skin),
 		part('relogio', [-10.1, 16, -7.2], [-7, 20, -5.4], hair),
 		part('pulso', [-8, 16, -7.3], [-4, 19, -5.4], skin),
@@ -94,31 +105,83 @@ const bones = [
 	]},
 ];
 
+// B empilhado em pixel art, baseado em github.com/cncf/artwork/tree/main/projects/backstage.
+const backstage = [
+	'................#...........',
+	'...............####.........',
+	'..............#######.......',
+	'.............#########......',
+	'............####...#####....',
+	'...........####......####...',
+	'..........####........#####.',
+	'.........####...........###.',
+	'........####............####',
+	'.......######............###',
+	'......#########.........####',
+	'.....####...#####.......####',
+	'....####......#####...#####.',
+	'...####........###########..',
+	'..####...........#######..##',
+	'#####.............##....####',
+	'.#####............###.#####.',
+	'..#####...........###.###...',
+	'##..#####........####.....##',
+	'####..#####.....####....####',
+	'..###..############...#####.',
+	'....###..#########..#.###...',
+	'##....###..#####...##.....##',
+	'####....###......####...####',
+	'..###.....##########..#####.',
+	'....###.....######..#.###...',
+	'##....###..........##.......',
+	'####....###......####.......',
+	'..###.....##########........',
+	'....###.....######..#.......',
+	'......###..........##.......',
+	'........###......####.......',
+	'..........##########........',
+	'............######..........',
+];
+
 function paint(tex, cubes) {
 	for (const c of cubes) {
 		tex.shade(c, c.ramp);
 		if (c.name === 'face') {
-			tex.face(c, 'north', (x, y) => {
+			tex.face(c, 'north', (u, v) => {
+				const d = Math.min(u, 27 - u);
+				if ((v === 5 && d >= 4 && d <= 9) || (v === 6 && d >= 3 && d <= 10)) return hair[1];
+				if (v === 11 && d >= 5 && d <= 9) return hair[1];
+				if (v >= 12 && v <= 14 && d >= 5 && d <= 9) {
+					if (d === 5 || d === 9 || (d === 7 && v === 12)) return white[0];
+					return v === 14 ? '#513020' : hair[2];
+				}
+				const x = Math.floor(u / 2), y = Math.floor(v / 2);
 				const edge = Math.min(x, 13 - x);
 				if (y <= 2 - edge || y >= 12 || (edge === 0 && y > 6) || (edge === 1 && y >= 10)) return hair[1];
 				if (y === 10 && edge >= 4) return hair[0];
 				if (y === 11 && edge >= 5) return skin[3];
 				return null;
 			});
-			for (const f of ['east', 'west']) tex.face(c, f, (x, y) => {
+			for (const f of ['east', 'west']) tex.face(c, f, (x, v) => {
+				const y = Math.floor(v / 2);
 				const z = f === 'east' ? 11 - x : x;
 				if (y < 3 || (z > 4 && y < 5) || (z > 8 && y < 8)) return hair[1];
 				if (z < 5 && y >= 7 + z) return hair[1];
 				return null;
 			});
 		}
-		if (c.name.startsWith('lente')) tex.face(c, 'north', (x, y) => {
-			if ((x === 0 || x === 4) && (y === 0 || y === 4)) return hair[2];
-			return x + y === 3 || x + y === 4 ? glass[0] : glass[y < 4 ? 1 : 2];
+		if (c.name === 'camiseta') tex.face(c, 'south', (x, y) => backstage[y - 6]?.[x - 6] === '#' ? '#7df3e1' : null);
+		if (c.name === 'credencial') tex.face(c, 'north', (x, y) => {
+			if (y <= 2) return cord[1];
+			if (y >= 12) return '#16aa95';
+			if (y >= 4 && y <= 7 && x >= 4 && x <= 7) return y === 4 ? hair[1] : skin[1];
+			if (y === 8 && x >= 3 && x <= 8) return shirt[1];
+			if (y === 10 && x >= 2 && x <= 9) return shirt[0];
+			return white[0];
 		});
 		if (c.name === 'notebook') tex.face(c, 'north', (x, y) => {
 			if (y === 0 || x === 0) return metal[0];
-			if ((x === 4 || x === 5) && (y === 3 || y === 4)) return white[0];
+			if ((x === 3 || x === 4) && (y === 2 || y === 3)) return white[0];
 			return metal[2];
 		});
 		if (c.name.startsWith('tenis')) tex.face(c, 'up', (x, y) => y === 1 ? white[2] : null);
@@ -152,5 +215,5 @@ const animations = [
 export default {
 	name: 'gabriel', order: 7, label: 'Gabriel', role: 'platform-engineer',
 	blurb: 'o operador. Notebook debaixo do braço e de olho nos alertas do Índice.',
-	texture: { w: 128, h: 128 }, scale: 0.54, bones, animations, paint,
+	texture: { w: 256, h: 128 }, scale: 0.54, bones, animations, paint,
 };

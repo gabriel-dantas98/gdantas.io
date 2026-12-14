@@ -30,7 +30,7 @@ export function writeBBModel(spec, png, clips) {
 			const rects = faceRects(c);
 			elements.push({
 				name: c.name,
-				box_uv: true,
+				box_uv: !c.uvSize,
 				rescale: false,
 				locked: false,
 				render_order: 'default',

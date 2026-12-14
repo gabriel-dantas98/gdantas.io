@@ -14,6 +14,8 @@
 export const FACES = ['north', 'south', 'east', 'west', 'up', 'down'];
 
 export function size(c) {
+	// Detalhes como estampas podem usar mais texels que o volume em pixels do bloco.
+	if (c.uvSize) return c.uvSize;
 	return [0, 1, 2].map((i) => Math.max(1, Math.round(c.to[i] - c.from[i])));
 }
 
