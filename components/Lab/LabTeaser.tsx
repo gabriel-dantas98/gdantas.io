@@ -4,10 +4,9 @@ import posthog from 'posthog-js';
 
 import { OP } from '~/components/Operator';
 import { useI18n, useT, withLocale } from '~/lib/i18n';
+import { CREW, agentSprite } from './crew';
 
-const SPRITES = ['bugadeiro', 'vigia', 'grafos', 'helm', 'jeronimo'];
-
-// Chamada leve pro /lab: HTML + 5 sprites PNG, sem three nem .glb. Pode ir em
+// Chamada leve pro /lab: HTML + sprites WebP, sem three nem .glb. Pode ir em
 // qualquer página (precisa estar dentro de I18nProvider). `source` diz de
 // onde veio o clique no evento lab_teaser_clicked.
 export function LabTeaser({ source = 'unknown' }: { source?: string }) {
@@ -29,13 +28,12 @@ export function LabTeaser({ source = 'unknown' }: { source?: string }) {
 				</span>
 			</div>
 			<div className="lab-teaser-cast" aria-hidden>
-				{SPRITES.map((s, i) => (
-					// Folha de 6 quadros: mostra o primeiro.
+				{CREW.map((s, i) => (
 					<span
 						key={s}
 						className="lab-teaser-sprite"
 						style={{
-							backgroundImage: `url(/talks/sre-day-2026/deck/assets/${s}.png)`,
+							backgroundImage: agentSprite(s),
 							animationDelay: `${i * 0.18}s`,
 						}}
 					/>
@@ -96,9 +94,9 @@ export function LabTeaser({ source = 'unknown' }: { source?: string }) {
 				}
 				.lab-teaser-cast .lab-teaser-sprite {
 					width: 72px;
-					height: 74px;
+					aspect-ratio: 72 / 74;
 					display: inline-block;
-					background-size: 600% 100%;
+					background-size: contain;
 					background-position: 0 0;
 					background-repeat: no-repeat;
 					image-rendering: pixelated;
@@ -128,8 +126,8 @@ export function LabTeaser({ source = 'unknown' }: { source?: string }) {
 						order: -1;
 					}
 					.lab-teaser-cast .lab-teaser-sprite {
-						width: 56px;
-						height: 56px;
+						width: min(56px, 17%);
+						margin-left: -3%;
 					}
 				}
 			`}</style>

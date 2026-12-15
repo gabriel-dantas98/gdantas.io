@@ -93,5 +93,47 @@
 				"label": "eureka"
 			}
 		]
+	},
+	{
+		"name": "indice",
+		"order": 6,
+		"cubes": 21,
+		"bones": 8,
+		"label": "Índice",
+		"role": "developer-portal",
+		"blurb": "o catálogo de serviços. Registra o deploy e procura o time responsável quando o pager toca.",
+		"quirks": [
+			{
+				"name": "quirk_lookup",
+				"label": "consultar o catálogo"
+			},
+			{
+				"name": "quirk_register",
+				"label": "registrar o serviço"
+			}
+		]
+	},
+	{
+		"name": "gabriel",
+		"order": 7,
+		"cubes": 65,
+		"bones": 9,
+		"label": "Gabriel",
+		"role": "platform-engineer",
+		"blurb": "o operador. Notebook debaixo do braço e de olho nos alertas do Índice.",
+		"quirks": [
+			{
+				"name": "quirk_wave",
+				"label": "acenar"
+			},
+			{
+				"name": "quirk_ack",
+				"label": "confirmar o chamado"
+			},
+			{
+				"name": "quirk_backstage",
+				"label": "mostrar a camiseta"
+			}
+		]
 	}
 ]

@@ -70,6 +70,8 @@ export function writeGLB(spec, png, clips) {
 	const nodes = spec.bones.map((b) => {
 		const parent = b.parent ? spec.bones[boneIndex[b.parent]].pivot : [0, 0, 0];
 		const node = { name: b.name, translation: sub(b.pivot, parent).map((v) => v * PX) };
+		// A resolução do avatar é o dobro da dos bots. Escale o rig inteiro, incluindo os gestos.
+		if (!b.parent && spec.scale) node.scale = [spec.scale, spec.scale, spec.scale];
 		if (b.cubes.length) {
 			const m = meshFor(b, spec.texture);
 			meshes.push({

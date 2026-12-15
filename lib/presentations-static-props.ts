@@ -18,6 +18,7 @@ interface PresentationItemRaw {
 	description: string;
 	url?: string;
 	contentUrl?: string;
+	momentSeconds?: number[];
 	githubUrl?: string;
 	/** Capa da talk (`/talks/thumbs/<slug>.jpg`): primeiro slide, thumb do vídeo ou capa do episódio. */
 	thumbnail?: string;

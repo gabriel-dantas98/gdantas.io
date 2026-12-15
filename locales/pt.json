@@ -1,5 +1,8 @@
 {
 	"nav": {
+		"main": "Navegação principal",
+		"openMenu": "Abrir menu",
+		"closeMenu": "Fechar menu",
 		"lab": "./lab",
 		"home": "./home",
 		"about": "./about",
@@ -214,7 +217,12 @@
 			},
 			"flaky-to-confident": {
 				"title": "QuintoAndar Tech Talks | Building with AI: From Flaky to Confident Releases",
-				"description": "Tech Talk no canal do QuintoAndar sobre como aplicar GenAI ao ciclo de validação de releases, explorando como usar dados gerados por testes para produzir insights acionáveis, identificar rapidamente a causa raiz de falhas e obter sugestões de correção imediatas."
+				"description": "O teste falhou. Quebrou o produto ou o teste resolveu falhar de novo? A gente mostra como escolhe quais arquivos da pipeline mandar pra LLM e o que volta no relatório em Markdown. Na segunda parte, partimos de uma interação gravada com Playwright pra discutir onde a IA ajuda a escrever o teste.",
+				"moments": [
+					"Quais arquivos entram no prompt e o que sai no relatório",
+					"Por que a gente tirou a LLM do controle do fluxo",
+					"Como refatorar um teste a partir da interação gravada"
+				]
 			},
 			"cursor-mcp-db": {
 				"title": "Platform Days 2025 - Trazendo o banco de dados para dentro da IDE com Cursor e MCP: Consultas em produção sem medo",
@@ -230,7 +238,13 @@
 			},
 			"qa-idp": {
 				"title": "Discover QuintoAndar's IDP - Platform Talks",
-				"description": "Apresentação sobre o Internal Developer Portal do QuintoAndar no Platform Talks"
+				"description": "Um serviço começou a dar erro. Quem cuida dele? Onde estão os logs? No Platform Talks, a gente mostra como investigar isso no QuintoAndar, da página do serviço no Backstage até a CLI. E conta como decidimos se já dava pra desligar um plugin que quase ninguém usava.",
+				"moments": [
+					"O que dá pra ver na página de um serviço",
+					"Como achar o time responsável e consultar os logs pela CLI",
+					"Como decidir se um plugin pode sair de cena",
+					"O primeiro template e os que outros times criaram a partir dele"
+				]
 			},
 			"comunidade-backstage": {
 				"title": "Comunidade DevOps - Backstage - construindo seu Internal Developer Portal",
@@ -246,11 +260,21 @@
 			},
 			"idp-backstage": {
 				"title": "Tech Talk -  Como desenvolvemos o developer portal usando o Backstage.io",
-				"description": "Tech Talk no canal do QuintoAndar onde apresentamos um pouco sobre o uso do Backstage.io no QuintoAndar"
+				"description": "A gente tinha uma planilha com o repositório, o time e o e-mail de quem podia ajudar. A pessoa mudava de time e a planilha ficava pra trás. Nessa talk, mostramos como montamos o catálogo do QuintoAndar no Backstage, o que os devs conseguem criar com um formulário e como acompanhamos quais plugins eles usam.",
+				"moments": [
+					"O que acontecia quando alguém mudava de time",
+					"Como o catálogo liga serviços, times e dependências",
+					"Quais plugins os devs conhecem e quais eles usam"
+				]
 			},
 			"carreira-sre": {
 				"title": "Carreira SRE: com Daniel Requena SRE no Ifood, Gabriel Dantas SRE no Quinto Andar e Bruno Pereira",
-				"description": "Um bate-papo sobre Carreira de SRE"
+				"description": "Por onde começar em SRE? No papo com Daniel Requena e Bruno Pereira, a gente passa por uma falha de DNS, pelo que vale aprender de Linux e por como dar experiência a quem tá chegando sem colocar tudo em risco. Também entra na conversa a escolha entre seguir na técnica e assumir a gestão de um time.",
+				"moments": [
+					"Onde DNS e Linux aparecem no dia a dia",
+					"Como ganhar prática limitando o impacto dos erros",
+					"Carreira técnica e a responsabilidade de gerir pessoas"
+				]
 			},
 			"quintocast-backstage": {
 				"title": "QuintoCast - Backstage: Tornando a Engenharia do QuintoAndar navegável",
@@ -324,7 +348,7 @@
 			},
 			{
 				"k": "$ impact",
-				"v": "−70% onboarding · IDP self-service · AI ops · RAG sobre infra"
+				"v": "Catálogo de serviços · templates no Backstage · AI ops · RAG sobre infra"
 			},
 			{
 				"k": "$ creds",
@@ -464,11 +488,16 @@
 		"home": "cd ~"
 	},
 	"boot": {
-		"aria": "carregando — verificando se hoje é dia de deploy",
-		"question": "should I deploy today?",
-		"checking": "consultando o oráculo…",
-		"fallback": "API offline — vai que dá certo",
-		"skipHint": "esc · click pra pular",
+		"aria": "Terminal de Gabriel Dantas",
+		"question": "Should I deploy today?",
+		"enter": "Pressione Enter",
+		"auto": "Consulta automática em 3 s",
+		"checking": "Consultando o oráculo…",
+		"yes": "SIM",
+		"no": "NÃO",
+		"offline": "Oráculo fora do ar",
+		"fallback": "Bora abrir a plataforma mesmo assim.",
+		"skip": "Pular abertura",
 		"crew": {
 			"bugWait": "bora subir?",
 			"vigiaWait": "segura aí",
@@ -557,14 +586,14 @@
 			"eyebrow": "// gabriel dantas · platform engineering · devex",
 			"titleLead": "Usando software pra ajudar",
 			"titleEm": "quem cria software",
-			"lede": "Um desenvolvedor que prefere as emoções e a complexidade da infraestrutura!",
+			"lede": "No QuintoAndar, ajudo a construir o portal de engenharia com Backstage. A ideia é que qualquer dev consiga descobrir quem cuida de um serviço, achar os logs e pedir ajuda quando o bicho pega.",
 			"cta": {
 				"talks": "ver as talks",
 				"workshop": "o que eu construí"
 			}
 		},
 		"manifesto": {
-			"rescueAria": "O Vigia joga a boia e tira o Bugadeiro da água do incidente.",
+			"rescueAria": "Gabriel joga a boia e puxa os bots de volta para a plataforma, um por vez.",
 			"emblemAria": "Emblema: boia salva-vidas com o lema So Others May Live",
 			"lines": [
 				"Fazemos **coisas complexas** para que **outros não precisem**,",
@@ -965,7 +994,7 @@
 					"stack": "prometheus · grafana · elk · backstage"
 				},
 				"qaPlatform": {
-					"log": "IDP self-service em cima do Backstage\nGolden paths e onboarding até 70% mais rápido\nAgentes de IA com MCP e RAG sobre a infra trabalhando junto com os times",
+					"log": "IDP self-service em cima do Backstage\nTemplates pra cada time criar seus próprios fluxos\nAgentes de IA com MCP e RAG sobre a infra trabalhando junto com os times",
 					"stack": "backstage · kubernetes · argocd · opentofu · mcp · langgraph"
 				}
 			}
@@ -1093,6 +1122,7 @@
 			"copy": "copiar link",
 			"copied": "copiado :)",
 			"summary": "sobre a talk",
+			"moments": "Trechos no YouTube",
 			"specs": "$ describe talk",
 			"meta": {
 				"event": "evento",

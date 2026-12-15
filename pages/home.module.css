@@ -1,4 +1,4 @@
-/* Moldura da home (barra de topo + bloco de contato). As seções da home v2
+/* Moldura da home (bloco de contato). As seções da home v2
    vivem em components/Home/* com estilos próprios. */
 
 .host *,
@@ -25,9 +25,6 @@
 	}
 	.hostPad {
 		padding: 24px 16px 64px !important;
-	}
-	.topbarNav {
-		display: none !important;
 	}
 }
 

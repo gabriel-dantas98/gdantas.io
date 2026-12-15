@@ -1,6 +1,6 @@
 # agents3d · o elenco em blocos
 
-Os cinco agentes do deck (Bugadeiro, Vigia, Grafos, Helm e Jerônimo) como modelos 3D low-poly em cubos, com pixel art. A técnica é a dos "monstrinhos de blocos" de mods de Minecraft: poucos cubos, uma textura 64×64 em box UV, cabeça grande e animação por ossos. Daqui **só sai técnica**. Nenhum modelo, textura ou nome de terceiros entra aqui, e cada agente sai da sprite dele no grupo **Elenco** do DS (gdantas · Operator).
+Os cinco agentes do deck, o Índice e o Gabriel como modelos 3D low-poly em cubos, com pixel art. A técnica é a dos "monstrinhos de blocos" de mods de Minecraft: poucos cubos, uma textura 64×64 em box UV, cabeça grande e animação por ossos. Os cinco originais vêm dos sprites do grupo **Elenco** e o Índice foi desenhado direto no rig. O avatar do Gabriel usa as referências pessoais e um esqueleto próprio.
 
 ```
 design/agents3d/
@@ -27,6 +27,12 @@ design/agents3d/
 | Grafos | `sre-observability` | 21 | 8 | 43 KB | capacete laranja com 2 antenas | gráfico na tela do peito, gauge no pulso (esq.) |
 | Helm | `sre` | 35 | 9 | 59 KB | leme: aro, 8 raios e 8 manoplas (osso `wheel`), cubo central dourado com o visor | — |
 | Jerônimo | `sao-jeronimo` | 19 | 10 | 49 KB | livro aberto em V (ossos `page_l`/`page_r`) | manual na mão (esq.) |
+| Índice | `developer-portal` | 21 | 8 | 40 KB | fichário verde com abas | crachá e árvore do catálogo no peito |
+| Gabriel | `platform-engineer` | 65 | 9 | 86 KB | óculos redondos de aro fino e barba | credencial de evento, camiseta Backstage, notebook, relógio, tênis brancos |
+
+O Gabriel tem 32 pixels por bloco e atlas de 256×128. A face, a credencial e a camiseta usam `uvSize` para ganhar resolução na textura. O B nas costas é uma versão em pixel art do [ícone do Backstage](https://github.com/cncf/artwork/tree/main/projects/backstage). O exportador aplica a escala na raiz do GLB. Assim o reflexo dos óculos, os dedos e a barba têm mais detalhe e o avatar continua da altura dos bots. O `.bbmodel` conserva as coordenadas originais.
+
+Na home, Gabriel acena ao entrar e confirma o chamado depois que o Índice consulta o catálogo. A primeira meia-volta acontece depois do aceno. A cada 16 a 22 segundos, ele tenta mostrar a estampa de novo e espera se houver um incidente ou um gesto em curso. Use `node design/agents3d/build.mjs` e copie o modelo atualizado e o manifesto de `out/` para `public/models/agents/`.
 
 ## Pipeline: modelar → exportar .glb → carregar no three.js
 
@@ -41,7 +47,7 @@ Escolha **uma** fonte da verdade por agente. Se o Blockbench virar o editor, o `
 
 #### O rig compartilhado (`lib/rig.mjs`)
 
-Os cinco têm o mesmo corpo. O que muda é a cabeça, os adereços, a paleta e os gestos. O `humanoid({ props: { r, l } })` devolve os ossos do corpo, com os adereços de cada mão:
+Os bots têm o mesmo corpo. O que muda é a cabeça, os adereços, a paleta e os gestos. O `humanoid({ props: { r, l } })` devolve os ossos do corpo, com os adereços de cada mão:
 
 ```
 root
@@ -114,6 +120,11 @@ Um quirk é um clipe curto (2 a 3 s, `loop: false`) que mostra o que o agente *f
 | Helm | `quirk_wave` | acenar | braço direito aberto pro lado, três balanços e a cabeça inclina junto |
 | Jerônimo | `quirk_read` | ler | ergue o manual, inclina a cabeça e a página direita vira duas vezes |
 | Jerônimo | `quirk_eureka` | eureka | as páginas batem como asas, os braços abrem e ele dá dois pulinhos |
+| Índice | `quirk_register` | registrar o serviço | carimba o registro quando o Helm termina o deploy |
+| Índice | `quirk_lookup` | consultar o catálogo | ergue o crachá e procura o time quando o pager toca |
+| Gabriel | `quirk_wave` | acenar | levanta o braço livre e acena com o antebraço |
+| Gabriel | `quirk_ack` | confirmar o chamado | olha pro Índice e faz que sim com a cabeça |
+| Gabriel | `quirk_backstage` | mostrar a camiseta | vira de costas, segura a pose por 1,14 s e volta |
 
 **Como o quirk entra sem brigar com o idle** (`stage.js`, `Agent.play`):
 

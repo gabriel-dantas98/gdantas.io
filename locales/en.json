@@ -1,5 +1,8 @@
 {
 	"nav": {
+		"main": "Main navigation",
+		"openMenu": "Open menu",
+		"closeMenu": "Close menu",
 		"lab": "./lab",
 		"home": "./home",
 		"about": "./about",
@@ -214,7 +217,12 @@
 			},
 			"flaky-to-confident": {
 				"title": "QuintoAndar Tech Talks | Building with AI: From Flaky to Confident Releases",
-				"description": "Tech Talk on QuintoAndar's channel about applying GenAI to the release validation loop — using test data for actionable insights, fast root-cause on failures, and immediate fix suggestions."
+				"description": "The test failed. Did we break the product, or is the test flaky again? We walk through the CI artifacts we send to the LLM and the Markdown report we get back. Then we start with a recorded Playwright session and work out which parts of writing a test are worth handing off to the model.",
+				"moments": [
+					"Picking CI artifacts for the prompt and reading the report",
+					"Why we stopped letting the LLM run the whole flow",
+					"Refactoring a test from a recorded interaction"
+				]
 			},
 			"cursor-mcp-db": {
 				"title": "Platform Days 2025 - Bringing the database into the IDE with Cursor and MCP: production queries without fear",
@@ -230,7 +238,13 @@
 			},
 			"qa-idp": {
 				"title": "Discover QuintoAndar's IDP - Platform Talks",
-				"description": "Talk on QuintoAndar's Internal Developer Portal at Platform Talks"
+				"description": "A service starts throwing errors. Who owns it? Where are the logs? On Platform Talks, we follow that trail at QuintoAndar from the service page in Backstage to the CLI. We also share how we decided whether it was safe to retire a plugin hardly anyone used.",
+				"moments": [
+					"A tour of the service page",
+					"Finding the owning team and checking logs from the CLI",
+					"How we decided whether to retire a plugin",
+					"The first template and what other teams built from it"
+				]
 			},
 			"comunidade-backstage": {
 				"title": "Comunidade DevOps - Backstage - building your Internal Developer Portal",
@@ -246,11 +260,21 @@
 			},
 			"idp-backstage": {
 				"title": "Tech Talk - How we built the developer portal with Backstage.io",
-				"description": "Tech Talk on QuintoAndar's channel covering how we use Backstage.io"
+				"description": "Our spreadsheet listed each repo, the team and an email address for help. People switched teams faster than we updated the sheet. We show how we built QuintoAndar’s catalog in Backstage, what developers can create with a form and how we track which plugins they use.",
+				"moments": [
+					"What happened when someone switched teams",
+					"Connecting services, teams and dependencies in the catalog",
+					"Which plugins developers know about and which ones they use"
+				]
 			},
 			"carreira-sre": {
 				"title": "SRE careers: with Daniel Requena (SRE at iFood), Gabriel Dantas (SRE at QuintoAndar) and Bruno Pereira",
-				"description": "A chat about SRE careers"
+				"description": "Where do you start in SRE? Daniel Requena, Bruno Pereira and I talk through a DNS failure, the Linux fundamentals that come in handy and how to give newcomers room to practice with a small blast radius. We also get into choosing between staying technical and managing a team.",
+				"moments": [
+					"Where DNS and Linux show up on the job",
+					"Giving newcomers room to practice safely",
+					"Staying technical and taking responsibility for a team"
+				]
 			},
 			"quintocast-backstage": {
 				"title": "QuintoCast - Backstage: Making QuintoAndar engineering navigable",
@@ -324,7 +348,7 @@
 			},
 			{
 				"k": "$ impact",
-				"v": "−70% onboarding · IDP self-service · AI ops · RAG over infra"
+				"v": "Service catalog · Backstage templates · AI ops · RAG over infra"
 			},
 			{
 				"k": "$ creds",
@@ -464,11 +488,16 @@
 		"home": "cd ~"
 	},
 	"boot": {
-		"aria": "loading — checking if today is a good day to deploy",
-		"question": "should I deploy today?",
-		"checking": "asking the oracle…",
-		"fallback": "API offline — let's just go",
-		"skipHint": "esc · click to skip",
+		"aria": "Gabriel Dantas’ terminal",
+		"question": "Should I deploy today?",
+		"enter": "Press Enter",
+		"auto": "Auto-check in 3s",
+		"checking": "Asking the oracle…",
+		"yes": "YES",
+		"no": "NO",
+		"offline": "Oracle offline",
+		"fallback": "Let's open the platform anyway.",
+		"skip": "Skip intro",
 		"crew": {
 			"bugWait": "ship it?",
 			"vigiaWait": "hold on",
@@ -557,14 +586,14 @@
 			"eyebrow": "// gabriel dantas · platform engineering · devex",
 			"titleLead": "Using software to help",
 			"titleEm": "the people who build software",
-			"lede": "A developer who'd rather have the thrills and the complexity of infrastructure!",
+			"lede": "I help build QuintoAndar’s engineering portal with Backstage. When a service acts up, any dev should be able to find the logs, figure out who owns it and know who to call.",
 			"cta": {
 				"talks": "watch the talks",
 				"workshop": "see what I built"
 			}
 		},
 		"manifesto": {
-			"rescueAria": "Vigia throws the lifebuoy and pulls Bugadeiro out of the incident water.",
+			"rescueAria": "Gabriel throws a lifebuoy and pulls the bots back onto the platform, one at a time.",
 			"emblemAria": "Emblem: a life ring with the motto So Others May Live",
 			"lines": [
 				"We do **the complex stuff** so **others don't have to**,",
@@ -965,7 +994,7 @@
 					"stack": "prometheus · grafana · elk · backstage"
 				},
 				"qaPlatform": {
-					"log": "Self-service IDP on top of Backstage\nGolden paths and onboarding up to 70% faster\nAI agents with MCP and RAG over infra working alongside the teams",
+					"log": "Self-service IDP on top of Backstage\nTemplates teams can adapt to their own workflows\nAI agents with MCP and RAG over infra working alongside the teams",
 					"stack": "backstage · kubernetes · argocd · opentofu · mcp · langgraph"
 				}
 			}
@@ -1093,6 +1122,7 @@
 			"copy": "copy link",
 			"copied": "copied :)",
 			"summary": "about the talk",
+			"moments": "Jump to a moment on YouTube",
 			"specs": "$ describe talk",
 			"meta": {
 				"event": "event",

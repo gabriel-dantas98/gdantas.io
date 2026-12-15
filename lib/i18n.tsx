@@ -48,13 +48,15 @@ function lookup(dict: any, key: string): string | undefined {
 }
 
 export function detectLocaleFromPath(path: string): Locale {
-	return path.startsWith('/en') ? 'en' : 'pt';
+	const route = pathnameOf(path);
+	return route === '/en' || route.startsWith('/en/') ? 'en' : 'pt';
 }
 
 export function stripLocale(path: string): string {
-	if (path === '/en' || path === '/en/') return '/';
-	if (path.startsWith('/en/')) return path.slice(3);
-	return path;
+	const route = pathnameOf(path);
+	const suffix = path.slice(route.length);
+	if (route === '/en' || route === '/en/') return '/' + suffix;
+	return route.startsWith('/en/') ? path.slice(3) : path;
 }
 
 // Páginas sem mirror em pages/en. /go é o encurtador (spec: PT only) e
@@ -79,7 +81,7 @@ export function withLocale(path: string, locale: Locale): string {
 	if (isLocaleNeutralPath(path)) return stripLocale(path);
 	const clean = stripLocale(path);
 	if (locale === 'pt') return clean;
-	if (clean === '/') return '/en';
+	if (pathnameOf(clean) === '/') return '/en' + clean.slice(1);
 	return '/en' + clean;
 }
 

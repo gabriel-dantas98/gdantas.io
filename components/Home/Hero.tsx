@@ -84,8 +84,8 @@ export function HeroSection() {
 				</div>
 
 				<div ref={panelRef} className="hero-v2-side">
-					{/* O mesmo notebook da tela de loading: ele encolhe até aqui. */}
-					<Notebook width="min(420px, 82vw)" className="hero-nb" data-hero-notebook>
+					{/* Na abertura, o terminal encolhe até esta tela. */}
+					<Notebook width="min(420px, 82vw)" data-hero-notebook>
 						<div className="hero-v2-panel">
 							<div className="hero-v2-prompt">
 								<Prompt path="~">
@@ -159,7 +159,7 @@ export function HeroSection() {
 					flex-direction: column;
 					align-items: center;
 				}
-				:global(html[data-boot='on']) .hero-v2-side :global(.hero-nb) {
+				:global(html[data-boot='on']) .hero-v2-side :global([data-hero-notebook]) {
 					visibility: hidden;
 				}
 				.hero-v2-panel {

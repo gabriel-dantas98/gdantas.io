@@ -42,7 +42,7 @@ export function ManifestoSection() {
 
 				<div className="mf-grid">
 					<div className="mf-side">
-						{/* So others may live, na prática: um agente tirando o outro da água. */}
+						{/* So others may live, na prática: Gabriel resgata os bots. */}
 						<Rescue label={t('homeV2.manifesto.rescueAria')} />
 						<div className="mf-attrib">U.S. Coast Guard · Rescue Swimmers</div>
 					</div>

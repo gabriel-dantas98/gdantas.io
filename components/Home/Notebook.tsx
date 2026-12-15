@@ -147,9 +147,16 @@ export function Notebook({
 					transform-origin: 50% 0;
 					transform: rotateX(90deg);
 					transform-style: preserve-3d;
-					background: #2a2733;
 					border: 2px solid ${NB_INK};
 					border-radius: calc(var(--w) * 0.018);
+				}
+				/* O Chromium pode recortar o fundo do próprio plano em preserve-3d. */
+				.nb-deck::before {
+					content: '';
+					position: absolute;
+					inset: 0;
+					background: #2a2733;
+					border-radius: inherit;
 				}
 				.nb-keys {
 					position: absolute;

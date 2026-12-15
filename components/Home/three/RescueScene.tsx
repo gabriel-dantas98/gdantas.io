@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 
-import { THREE, LabStage, bindTap, loadAgent, plinth, COLORS, type Agent } from '~/components/Lab/three/stage';
+import { THREE, LabStage, hasWebGL, bindTap, loadAgent, plinth, COLORS, type Agent } from '~/components/Lab/three/stage';
 
-// "So others may live" em loop: o bugadeiro escorrega pra água do incidente,
-// o vigia joga a boia, puxa pela corda e os dois comemoram. Tudo procedural
+// "So others may live" em loop: um bot escorrega pra água do incidente,
+// Gabriel joga a boia, puxa pela corda e os dois comemoram. Tudo procedural
 // em cima do rig (root, arm_*, leg_*) com as quirks do .glb no fim.
 // Reduced-motion: cena parada com os dois lado a lado; o clique toca um ciclo.
 
@@ -11,7 +11,9 @@ const CYCLE = 12;
 const POOL_X = 1.35;
 const EDGE_X = 0.62;
 const SINK_Y = -0.82;
-const HOME = { bug: 0.05, vigia: -1.05 };
+const RADIUS = 0.39;
+const HOME = { bot: 0.05, gabriel: -1.05 };
+const BOTS = ['indice', 'bugadeiro', 'vigia'] as const;
 
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 const seg = (t: number, a: number, b: number) => THREE.MathUtils.clamp((t - a) / (b - a), 0, 1);
@@ -26,10 +28,10 @@ function rig(agent: Agent): Rig {
 
 function walk(r: Rig, phase: number, amt: number) {
 	const s = Math.sin(phase) * 0.6 * amt;
-	if (r.leg_r) r.leg_r.rotation.x += s;
-	if (r.leg_l) r.leg_l.rotation.x -= s;
+	if (r.leg_r) r.leg_r.rotation.x = s;
+	if (r.leg_l) r.leg_l.rotation.x = -s;
 	if (r.arm_r) r.arm_r.rotation.x -= s * 0.7;
-	if (r.arm_l) r.arm_l.rotation.x += s * 0.7;
+	if (r.arm_l && r.agent.name !== 'gabriel') r.arm_l.rotation.x += s * 0.7;
 }
 
 export default function RescueScene({ onReady, onRescue }: { onReady?: () => void; onRescue?: () => void }) {
@@ -39,13 +41,21 @@ export default function RescueScene({ onReady, onRescue }: { onReady?: () => voi
 
 	useEffect(() => {
 		const el = hostRef.current;
-		if (!el) return;
+		if (!el || !hasWebGL) return;
 		let disposed = false;
-		let bug: Rig | null = null;
-		let vig: Rig | null = null;
+		let bots: Rig[] = [];
+		let current = 0;
+		let gabriel: Rig | null = null;
+		let elbow: THREE.Object3D;
+		function nextBot() {
+			bots[current].agent.root.visible = false;
+			current = (current + 1) % bots.length;
+			bots[current].agent.root.visible = true;
+		}
 		let t = 0;
 		let celebrated = false;
-		const look = new THREE.Vector3(0.15, 0.2, 0);
+		let resetTimer: number | undefined;
+		const look = new THREE.Vector3(0.15, 0.27, 0);
 
 		// Água do incidente: caixa translúcida encostada no pedestal.
 		const water = new THREE.Mesh(
@@ -66,16 +76,16 @@ export default function RescueScene({ onReady, onRescue }: { onReady?: () => voi
 		ripple.rotation.x = -Math.PI / 2;
 		ripple.position.set(POOL_X, -0.015, 0);
 
-		// Boia: anel âmbar com faixas claras, e a corda até a mão do vigia.
+		// Boia: anel âmbar com faixas claras, e a corda até a mão do Gabriel.
 		const buoy = new THREE.Group();
 		const ring = new THREE.Mesh(
-			new THREE.TorusGeometry(0.22, 0.07, 10, 24),
+			new THREE.TorusGeometry(RADIUS, 0.085, 10, 32),
 			new THREE.MeshStandardMaterial({ color: COLORS.amber, roughness: 0.6 }),
 		);
 		buoy.add(ring);
 		for (let i = 0; i < 4; i++) {
 			const band = new THREE.Mesh(
-				new THREE.TorusGeometry(0.22, 0.075, 10, 4, 0.32),
+				new THREE.TorusGeometry(RADIUS, 0.09, 10, 4, 0.32),
 				new THREE.MeshStandardMaterial({ color: 0xf4f2f8, roughness: 0.6 }),
 			);
 			band.rotation.z = (i * Math.PI) / 2;
@@ -90,25 +100,32 @@ export default function RescueScene({ onReady, onRescue }: { onReady?: () => voi
 		const hand = new THREE.Vector3();
 		const flightFrom = new THREE.Vector3();
 		const flightTo = new THREE.Vector3();
+		let launched = false;
 
 		function pose(dt: number) {
-			if (!bug || !vig) return;
-			const b = bug.agent.root;
-			const v = vig.agent.root;
-			bug.agent.update(dt);
-			vig.agent.update(dt);
+			if (!gabriel) return;
+			const bot = bots[current];
+			const b = bot.agent.root;
+			const g = gabriel.agent.root;
+			bot.agent.update(dt);
+			gabriel.agent.update(dt);
+			// As pernas não têm trilha no idle. Retire o passo do quadro anterior.
+			for (const r of [bot, gabriel]) {
+				if (r.leg_r) r.leg_r.rotation.x = 0;
+				if (r.leg_l) r.leg_l.rotation.x = 0;
+			}
 			b.rotation.set(0, 0, 0);
-			v.rotation.set(0, 0, 0);
+			g.rotation.set(0, 0, 0);
 			buoy.visible = false;
 			rope.visible = false;
 			(ripple.material as THREE.MeshBasicMaterial).opacity = 0;
 
-			// 1. bugadeiro anda distraído até a beirada (0 → 1.8)
+			// 1. bot anda distraído até a beirada (0 → 1.8)
 			const w = ease(seg(t, 0.2, 1.8));
-			let bx = lerp(HOME.bug, EDGE_X, w);
+			let bx = lerp(HOME.bot, EDGE_X, w);
 			let by = 0;
 			b.rotation.y = Math.PI / 2;
-			if (t < 1.8) walk(bug, t * 11, seg(t, 0.2, 0.4) * (1 - seg(t, 1.6, 1.8)));
+			if (t < 1.8) walk(bot, t * 11, seg(t, 0.2, 0.4) * (1 - seg(t, 1.6, 1.8)));
 			// 2. escorrega e cai na água (1.8 → 2.5)
 			const f = seg(t, 1.8, 2.5);
 			if (t >= 1.8) {
@@ -125,69 +142,79 @@ export default function RescueScene({ onReady, onRescue }: { onReady?: () => voi
 				by = SINK_Y + Math.sin(t * 5) * 0.035 + pull * 0.1;
 				b.rotation.y = 0;
 				const flail = (1 - seg(t, 4.9, 5.2)) * Math.sin(t * 9);
-				if (bug.arm_r) bug.arm_r.rotation.x += -2.6 + flail * 0.5;
-				if (bug.arm_l) bug.arm_l.rotation.x += -2.6 - flail * 0.5;
+				if (bot.arm_r) bot.arm_r.rotation.x += 2.6 + flail * 0.5;
+				if (bot.arm_l) bot.arm_l.rotation.x += 2.6 - flail * 0.5;
 				bx = lerp(POOL_X, EDGE_X + 0.25, pull);
 			}
-			// 4. sai da água com um pulo (7.0 → 7.6) e volta pra perto do vigia
+			// 4. sai da água com um pulo (7.0 → 7.6) e volta pra perto do Gabriel
 			if (t >= 7.0) {
 				const j = seg(t, 7.0, 7.6);
 				bx = lerp(EDGE_X + 0.25, 0.25, ease(j));
 				by = lerp(SINK_Y + 0.1, 0, j) + Math.sin(j * Math.PI) * 0.45;
 				b.rotation.y = lerp(0, -0.35, j);
 				const back = ease(seg(t, 10.4, 11.6));
-				bx = lerp(bx, HOME.bug, back);
+				bx = lerp(bx, HOME.bot, back);
 				if (t > 10.4) {
-					b.rotation.y = -Math.PI / 2 + 0.0;
-					walk(bug, t * 11, 1 - seg(t, 11.4, 11.6));
+					b.rotation.y = lerp(-0.35, Math.PI / 2, back);
+					walk(bot, t * 11, 1 - seg(t, 11.4, 11.6));
 				}
 			}
 			b.position.set(bx, by, 0);
+			// O próximo bot entra no mesmo ponto sem uma troca brusca de modelo.
+			const appear = ease(seg(t, 0, 0.25)) * (1 - ease(seg(t, 11.65, CYCLE)));
+			b.scale.setScalar(Math.max(0.001, appear));
 
-			// Vigia: percebe, mira, joga, puxa, comemora.
+			// Gabriel segura o notebook à esquerda e lança a boia com a direita.
 			const turn = ease(seg(t, 2.6, 3.2)) * (1 - ease(seg(t, 7.4, 8.0)));
-			v.rotation.y = turn * (Math.PI / 2);
-			v.position.set(HOME.vigia + ease(seg(t, 3.0, 3.8)) * 0.5 * (1 - ease(seg(t, 7.4, 8.4))), 0, 0);
-			if (t < 3.8 && t > 3.0) walk(vig, t * 12, 1);
-			const wind = seg(t, 3.9, 4.3);
-			const thr = seg(t, 4.3, 4.45);
-			if (vig.arm_r) vig.arm_r.rotation.x += -wind * 2.4 + thr * 3.0 * (t < 5.0 ? 1 : 0);
-			if (t >= 5.2 && t < 7.0) {
-				v.rotation.z = Math.sin(t * 7) * 0.05 + 0.18;
-				if (vig.arm_r) vig.arm_r.rotation.x += -1.3;
-				if (vig.arm_l) vig.arm_l.rotation.x += -1.3;
+			g.rotation.y = lerp(0.28, 1.37, turn);
+			g.position.set(HOME.gabriel + ease(seg(t, 3, 3.8)) * 0.5 * (1 - ease(seg(t, 7.4, 8.4))), 0, 0);
+			if (t > 3 && t < 3.8) walk(gabriel, t * 12, 1);
+			const wind = ease(seg(t, 3.75, 4.1));
+			const release = ease(seg(t, 4.1, 4.5));
+			const reach = ease(seg(t, 4.5, 5.2));
+			const relax = 1 - ease(seg(t, 7, 7.55));
+			const tug = Math.sin(pull * Math.PI * 3) * Math.sin(pull * Math.PI);
+			g.rotation.z = (0.13 * reach + 0.08 * tug) * relax;
+			if (gabriel.arm_r) {
+				gabriel.arm_r.rotation.x += (-0.68 * wind + 2.57 * release - 1.1 * reach - 0.32 * tug) * relax;
 			}
 
-			// Boia em voo balístico (4.4 → 5.2), depois presa no bugadeiro.
-			hand.set(v.position.x + 0.32, 0.85, 0.12);
-			if (t >= 4.4 && t < 7.4) {
+			// A mão vem do cotovelo do rig. O ponto de lançamento fica fixo em voo.
+			if (t < 4.4) launched = false;
+			if (t >= 3.6 && t < 7.4) {
+				elbow.localToWorld(hand.set(0, -7 / 16, 0));
 				buoy.visible = true;
-				rope.visible = t >= 4.4;
 				const fl = seg(t, 4.4, 5.2);
-				if (fl < 1) {
-					flightFrom.copy(hand);
-					flightTo.set(POOL_X, SINK_Y + 0.72, 0);
+				if (t < 4.4) {
+					buoy.position.copy(hand);
+					buoy.rotation.set(0, 0, 0);
+				} else if (fl < 1) {
+					if (!launched) {
+						flightFrom.copy(hand);
+						launched = true;
+					}
+					flightTo.set(POOL_X, SINK_Y + 0.79, 0);
 					buoy.position.lerpVectors(flightFrom, flightTo, fl);
-					buoy.position.y += Math.sin(fl * Math.PI) * 0.9;
-					buoy.rotation.set(fl * 6, fl * 4, 0);
+					buoy.position.y += 4 * fl * (1 - fl) * 0.68;
+					buoy.rotation.set(fl * Math.PI / 2, 0, fl * Math.PI * 2);
 				} else {
-					buoy.position.set(b.position.x, b.position.y + 0.72, 0);
+					buoy.position.set(b.position.x, b.position.y + 0.79, 0);
 					buoy.rotation.set(Math.PI / 2, 0, 0);
 				}
-				const fade = 1 - seg(t, 7.0, 7.4);
+				const fade = ease(seg(t, 3.6, 3.85)) * (1 - seg(t, 7, 7.4));
 				buoy.scale.setScalar(Math.max(0.001, fade));
-				rope.visible = rope.visible && fade > 0.5;
+				rope.visible = fl > 0 && fade > 0.5;
 				const pos = ropeGeo.attributes.position as THREE.BufferAttribute;
 				pos.setXYZ(0, hand.x, hand.y, hand.z);
-				pos.setXYZ(1, buoy.position.x - 0.2, buoy.position.y, buoy.position.z);
+				pos.setXYZ(1, buoy.position.x - RADIUS * fade, buoy.position.y, buoy.position.z);
 				pos.needsUpdate = true;
 			}
 
 			// 5. comemoração: os dois tocam uma quirk juntos
 			if (t >= 7.7 && !celebrated) {
 				celebrated = true;
-				bug.agent.play();
-				vig.agent.play();
+				bot.agent.play();
+				gabriel.agent.play('quirk_wave');
 				cb.current.onRescue?.();
 			}
 		}
@@ -198,14 +225,15 @@ export default function RescueScene({ onReady, onRescue }: { onReady?: () => voi
 			onResize: (w, h, cam) => {
 				const aspect = w / h;
 				const tn = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-				const dist = Math.max(1.3 / tn, 2.25 / (tn * aspect));
+				const dist = Math.max(1.51 / tn, 2.55 / (tn * aspect));
 				cam.position.set(0.2, dist * 0.42, dist);
 				cam.lookAt(look);
 			},
 			onFrame: (dt) => {
-				if (!bug || !vig) return;
+				if (!gabriel) return;
 				t += dt;
-				if (t > CYCLE) {
+				if (t > CYCLE && !stage.reduced) {
+					nextBot();
 					t = 0;
 					celebrated = false;
 				}
@@ -226,25 +254,33 @@ export default function RescueScene({ onReady, onRescue }: { onReady?: () => voi
 		};
 
 		const unbind = bindTap(stage.canvas, () => {
-			if (!bug || !vig) return;
+			if (!gabriel) return;
+			const bot = bots[current];
 			if (stage.reduced) {
+				if (resetTimer !== undefined) return;
 				t = 0;
 				celebrated = false;
 				stage.burst(CYCLE * 1000);
-				window.setTimeout(() => !disposed && still(), CYCLE * 1000 + 50);
-			} else if (t > 7.7) {
-				bug.agent.play();
-				vig.agent.play();
+				resetTimer = window.setTimeout(() => {
+					resetTimer = undefined;
+					nextBot();
+					still();
+				}, CYCLE * 1000 + 50);
+			} else if (t > 7.7 && t < 9) {
+				bot.agent.play();
+				gabriel.agent.play('quirk_wave');
 			}
 		});
 		stage.canvas.style.cursor = 'pointer';
 
-		Promise.all([loadAgent('bugadeiro'), loadAgent('vigia')])
-			.then(([a, b]) => {
+		Promise.all([loadAgent('gabriel'), ...BOTS.map(loadAgent)])
+			.then(([rescuer, ...crew]) => {
 				if (disposed) return;
-				bug = rig(a);
-				vig = rig(b);
-				stage.scene.add(a.root, b.root);
+				gabriel = rig(rescuer);
+				elbow = rescuer.model.getObjectByName('elbow')!;
+				bots = crew.map(rig);
+				crew.forEach((agent, i) => { agent.root.visible = i === current; });
+				stage.scene.add(rescuer.root, ...crew.map((agent) => agent.root));
 				if (stage.reduced) still();
 				else pose(0);
 				stage.render();
@@ -254,6 +290,7 @@ export default function RescueScene({ onReady, onRescue }: { onReady?: () => voi
 
 		return () => {
 			disposed = true;
+			clearTimeout(resetTimer);
 			unbind();
 			stage.dispose();
 		};

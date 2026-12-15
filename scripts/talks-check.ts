@@ -120,6 +120,15 @@ for (const presentation of presentations) {
 		errors.push(`${presentation.slug}: slug duplicado`);
 	}
 	slugs.add(presentation.slug);
+	const seconds = presentation.momentSeconds;
+	if (
+		seconds &&
+		(presentation.preview?.type !== 'youtube' ||
+			!seconds.length ||
+			seconds.some((s, i) => !Number.isSafeInteger(s) || s < 0 || (i > 0 && s <= seconds[i - 1])))
+	) {
+		errors.push(`${presentation.slug}: trechos exigem vídeo do YouTube e segundos em ordem crescente`);
+	}
 	if (!presentation.event?.trim()) errors.push(`${presentation.slug}: event ausente`);
 	// Toda talk precisa de capa: é ela que aparece no catálogo, no carrossel e
 	// enquanto o embed carrega (ou quando ele falha).
@@ -150,6 +159,10 @@ for (const presentation of presentations) {
 			}
 			const copy = items[presentation.slug as keyof typeof items];
 			if (!copy) continue;
+			const labels = 'moments' in copy ? copy.moments : [];
+			if (labels.length !== (seconds?.length ?? 0) || labels.some((text) => !text.trim())) {
+				errors.push(`${presentation.slug}: trechos sem tempo ou descrição em ${locale}`);
+			}
 			const source = talkImageSource(presentation, copy.title);
 			if (image.source !== talkImageSourceHash(source)) {
 				errors.push(

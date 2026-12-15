@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
-import { THREE, LabStage, bindTap, loadAgent, plinth, type Agent, type AgentName } from './stage';
+import { THREE, LabStage, hasWebGL, bindTap, loadAgent, plinth, type Agent, type AgentName } from './stage';
 
 export interface CameoSceneProps {
 	name: AgentName;
@@ -22,7 +22,7 @@ export default function CameoScene({ name, onPoke, onReady, every = 9 }: CameoSc
 
 	useEffect(() => {
 		const el = hostRef.current;
-		if (!el) return;
+		if (!el || !hasWebGL) return;
 		let disposed = false;
 		let agent: Agent | null = null;
 		let facing = 0;

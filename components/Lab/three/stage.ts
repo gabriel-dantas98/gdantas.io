@@ -3,12 +3,16 @@
 // Renderer, luz e a classe Agent seguem design/agents3d/stage.js (mesmo look
 // do deck: ACES, sRGB, key quente + rim âmbar).
 import * as THREE from 'three';
+import WebGL from 'three/examples/jsm/capabilities/WebGL.js';
 import { GLTFLoader, type GLTF, type GLTFLoaderPlugin } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import type { AgentName } from '../crew';
 
 export { THREE };
 
-export const AGENT_NAMES = ['bugadeiro', 'vigia', 'grafos', 'helm', 'jeronimo'] as const;
-export type AgentName = (typeof AGENT_NAMES)[number];
+// Os cenários da home mantêm a imagem estática se o navegador não puder criar o contexto.
+export const hasWebGL = typeof window !== 'undefined' && WebGL.isWebGLAvailable();
+
+export type { AgentName };
 
 export const COLORS = {
 	bg4: 0x201d29,

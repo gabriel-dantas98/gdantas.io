@@ -1,33 +1,32 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
-import { THREE, LabStage, loadAgent, type Agent, type AgentName } from '~/components/Lab/three/stage';
+import { CREW, agentSprite } from '~/components/Lab/crew';
+import { THREE, LabStage, hasWebGL, loadAgent, type Agent } from '~/components/Lab/three/stage';
 
 export type CrewMood = 'wait' | 'yes' | 'no';
 
 // Tripulação 3D na frente do notebook do splash, reagindo ao shouldideploy:
 // wait → o bugadeiro pula ansioso; yes → todo mundo pula em onda e faz quirk;
 // no → o vigia entra na frente do bugadeiro, que cai sentado, e o resto treme.
-// Agentes ficam em x fixos (CREW_X) pra o splash posicionar os balões em %.
+// A cena carrega junto com a pergunta. Se o WebGL não abrir, ficam os sprites.
 
-export const CREW: AgentName[] = ['jeronimo', 'grafos', 'bugadeiro', 'vigia', 'helm'];
-const SPACING = 1.1;
-export const CREW_X = CREW.map((_, i) => (i - 2) * SPACING);
-// Onde o vigia para no 418: entre ele e o bugadeiro, um pouco à frente.
-const BLOCK_X = CREW_X[2] + SPACING * 0.55;
+const SPACING = 1.3;
+const CREW_X = CREW.map((_, i) => (i - (CREW.length - 1) / 2) * SPACING);
+// Onde o vigia para quando a resposta é não: entre ele e o bugadeiro, um pouco à frente.
+const BLOCK_X = CREW_X[CREW.indexOf('bugadeiro')] + SPACING * 0.6;
 
-export default function BootCrewScene({ mood, onReady }: { mood: CrewMood; onReady?: () => void }) {
+export default function BootCrewScene({ mood }: { mood: CrewMood }) {
 	const hostRef = useRef<HTMLDivElement>(null);
 	const moodRef = useRef(mood);
-	const cb = useRef({ onReady });
-	cb.current = { onReady };
+	const [ready, setReady] = useState(false);
 
 	useEffect(() => {
 		const el = hostRef.current;
-		if (!el) return;
+		if (!el || !hasWebGL) return;
 		let disposed = false;
 		const agents: (Agent | null)[] = CREW.map(() => null);
 		let since = 0;
-		let last: CrewMood = moodRef.current;
+		let last: CrewMood = 'wait';
 		let quirked = false;
 
 		const stage = new LabStage(el, {
@@ -35,12 +34,13 @@ export default function BootCrewScene({ mood, onReady }: { mood: CrewMood; onRea
 			exposure: 1.2,
 			onResize: (w, h, cam) => {
 				const tn = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-				// Enquadra a fileira inteira na largura (5 agentes + folga).
-				const dist = Math.max(1.0 / tn, 3.0 / (tn * (w / h)));
+				const halfWidth = (CREW.length * SPACING) / 2 + 0.18;
+				const dist = Math.max(1.23 / tn, halfWidth / (tn * (w / h)));
 				cam.position.set(0, dist * 0.22, dist);
-				cam.lookAt(0, 0.62, 0);
+				cam.lookAt(0, 0.91, 0);
 			},
 			onFrame: (dt, time) => {
+				if (!agents[0]) return;
 				const m = moodRef.current;
 				if (m !== last) {
 					last = m;
@@ -75,10 +75,12 @@ export default function BootCrewScene({ mood, onReady }: { mood: CrewMood; onRea
 							r.position.z = 0.35 * k;
 						} else if (name === 'bugadeiro') {
 							const f = Math.min(1, Math.max(0, (since - 0.15) / 0.4));
-							rz = f * f * 1.35;
-							x = CREW_X[i] - f * 0.35;
-						} else if (since < 0.6) {
-							x += Math.sin(since * 60) * 0.05;
+							rz = f * f * 0.36;
+							r.position.z = 0.5 * f;
+						} else {
+							if (name === 'indice') x -= 0.32 * k;
+							if (name === 'gabriel') x -= 0.12 * k;
+							if (since < 0.6) x += Math.sin(since * 60) * 0.05;
 						}
 					}
 					r.position.x = x;
@@ -88,9 +90,11 @@ export default function BootCrewScene({ mood, onReady }: { mood: CrewMood; onRea
 				});
 				if (!quirked && m !== 'wait' && since > 0.4) {
 					quirked = true;
-					agents.forEach((a, i) => {
+					agents.forEach((a) => {
 						if (!a) return;
-						if (m === 'yes' || CREW[i] === 'vigia') a.play();
+						if (a.name === 'gabriel') a.play(m === 'yes' ? 'quirk_wave' : 'quirk_ack');
+						else if (a.name === 'indice') a.play(m === 'yes' ? 'quirk_register' : 'quirk_lookup');
+						else if (m === 'yes' || a.name === 'vigia') a.play();
 					});
 				}
 			},
@@ -111,7 +115,7 @@ export default function BootCrewScene({ mood, onReady }: { mood: CrewMood; onRea
 					stage.scene.add(a.root);
 				});
 				stage.render();
-				cb.current.onReady?.();
+				setReady(true);
 			})
 			.catch(() => {});
 
@@ -125,5 +129,32 @@ export default function BootCrewScene({ mood, onReady }: { mood: CrewMood; onRea
 		moodRef.current = mood;
 	}, [mood]);
 
-	return <div ref={hostRef} style={{ position: 'absolute', inset: 0 }} />;
+	return (
+		<div ref={hostRef} style={{ position: 'absolute', inset: 0 }}>
+			{!ready && (
+				<div className="sprites" data-mood={mood}>
+					{CREW.map((bot, i) => (
+						<i key={bot} data-agent={bot} style={{ backgroundImage: agentSprite(bot), animationDelay: `${i * 90}ms` }} />
+					))}
+				</div>
+			)}
+			<style jsx>{`
+				.sprites {
+					position: absolute;
+					inset: 8% 2% 6%;
+					display: flex;
+					align-items: end;
+					justify-content: space-around;
+				}
+				.sprites i { flex: 0 0 21%; margin-inline: -4%; aspect-ratio: 72 / 74; background-size: contain; image-rendering: pixelated; }
+				.sprites[data-mood='yes'] i { animation: hop .55s ease-out 2; }
+				.sprites[data-mood='no'] i { transition: transform .35s; }
+				.sprites[data-mood='no'] [data-agent='gabriel'] { transform: rotate(7deg); }
+				.sprites[data-mood='no'] [data-agent='indice'] { transform: translateX(-12%) rotate(-8deg); }
+				.sprites[data-mood='no'] [data-agent='bugadeiro'] { transform: rotate(-18deg); }
+				.sprites[data-mood='no'] [data-agent='vigia'] { transform: translateX(-20%) scale(1.1); }
+				@keyframes hop { 50% { transform: translateY(-35%); } }
+			`}</style>
+		</div>
+	);
 }

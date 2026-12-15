@@ -1,408 +1,352 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import posthog from 'posthog-js';
 
-import { OP } from '~/components/Operator';
 import { Notebook } from '~/components/Home/Notebook';
-import { useI18n, useT } from '~/lib/i18n';
+import { OP } from '~/components/Operator/tokens';
+import { Cursor, Prompt } from '~/components/Operator/primitives';
+import { useI18n } from '~/lib/i18n';
 import type { CrewMood } from './BootCrewScene';
 
 const BootCrewScene = dynamic(() => import('./BootCrewScene'), { ssr: false });
+const AUTO_MS = 3000;
+const TIMEOUT_MS = 2200;
+const FLY_MS = 850;
+type Verdict = 'yes' | 'no' | 'offline';
+type Phase = 'closed' | 'ask' | 'checking' | Verdict | 'done';
 
-// Splash que carrega antes da homepage. Visualmente imita uma página de
-// erro (estilo /error.tsx) mas a brincadeira é a pergunta "should I deploy
-// today?" — o veredito vem da api real shouldideploy.today.
-//
-// Comportamento:
-//   - typewriter no comando `curl …`
-//   - fetch com timeout, fallback se a api cair
-//   - HTTP code grande: 200 (deploy ok) | 418 (NÃO — homenagem ao teapot)
-//   - tudo roda na tela do mesmo notebook 3D do hero: a tampa abre, o curl
-//     roda e no fim o notebook voa e encaixa no hero (FLIP)
-//   - Esc / click no overlay = pula direto
-
-interface ApiResponse {
-	shouldideploy: boolean;
-	message: string;
-}
-
-// Mantemos o feel de "terminal carregando", mas o splash inteiro precisa
-// caber em ~2.5s pra não atrapalhar a entrada na home.
-const TYPE_INTERVAL_MS = 12;
-const CHECK_MIN_MS = 250;
-const FETCH_TIMEOUT_MS = 1200;
-const VERDICT_HOLD_MS = 1400;
-const FADE_OUT_MS = 260;
-// Voo do notebook do centro da tela até o lugar dele no hero.
-const FLY_MS = 820;
-const NB_WIDTH = 'min(640px, 88vw)';
-
-type Phase = 'typing' | 'checking' | 'verdict' | 'fading' | 'done';
+const WORDMARK = ` █████╗ ██████╗  █████╗ ███╗  ██╗████████╗ █████╗ ███████╗
+██╔═══╝ ██╔══██╗██╔══██╗████╗ ██║╚══██╔══╝██╔══██╗██╔════╝
+██║ ███╗██║  ██║███████║██╔██╗██║   ██║   ███████║███████╗
+██║  ██║██║  ██║██╔══██║██║╚████║   ██║   ██╔══██║╚════██║
+╚█████╔╝██████╔╝██║  ██║██║ ╚███║   ██║   ██║  ██║███████║
+ ╚════╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚══╝   ╚═╝   ╚═╝  ╚═╝╚══════╝`;
 
 export function BootSplash() {
-	const t = useT();
-	const { locale } = useI18n();
-	const [mounted, setMounted] = useState(false);
-	const [phase, setPhase] = useState<Phase>('typing');
-	const [typedChars, setTypedChars] = useState(0);
-	const [verdict, setVerdict] = useState<ApiResponse | null>(null);
-	const [error, setError] = useState(false);
-	const dismissedRef = useRef(false);
-	const [lidOpen, setLidOpen] = useState(false);
-	const [crewReady, setCrewReady] = useState(false);
-	const [fly, setFly] = useState<React.CSSProperties | null>(null);
-	const nbRef = useRef<HTMLDivElement>(null);
+	const { locale, t } = useI18n();
+	const dialog = useRef<HTMLDialogElement>(null);
+	const notebook = useRef<HTMLDivElement>(null);
+	const [phase, setPhase] = useState<Phase>('closed');
+	const [message, setMessage] = useState('');
+	const [flight, setFlight] = useState('');
+	const flying = Boolean(flight);
+	const decided = phase === 'yes' || phase === 'no' || phase === 'offline';
+	const mood: CrewMood = phase === 'yes' || phase === 'no' ? phase : 'wait';
 
-	// Skip sob automação (Playwright/Puppeteer setam navigator.webdriver).
-	// Evita que o overlay bloqueie clicks nos testes E2E. Roda só client-side
-	// (mounted=true) pra não criar mismatch de hidratação.
 	useEffect(() => {
-		setMounted(true);
-	}, []);
-
-	const isAutomated =
-		mounted && typeof navigator !== 'undefined' && Boolean((navigator as Navigator).webdriver);
-
-	const tz = useMemo(() => detectTz(), []);
-	const command = `$ curl -s "shouldideploy.today/api?tz=${tz}&lang=${locale}"`;
-
-	const dismiss = useCallback(() => {
-		if (dismissedRef.current) return;
-		dismissedRef.current = true;
-		// Se o notebook do hero está na tela, o daqui voa até ele; senão só some.
-		const target = document.querySelector<HTMLElement>('[data-hero-notebook]');
-		const from = nbRef.current?.getBoundingClientRect();
-		const to = target?.getBoundingClientRect();
-		const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-		if (from && to && to.top < window.innerHeight && to.bottom > 0 && !reduced) {
-			const dx = to.left + to.width / 2 - (from.left + from.width / 2);
-			const dy = to.top + to.height / 2 - (from.top + from.height / 2);
-			setFly({ transform: `translate(${dx}px, ${dy}px) scale(${to.width / from.width})` });
-			setPhase('fading');
-			window.setTimeout(() => setPhase('done'), FLY_MS);
-			return;
-		}
-		setPhase('fading');
-		window.setTimeout(() => setPhase('done'), FADE_OUT_MS);
-	}, []);
-
-	// Esconde o notebook do hero enquanto o splash está na tela (o daqui é que
-	// vai virar ele) e abre a tampa logo depois do primeiro frame.
-	useEffect(() => {
-		if (!mounted || isAutomated) return;
+		const el = dialog.current;
 		const root = document.documentElement;
-		if (phase === 'done') {
-			delete root.dataset.boot;
+		if (!el || root.dataset.boot !== 'on') {
+			setPhase('done');
 			return;
 		}
-		root.dataset.boot = 'on';
-	}, [mounted, isAutomated, phase]);
-	useEffect(() => {
-		const tt = window.setTimeout(() => setLidOpen(true), 60);
-		return () => window.clearTimeout(tt);
+		el.showModal();
+		const lid = window.setTimeout(() => setPhase((p) => p === 'closed' ? 'ask' : p), 60);
+		return () => {
+			clearTimeout(lid);
+			el.close();
+			if (!el.isConnected) delete root.dataset.boot;
+		};
 	}, []);
 
-	useEffect(() => {
-		if (phase !== 'typing') return;
-		if (typedChars >= command.length) {
-			const tt = window.setTimeout(() => setPhase('checking'), 140);
-			return () => window.clearTimeout(tt);
+	function finish() {
+		try {
+			sessionStorage.setItem('gdantas:entered', '1');
+		} catch {
+			// Acesso ao armazenamento pode mudar durante a visita.
 		}
-		const tt = window.setTimeout(() => setTypedChars((n) => n + 1), TYPE_INTERVAL_MS);
-		return () => window.clearTimeout(tt);
-	}, [phase, typedChars, command.length]);
+		dialog.current?.close();
+		delete document.documentElement.dataset.boot;
+		setPhase('done');
+	}
+
+	function skip(via: 'keyboard' | 'click') {
+		posthog.capture('cta_clicked', { cta: 'terminal_skip', via, locale });
+		finish();
+	}
 
 	useEffect(() => {
+		if (phase === 'ask') {
+			const timer = window.setTimeout(() => setPhase('checking'), AUTO_MS);
+			return () => clearTimeout(timer);
+		}
 		if (phase !== 'checking') return;
+
 		const controller = new AbortController();
-		const startedAt = Date.now();
-		const timeout = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
-
-		fetch(`https://shouldideploy.today/api?tz=${encodeURIComponent(tz)}&lang=${locale}`, {
-			signal: controller.signal,
-		})
-			.then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-			.then((data: ApiResponse) => {
-				const wait = Math.max(0, CHECK_MIN_MS - (Date.now() - startedAt));
-				window.setTimeout(() => {
-					setVerdict(data);
-					setPhase('verdict');
-				}, wait);
-			})
-			.catch(() => {
-				const wait = Math.max(0, CHECK_MIN_MS - (Date.now() - startedAt));
-				window.setTimeout(() => {
-					setError(true);
-					setPhase('verdict');
-				}, wait);
-			})
-			.finally(() => window.clearTimeout(timeout));
-
+		const timeout = window.setTimeout(() => controller.abort(), TIMEOUT_MS);
+		let cancelled = false;
+		let reveal: number;
+		const started = performance.now();
+		async function check() {
+			let result: Verdict = 'offline';
+			let text = '';
+			try {
+				const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+				const query = new URLSearchParams({ tz, lang: locale });
+				const response = await fetch(`https://shouldideploy.today/api?${query}`, { signal: controller.signal });
+				if (response.ok) {
+					const data = await response.json();
+					if (typeof data?.shouldideploy === 'boolean') {
+						result = data.shouldideploy ? 'yes' : 'no';
+						if (typeof data.message === 'string') text = data.message;
+					}
+				}
+			} catch {
+				// Sem resposta válida, não atribua ao oráculo um sim ou um não.
+			} finally {
+				clearTimeout(timeout);
+			}
+			if (cancelled) return;
+			// Mesmo com a API em cache, deixe a tampa abrir antes do veredito.
+			reveal = window.setTimeout(() => {
+				setMessage(text);
+				setPhase(result);
+			}, Math.max(0, 700 - (performance.now() - started)));
+		}
+		void check();
 		return () => {
-			window.clearTimeout(timeout);
+			cancelled = true;
+			clearTimeout(timeout);
+			clearTimeout(reveal);
 			controller.abort();
 		};
-	}, [phase, tz, locale]);
+	}, [phase, locale]);
 
 	useEffect(() => {
-		if (phase !== 'verdict') return;
-		const tt = window.setTimeout(dismiss, VERDICT_HOLD_MS);
-		return () => window.clearTimeout(tt);
-	}, [phase, dismiss]);
+		if (flying) {
+			const timer = window.setTimeout(finish, FLY_MS);
+			return () => clearTimeout(timer);
+		}
+		if (!decided) return;
+		const timer = window.setTimeout(() => {
+			const from = notebook.current?.getBoundingClientRect();
+			const to = document.querySelector('[data-hero-notebook]')?.getBoundingClientRect();
+			if (!from || !to || matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
+			const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+			const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+			setFlight(`translate(${dx}px, ${dy}px) scale(${to.width / from.width})`);
+		}, phase === 'offline' ? 1450 : 2200);
+		return () => clearTimeout(timer);
+	}, [decided, flying, phase]);
 
-	useEffect(() => {
-		const onKey = (e: KeyboardEvent) => {
-			if (e.key === 'Escape') dismiss();
-		};
-		window.addEventListener('keydown', onKey);
-		return () => window.removeEventListener('keydown', onKey);
-	}, [dismiss]);
-
-	if (!mounted || isAutomated || phase === 'done') return null;
-
-	const status = computeStatus(verdict, error);
-	const flying = phase === 'fading' && fly;
-	const decided = phase === 'verdict' || phase === 'fading';
-	const crewMood: CrewMood = !decided || error || !verdict ? 'wait' : verdict.shouldideploy ? 'yes' : 'no';
-	const crewKey = crewMood === 'wait' ? 'Wait' : crewMood === 'yes' ? 'Yes' : 'No';
+	if (phase === 'done') return null;
+	const reply = mood === 'yes' ? 'Yes' : mood === 'no' ? 'No' : 'Wait';
 
 	return (
-		<div
-			role="status"
-			aria-live="polite"
-			aria-label={t('boot.aria')}
-			onClick={dismiss}
-			data-testid="boot-splash"
-			data-phase={phase}
+		<dialog
+			ref={dialog}
 			className="boot"
-			style={{ opacity: phase === 'fading' && !fly ? 0 : 1 }}>
-			<div className="boot-bg" style={{ opacity: phase === 'fading' ? 0 : 1 }} />
-			<div
-				ref={nbRef}
-				className="boot-nb"
-				style={flying ? { ...fly, transition: `transform ${FLY_MS}ms cubic-bezier(0.7, 0, 0.2, 1)` } : undefined}>
-				<Notebook width={NB_WIDTH} open={lidOpen} tilt={!!flying}>
-					<div className="boot-screen" style={{ opacity: flying ? 0 : 1 }}>
-						<div className="boot-cmd">
-							<span style={{ color: OP.amber }}>{command.slice(0, typedChars)}</span>
-							{phase === 'typing' ? <BlinkingCursor /> : null}
-						</div>
-						<div className="boot-code" style={{ color: phase === 'verdict' ? status.color : OP.amber }}>
-							{phase === 'verdict' ? status.code : <BigSpinner color={OP.amber} />}
-						</div>
-						<div className="boot-q">{t('boot.question')}</div>
-						{phase === 'verdict' || phase === 'fading' ? (
-							<>
-								<div className="boot-verdict" style={{ color: status.color }}>
-									{status.verdict}
-								</div>
-								<div className="boot-msg">{error ? t('boot.fallback') : verdict?.message}</div>
-							</>
-						) : (
-							<div className="boot-msg" style={{ color: OP.dim }}>
-								<Spinner /> {t('boot.checking')}
+			data-reply={decided ? phase : 'wait'}
+			data-testid="boot-splash"
+			data-phase={flying ? 'flying' : phase}
+			aria-label={t('boot.aria')}
+			onCancel={(e) => { e.preventDefault(); skip('keyboard'); }}>
+			<div className="backdrop" />
+			<div className="stage">
+				<div className="computer" ref={notebook} style={{ transform: flight || undefined }}>
+					<Notebook width="var(--size)" open={phase !== 'closed'} tilt={flying}>
+						<div className="screen">
+							<div className="command" aria-hidden>
+								<Prompt><span>curl -s shouldideploy.today/api</span><Cursor /></Prompt>
 							</div>
-						)}
-					</div>
-				</Notebook>
+							<div className="content">
+								{!decided && !flying && <pre aria-hidden>{WORDMARK}</pre>}
+								<div className="question" lang="en">{t('boot.question')}</div>
+								<div role="status" aria-live="polite" aria-atomic="true">
+									{phase === 'checking' && <div className="checking">{t('boot.checking')}</div>}
+									{decided && (
+										<>
+											<strong className="verdict">{t(`boot.${phase}`)}</strong>
+											<div className="message">{phase === 'offline' ? t('boot.fallback') : message}</div>
+										</>
+									)}
+								</div>
+								{(phase === 'ask' || phase === 'closed') && (
+									<button type="button" className="enter" aria-describedby="boot-hint"
+										onClick={(event) => {
+											posthog.capture('cta_clicked', { cta: 'terminal_enter', via: event.detail ? 'click' : 'keyboard', locale });
+											setPhase('checking');
+										}}>
+										{t('boot.enter')} <kbd aria-hidden>↵</kbd>
+									</button>
+								)}
+							</div>
+						</div>
+					</Notebook>
+				</div>
+				<div className="crew" aria-hidden>
+					{phase !== 'closed' && <BootCrewScene mood={mood} />}
+					{phase !== 'offline' && (
+						<div className="bubbles">
+							<span>{t(`boot.crew.bug${reply}`)}</span>
+							<span>{t(`boot.crew.vigia${reply}`)}</span>
+						</div>
+					)}
+				</div>
 			</div>
-			{/* Tripulação 3D reagindo ao veredito: o bugadeiro quer subir, o vigia
-			    segura. Balões em HTML, nos x fixos da cena (CREW_X). */}
-			<div className="boot-crew" aria-hidden style={{ opacity: phase === 'fading' || !crewReady ? 0 : 1 }}>
-				<BootCrewScene mood={crewMood} onReady={() => setCrewReady(true)} />
-				<span className="boot-bubble" style={{ left: crewMood === 'no' ? '34%' : '50%' }}>
-					{t(`boot.crew.bug${crewKey}`)}
-				</span>
-				<span
-					className="boot-bubble boot-bubble--vigia"
-					style={{
-						left: crewMood === 'no' ? '62%' : '68%',
-						color: crewMood === 'no' ? OP.pager : crewMood === 'yes' ? OP.ok : OP.amber,
-					}}>
-					{t(`boot.crew.vigia${crewKey}`)}
-				</span>
+			<div className="actions">
+				{phase === 'ask' && <span id="boot-hint">{t('boot.auto')}</span>}
+				<button type="button" className="skip" onClick={(e) => skip(e.detail ? 'click' : 'keyboard')}>
+					<kbd>Esc</kbd> {t('boot.skip')}
+				</button>
 			</div>
-			<div className="boot-skip" style={{ opacity: phase === 'fading' ? 0 : 0.7 }}>
-				{t('boot.skipHint')}
-			</div>
-
 			<style jsx>{`
+				:global(html[data-boot='on']) { overflow: hidden; }
+				:global(html[data-boot='on']) .boot { display: flex; }
 				.boot {
+					--size: min(680px, 83vw, 73vh);
+					--accent: ${OP.amberHi};
+					display: none;
 					position: fixed;
 					inset: 0;
 					z-index: 9999;
-					display: flex;
-					flex-direction: column;
-					justify-content: center;
-					align-items: center;
-					gap: 8px;
+					width: 100%;
+					height: 100%;
+					max-width: none;
+					max-height: none;
+					border: 0;
+					margin: 0;
+					padding: 0;
+					background: transparent;
 					color: ${OP.fg};
-					font-family: ${OP.font};
-					cursor: pointer;
-					transition: opacity ${FADE_OUT_MS}ms ease-out;
+					font: 14px/1.4 ${OP.font};
+					flex-direction: column;
+					align-items: center;
+					justify-content: center;
+					overflow: hidden;
 				}
-				.boot-bg {
+				.boot[data-reply='yes'] { --accent: ${OP.ok}; }
+				.boot[data-reply='no'] { --accent: ${OP.pagerText}; }
+				.boot::backdrop { background: transparent; }
+				.backdrop {
 					position: absolute;
 					inset: 0;
-					background: ${OP.bg};
-					background-image: radial-gradient(${OP.dotGrid} 1px, transparent 1px);
-					background-size: 18px 18px;
-					transition: opacity ${FLY_MS}ms ease-in;
+					background: radial-gradient(${OP.dotGrid} 1px, transparent 1px) center / 20px 20px, ${OP.bg};
+					transition: opacity 700ms ease-in;
 				}
-				.boot-nb {
-					position: relative;
-					transform-origin: 50% 50%;
-					will-change: transform;
-				}
-				.boot-screen {
-					--fs: calc(${NB_WIDTH} * 0.024);
+				.stage { position: relative; width: var(--size); }
+				.computer { transition: transform ${FLY_MS}ms cubic-bezier(.65,0,.2,1); }
+				.screen {
 					height: 100%;
+					font-size: calc(var(--size) * .026);
+					padding: 1.25em;
 					display: flex;
 					flex-direction: column;
-					justify-content: center;
-					align-items: center;
-					text-align: center;
-					gap: calc(var(--fs) * 0.6);
-					padding: calc(var(--fs) * 1.2);
-					font-size: var(--fs);
-					transition: opacity 0.3s ease-out;
+					transition: opacity 240ms;
 				}
-				.boot-cmd {
-					position: absolute;
-					top: calc(var(--fs) * 1.2);
-					left: calc(var(--fs) * 1.2);
-					right: calc(var(--fs) * 1.2);
-					text-align: left;
-					font-size: 0.8em;
-					color: ${OP.dim};
-					overflow-wrap: anywhere;
+				.command { font-size: .89em; white-space: nowrap; }
+				.command span { color: ${OP.codeFg}; }
+				.content { margin: auto 0; text-align: center; }
+				pre {
+					color: ${OP.amber};
+					font: calc(var(--size) * .019)/1 monospace;
+					text-shadow: 0 0 18px ${OP.amberSoft};
+					white-space: pre;
+					margin: 0 auto 1.25em;
 				}
-				.boot-code {
-					font-size: 4.6em;
-					line-height: 1;
-					font-weight: 500;
-					letter-spacing: -0.04em;
-					min-height: 1em;
-				}
-				.boot-q {
-					font-size: 1.1em;
-					color: ${OP.dim};
-				}
-				.boot-verdict {
-					font-size: 2.6em;
-					font-weight: 600;
-					line-height: 1;
-				}
-				.boot-msg {
-					font-size: 0.95em;
-					max-width: 34em;
+				.question { font-size: 1.67em; letter-spacing: -.055em; font-weight: 600; }
+				.checking { color: ${OP.amber}; font-size: 1.2em; margin-top: 1.25em; }
+				.verdict { display: block; margin: .24em 0 .14em; font-size: 4.2em; color: var(--accent); line-height: 1.05; }
+				.boot[data-reply='offline'] .verdict { font-size: 2em; margin: .65em 0; }
+				.message {
+					font-size: max(11px, 1.08em);
 					line-height: 1.4;
-					display: flex;
-					gap: 0.5em;
-					align-items: center;
+					overflow-wrap: anywhere;
+					display: -webkit-box;
+					-webkit-box-orient: vertical;
+					-webkit-line-clamp: 3;
+					overflow: hidden;
 				}
-				.boot-crew {
-					position: relative;
-					width: ${NB_WIDTH};
-					aspect-ratio: 3.3 / 1;
-					margin-top: calc(${NB_WIDTH} * -0.2);
-					font-size: calc(${NB_WIDTH} * 0.022);
-					transition: opacity 0.35s;
+				button { font: inherit; cursor: pointer; }
+				.enter {
+					font-size: clamp(12px, .85em, 15px);
+					color: ${OP.amberHi};
+					background: transparent;
+					margin-top: .55em;
+					padding: 0 .65em;
+					min-height: 44px;
+					border: none;
 				}
-				.boot-bubble {
+				.enter kbd { border-color: ${OP.amberLine}; }
+				.enter:hover, .enter:focus-visible {
+					outline: none;
+					text-decoration: underline;
+					text-underline-offset: .3em;
+				}
+				.enter:active { transform: translateY(1px); }
+				.skip:focus-visible { outline: 2px solid ${OP.amber}; outline-offset: 4px; }
+				.crew {
 					position: absolute;
-					bottom: 84%;
-					transform: translateX(-50%);
-					padding: 0.35em 0.7em;
+					width: 114%;
+					left: -7%;
+					bottom: -4%;
+					aspect-ratio: 3.55;
+					opacity: 1;
+					transition: opacity 280ms;
+					pointer-events: none;
+				}
+				.bubbles {
+					position: absolute;
+					bottom: 99%;
+					left: 0;
+					width: 100%;
+					display: grid;
+					grid-template-columns: 55% 1fr;
+					align-items: end;
+					gap: 2%;
+					font-size: clamp(11px, calc(var(--size) * .022), 15px);
+				}
+				.bubbles span {
+					position: relative;
+					justify-self: end;
+					background: ${OP.bg2};
+					padding: .43em .8em;
 					border: 1px solid ${OP.rule2};
 					border-radius: 6px;
+				}
+				.bubbles span::after {
+					content: '';
+					position: absolute;
+					bottom: -5px;
+					width: 8px;
+					height: 8px;
 					background: ${OP.bg2};
-					color: ${OP.fg};
-					white-space: nowrap;
-					transition: left 0.35s ease-out, color 0.2s;
+					transform: rotate(45deg);
+					border: solid ${OP.rule2};
+					border-width: 0 1px 1px 0;
 				}
-				.boot-bubble--vigia {
-					bottom: 94%;
-					font-weight: 600;
-				}
-				.boot-skip {
+				.bubbles span:first-child::after { right: calc(var(--size) * .057 - 4px); }
+				.bubbles span + span { justify-self: start; color: var(--accent); font-weight: 600; }
+				.bubbles span + span::after { left: min(45%, calc(var(--size) * .074 - 4px)); }
+				.boot[data-reply='no'] .bubbles span + span::after { left: .7em; }
+				.actions {
 					position: relative;
-					font-size: 12px;
-					letter-spacing: 0.08em;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					gap: 1.6em;
 					color: ${OP.dim};
-					transition: opacity 0.3s;
+					margin-top: calc(var(--size) * .05);
+					font-size: clamp(12px, 2.9vw, 13px);
+					transition: opacity 200ms;
+				}
+				.skip { color: ${OP.fg}; min-height: 44px; background: transparent; border: 0; padding: 0; }
+				kbd { border: 1px solid ${OP.rule2}; border-radius: 3px; padding: .2em .4em; font: inherit; }
+				.boot[data-phase='closed'] .crew, .boot[data-phase='flying'] .backdrop,
+				.boot[data-phase='flying'] .crew, .boot[data-phase='flying'] .screen,
+				.boot[data-phase='flying'] .actions { opacity: 0; }
+				@media (max-width: 450px), (max-height: 480px) {
+					.enter { margin-top: 0; }
+					.question { font-size: 1.92em; }
+					.actions { flex-direction: column; gap: 0; min-height: 61px; justify-content: end; }
+					.command { display: none; }
+				}
+				@media (max-height: 420px) and (orientation: landscape) {
+					.boot { --size: 78vh; }
+					.actions { position: absolute; right: 12px; bottom: 8px; min-height: 44px; }
+					.actions span { display: none; }
 				}
 			`}</style>
-		</div>
-	);
-}
-
-interface StatusInfo {
-	code: string;
-	color: string;
-	verdict: string;
-}
-
-function computeStatus(v: ApiResponse | null, error: boolean): StatusInfo {
-	// No 'checking' o spinner gigante substitui o code, então este placeholder
-	// só aparece de fato em 'verdict' com erro.
-	if (error || !v) return { code: '—', color: OP.amber, verdict: '—' };
-	if (v.shouldideploy) return { code: '200', color: OP.ok, verdict: 'YES' };
-	return { code: '418', color: OP.pager, verdict: 'NO' };
-}
-
-function detectTz(): string {
-	try {
-		return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-	} catch {
-		return 'UTC';
-	}
-}
-
-function BlinkingCursor() {
-	const [visible, setVisible] = useState(true);
-	useEffect(() => {
-		const id = window.setInterval(() => setVisible((v) => !v), 500);
-		return () => window.clearInterval(id);
-	}, []);
-	return (
-		<span
-			style={{
-				display: 'inline-block',
-				width: '0.55em',
-				height: '1em',
-				marginLeft: 2,
-				verticalAlign: 'text-bottom',
-				backgroundColor: visible ? OP.amber : 'transparent',
-			}}
-		/>
-	);
-}
-
-function Spinner() {
-	const [i, setI] = useState(0);
-	useEffect(() => {
-		const id = window.setInterval(() => setI((n) => (n + 1) % 4), 110);
-		return () => window.clearInterval(id);
-	}, []);
-	return <span style={{ color: OP.amber }}>{['◐', '◓', '◑', '◒'][i]}</span>;
-}
-
-// Spinner grande que ocupa o lugar do código HTTP durante o 'checking'.
-// Usamos os mesmos glifos do Spinner pequeno pra manter coerência visual.
-function BigSpinner({ color }: { color: string }) {
-	const [i, setI] = useState(0);
-	useEffect(() => {
-		const id = window.setInterval(() => setI((n) => (n + 1) % 4), 110);
-		return () => window.clearInterval(id);
-	}, []);
-	return (
-		<span
-			style={{
-				color,
-				lineHeight: 1,
-				opacity: 0.85,
-			}}>
-			{['◐', '◓', '◑', '◒'][i]}
-		</span>
+		</dialog>
 	);
 }

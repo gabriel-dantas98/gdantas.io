@@ -40,6 +40,20 @@ class MyDocument extends Document<Props> {
 					/>
 				</Head>
 				<body className="antialiased font-inter bg-gray-50 text-gray-500 dark:bg-gray-900 selection:(bg-gray-900 dark:bg-white text-white dark:text-primary-500)">
+					{/* Antes da primeira pintura, inclusive no export estático. Sem JS a home fica aberta. */}
+					<script dangerouslySetInnerHTML={{ __html: `
+						if (['/', '/en', '/en/'].includes(location.pathname) && !location.hash &&
+							!matchMedia('(prefers-reduced-motion: reduce)').matches && window.HTMLDialogElement?.prototype.showModal) {
+							try {
+								if (sessionStorage.getItem('gdantas:entered') !== '1') {
+									document.documentElement.dataset.boot = 'on';
+									setTimeout(() => {
+										if (!document.querySelector('dialog[open]')) delete document.documentElement.dataset.boot;
+									}, 5000);
+								}
+							} catch {}
+						}
+					` }} />
 					<Main />
 					<NextScript />
 				</body>
