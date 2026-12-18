@@ -8,7 +8,7 @@ import { buildCatalog, catalogCities, fold, type CatalogTalk } from '~/component
 import { CoverRail } from '~/components/Talks/CoverRail';
 import { Featured } from '~/components/Talks/Featured';
 import { useTalksT } from '~/components/Talks/i18n';
-import { TalksMap } from '~/components/Talks/TalksMap';
+import { TalksByCity } from '~/components/Talks/TalksByCity';
 import { TalksStyles } from '~/components/Talks/styles';
 import { eyebrow } from '~/components/Talks/ui';
 import { useCatalogFilters } from '~/components/Talks/useCatalogFilters';
@@ -146,7 +146,7 @@ function TalksPageInner({ talks }: { talks: CatalogTalk[] }) {
 			{featured && <Featured talk={featured} next={rest.slice(0, 2)} />}
 			<CoverRail talks={talks} />
 			<Catalog talks={talks} state={state} />
-			<TalksMap talks={talks} onFilterCity={filterCity} />
+			<TalksByCity talks={talks} onFilterCity={filterCity} />
 			<div style={{ height: 96 }} />
 		</OperatorPage>
 	);

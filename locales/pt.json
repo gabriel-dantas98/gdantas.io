@@ -606,7 +606,7 @@
 		"aquarium": {
 			"titlePre": "E se seu cluster fosse um",
 			"titleEm": "aquário?",
-			"lede": "Gosto de pensar em Kubernetes como um aquário: cada pod é um bicho, cada namespace é um tanque e você só percebe o problema quando alguém começa a nadar torto. O kubeaquarium leva isso ao pé da letra. Ele lê o cluster ao vivo, desenha cada pod como uma baleia do Docker e mostra o pod quebrado se debatendo antes do alerta chegar. A demo roda no navegador com dados sintéticos, sem cluster nenhum.",
+			"lede": "Cada baleia é um pod. As bolhas agrupam os pods por namespace. Quando um pod falha, a baleia fica vermelha. Na demo, dá pra mergulhar de submarino e acompanhar a recuperação com dados simulados.",
 			"legend": [
 				{
 					"key": "pod",
@@ -621,10 +621,13 @@
 					"value": "baleia vermelha tremendo"
 				}
 			],
-			"play": "rodar a demo aqui",
-			"fullscreen": "abrir em tela cheia",
+			"play": "Explorar a demo",
+			"fullscreen": "Abrir em outra aba",
 			"iframeTitle": "Demo do kubeaquarium com dados sintéticos",
-			"videoAlt": "Vídeo do kubeaquarium: pods como baleias nadando em bolhas de namespace"
+			"videoAlt": "Prévia do KubeAquarium com baleias azuis e vermelhas em movimento",
+			"pause": "Pausar prévia",
+			"resume": "Reproduzir prévia",
+			"close": "Fechar demo"
 		},
 		"citations": {
 			"sreTarget": {
@@ -1097,23 +1100,15 @@
 			"open": "abrir a talk →",
 			"preview": "espiar em tela grande"
 		},
-		"map": {
+		"places": {
 			"eyebrow": "$ traceroute ~/talks",
-			"titleLead": "Onde a",
-			"titleEm": "estrada",
-			"titleTail": "passou",
-			"lede": "Cada bloco é uma talk, empilhada na cidade onde rolou e pintada pelo formato. Toca a linha do tempo pra ver o circuito crescer ano a ano, ou clica numa pilha pra ver o que rolou lá.",
-			"sceneTitle": "Mapa isométrico das cidades onde o Gabriel palestrou",
-			"loading": "subindo o mapa…",
-			"play": "▶ tocar a linha do tempo",
+			"titleLead": "Palestras por",
+			"titleEm": "cidade",
+			"play": "▶ ver ano a ano",
 			"pause": "❚❚ pausar",
-			"all": "tudo",
+			"all": "todas",
 			"upTo": "até {year}",
-			"pick": "Escolhe uma cidade no mapa ou aqui embaixo.",
-			"cityTalks": "{n} talks em {city}",
-			"cityTalksOne": "1 talk em {city}",
-			"online": "online",
-			"seeInCatalog": "filtrar a lista por essa cidade ↑"
+			"seeInCatalog": "ver no catálogo ↑"
 		},
 		"stage": {
 			"back": "← ls ~/talks",

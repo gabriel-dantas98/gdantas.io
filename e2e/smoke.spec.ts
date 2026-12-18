@@ -56,7 +56,70 @@ test.describe('smoke · EN routes', () => {
 	}
 });
 
+test('palestras por cidade filtram por ano e levam ao catálogo', async ({ page }) => {
+	await page.goto('/en/talks#circuito');
+	const section = page.locator('#circuito');
+	const button = (name: RegExp) => section.getByRole('button', { name });
+	await button(/play timeline/).click();
+	await expect(button(/pause/)).toBeVisible();
+	await button(/all talks/).click();
+	await button(/São Paulo/).click();
+	await expect(section.getByRole('heading', { name: /São Paulo/ })).toBeVisible();
+	await button(/up to 2024/).click();
+	await expect(section.locator('a[href="/en/talks/backstage-tf"]')).toBeVisible();
+	await expect(section.locator('a[href="/en/talks/idp-portals"]')).toHaveCount(0);
+	await button(/view in catalog/).click();
+	await expect.poll(() => new URL(page.url()).searchParams.get('cidade')).toBe('São Paulo');
+});
+
+test('KubeAquarium anima, pausa, retoma e só abre a demo sob demanda', async ({ page }) => {
+	const demo = 'https://gabriel-dantas98.github.io/kubeaquarium/demo/';
+	await page.route(demo, (route) => route.fulfill({ contentType: 'text/html', body: '<main>Demo</main>' }));
+	await page.goto('/#aquario');
+	const section = page.locator('#aquario');
+	const video = section.locator('video');
+	await video.scrollIntoViewIfNeeded();
+	await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.2);
+	await section.getByRole('button', { name: 'Pausar prévia' }).click();
+	await expect(video).toHaveJSProperty('paused', true);
+	await section.getByRole('button', { name: 'Reproduzir prévia' }).click();
+	await expect(video).toHaveJSProperty('paused', false);
+	await expect(section.locator('iframe')).toHaveCount(0);
+	await expect(section.getByRole('link', { name: /Abrir em outra aba/ })).toHaveAttribute('href', demo);
+	await section.getByRole('button', { name: /Explorar a demo/ }).click();
+	await expect(section.locator('iframe')).toHaveAttribute('src', demo);
+	await expect(section.locator('iframe')).toBeInViewport();
+	await section.getByRole('button', { name: 'Fechar demo' }).click();
+	await expect(video).toBeVisible();
+});
+
+test('KubeAquarium respeita movimento reduzido e aceita reprodução manual', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/#aquario');
+	const video = page.locator('#aquario video');
+	await video.scrollIntoViewIfNeeded();
+	await expect(video).toHaveJSProperty('paused', true);
+	await page.getByRole('button', { name: 'Reproduzir prévia' }).click();
+	await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0.2);
+});
+
 test.describe('golden flows · home', () => {
+	test('manifesto mantém as aspas tipográficas após trocar o idioma', async ({ page }) => {
+		await page.goto('/#manifesto');
+		const lines = page.locator('#manifesto blockquote p');
+		const checkQuotes = async () => {
+			await expect(lines.first()).toHaveCSS('content', '"“"', { pseudo: 'before' });
+			await expect(lines.last()).toHaveCSS('content', '"”"', { pseudo: 'after' });
+		};
+		await checkQuotes();
+		const menu = page.getByRole('button', { name: 'Abrir menu' });
+		if (await menu.isVisible()) await menu.click();
+		await page.getByRole('button', { name: 'Switch to English' }).click();
+		await expect(page).toHaveURL(/\/en#manifesto$/);
+		await expect(page.locator('#manifesto blockquote')).toHaveAttribute('lang', 'en');
+		await checkQuotes();
+	});
+
 	test('LangSwitcher na home troca de PT pra EN', async ({ page }) => {
 		await page.goto('/');
 		await page.getByRole('button', { name: /Pular abertura/ }).click();

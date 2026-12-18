@@ -606,7 +606,7 @@
 		"aquarium": {
 			"titlePre": "What if your cluster were an",
 			"titleEm": "aquarium?",
-			"lede": "I like to think of Kubernetes as an aquarium: every pod is a fish, every namespace is a tank, and you only notice trouble when someone starts swimming sideways. kubeaquarium takes that literally. It reads the cluster live, draws every pod as a Docker whale and shows the broken pod thrashing before the alert shows up. The demo runs in your browser on synthetic data, no cluster needed.",
+			"lede": "Each whale is a pod. Bubbles group pods by namespace. When a pod fails, its whale turns red. Take the submarine for a dive and watch recovery unfold with simulated data.",
 			"legend": [
 				{
 					"key": "pod",
@@ -621,10 +621,13 @@
 					"value": "a red whale shaking"
 				}
 			],
-			"play": "run the demo here",
-			"fullscreen": "open full screen",
+			"play": "Explore the demo",
+			"fullscreen": "Open in a new tab",
 			"iframeTitle": "kubeaquarium demo with synthetic data",
-			"videoAlt": "kubeaquarium video: pods as whales swimming in namespace bubbles"
+			"videoAlt": "KubeAquarium preview with blue and red whales swimming",
+			"pause": "Pause preview",
+			"resume": "Play preview",
+			"close": "Close demo"
 		},
 		"citations": {
 			"sreTarget": {
@@ -1097,23 +1100,15 @@
 			"open": "open the talk →",
 			"preview": "peek full size"
 		},
-		"map": {
+		"places": {
 			"eyebrow": "$ traceroute ~/talks",
-			"titleLead": "Where the",
-			"titleEm": "road",
-			"titleTail": "went",
-			"lede": "Each block is a talk, stacked on the city where it happened and painted by format. Play the timeline to watch the circuit grow year by year, or click a stack to see what went down there.",
-			"sceneTitle": "Isometric map of the cities where Gabriel gave talks",
-			"loading": "booting the map…",
-			"play": "▶ play the timeline",
+			"titleLead": "Talks by",
+			"titleEm": "city",
+			"play": "▶ play timeline",
 			"pause": "❚❚ pause",
-			"all": "all",
+			"all": "all talks",
 			"upTo": "up to {year}",
-			"pick": "Pick a city on the map or down here.",
-			"cityTalks": "{n} talks in {city}",
-			"cityTalksOne": "1 talk in {city}",
-			"online": "online",
-			"seeInCatalog": "filter the list by this city ↑"
+			"seeInCatalog": "view in catalog ↑"
 		},
 		"stage": {
 			"back": "← ls ~/talks",
