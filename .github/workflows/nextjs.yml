@@ -78,6 +78,9 @@ jobs:
         run: git diff --exit-code -- public/.well-known/agent-skills/index.json
       - name: Build with Next.js
         run: ${{ steps.detect-package-manager.outputs.runner }} next build
+        env:
+          # Autenticado: 5000 req/h (PAT) ou 1000 req/h (GITHUB_TOKEN). Sem token o IP do runner fica em 60/h.
+          GITHUB_PAT: ${{ secrets.GITHUB_PAT || secrets.GITHUB_TOKEN }}
       - name: Static HTML export with Next.js
         run: ${{ steps.detect-package-manager.outputs.runner }} next export
       - name: Generate sitemap.xml

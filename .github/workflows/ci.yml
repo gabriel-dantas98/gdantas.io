@@ -7,6 +7,9 @@ on:
     branches-ignore: ["main"]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 # Cancel in-flight runs on the same PR/branch when a new commit lands.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -62,6 +65,8 @@ jobs:
 
       - name: Build
         run: yarn build
+        env:
+          GITHUB_PAT: ${{ secrets.GITHUB_PAT || secrets.GITHUB_TOKEN }}
 
       - name: Static HTML export
         run: yarn next export
