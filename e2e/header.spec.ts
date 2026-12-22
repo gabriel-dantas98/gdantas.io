@@ -18,9 +18,14 @@ for (const locale of ['pt', 'en']) {
 		if (isMobile) await page.getByRole('button', { name: menu }).click();
 		const nav = page.getByRole('navigation', { name: en ? 'Main navigation' : 'Navegação principal' });
 		await expect(nav).toBeVisible();
-		const paths = ['/about', '/timeline', '/cv', '/talks', '/projects', '/sidequests', '/writing', '/lab'];
-		for (const path of paths) {
+		const primary = ['/about', '/talks', '/projects', '/writing', '/lab'];
+		const all = [...primary, '/timeline', '/cv', '/sidequests'];
+		for (const path of isMobile ? all : primary) {
 			await expect(nav.locator(`a[href="${prefix}${path}"]`)).toBeVisible();
+		}
+		const map = page.locator('footer nav');
+		for (const path of all) {
+			await expect(map.locator(`a[href="${prefix}${path}"]`)).toHaveCount(1);
 		}
 		await nav.getByRole('link', { name: './talks' }).click();
 		await expect(page).toHaveURL(prefix + '/talks');

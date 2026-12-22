@@ -13,8 +13,11 @@ interface NavLink {
 	href: string;
 }
 
-// Home não entra na barra: o logo (tty/0) já leva pra lá. No drawer ela volta.
-const NAV_LINKS: NavLink[] = [
+// A barra mostra só os destinos principais. O resto (home, carreira, cv,
+// sidequests) fica no drawer e no mapa do rodapé.
+const PRIMARY = ['/about', '/talks', '/projects', '/writing', '/lab'];
+
+export const NAV_LINKS: NavLink[] = [
 	{ labelKey: 'nav.about', href: '/about' },
 	{ labelKey: 'nav.career', href: '/timeline' },
 	{ labelKey: 'nav.cv', href: '/cv' },
@@ -87,7 +90,7 @@ function SocialLinks() {
 	);
 }
 
-const COLLAPSE_AT = 1360;
+const COLLAPSE_AT = 1180;
 const HEADER_H = 57;
 
 // Barra de progresso do scroll, igual à da home v2. Listener passivo + rAF,
@@ -150,7 +153,12 @@ export function OperatorHeader({ active }: { active?: string }) {
 		canonicalHref: l.href,
 	}));
 	const home = withLocale('/', locale);
-	const drawerItems = [{ label: t('nav.home'), href: home }, ...links];
+	const contact = `${home}#contato`;
+	const drawerItems = [
+		{ label: t('nav.home'), href: home },
+		...links,
+		{ label: t('nav.contact'), href: contact },
+	];
 
 	return (
 		<>
@@ -178,7 +186,7 @@ export function OperatorHeader({ active }: { active?: string }) {
 					</div>
 
 					<nav className="op-nav-desktop" aria-label={t('nav.main')}>
-						{links.map((l) => {
+						{links.filter((l) => PRIMARY.includes(l.canonicalHref)).map((l) => {
 							const isActive = active === l.canonicalHref;
 							return (
 								<Link
@@ -200,6 +208,9 @@ export function OperatorHeader({ active }: { active?: string }) {
 						<span className="op-header-social">
 							<SocialLinks />
 						</span>
+						<Link href={contact} className="op-contact" onClick={() => trackNavigation(contact)}>
+							{t('nav.contact')}
+						</Link>
 						<span className="op-lang-desktop">
 							<LangSwitcher />
 						</span>
@@ -285,7 +296,7 @@ export function OperatorHeader({ active }: { active?: string }) {
 					display: inline-flex;
 					align-items: center;
 					gap: 6px;
-					padding: 0 7px;
+					padding: 0 11px;
 					min-height: 44px;
 					border-radius: 999px;
 					color: ${OP.dim};
@@ -306,18 +317,36 @@ export function OperatorHeader({ active }: { active?: string }) {
 					background: rgba(244, 242, 248, 0.07);
 					box-shadow: inset 0 0 0 1px ${OP.rule2};
 				}
-				@media (max-width: 1660px) {
+				.op-contact {
+					display: inline-flex;
+					align-items: center;
+					min-height: 44px;
+					padding: 0 16px;
+					border: 1px solid ${OP.amberLine};
+					border-radius: 999px;
+					color: ${OP.amberHi};
+					text-decoration: none;
+					white-space: nowrap;
+					transition: background 0.15s, color 0.15s;
+				}
+				.op-contact:hover,
+				.op-contact:focus-visible {
+					background: ${OP.amber};
+					color: ${OP.bg};
+				}
+				@media (max-width: 1500px) {
 					.op-header-clock {
 						display: none;
 					}
 				}
-				@media (max-width: 1430px) {
+				@media (max-width: 1320px) {
 					.op-header-region {
 						display: none;
 					}
 				}
 				@media (max-width: ${COLLAPSE_AT}px) {
 					.op-nav-desktop,
+					.op-contact,
 					.op-header-social {
 						display: none !important;
 					}

@@ -197,8 +197,8 @@ export function StageSection({ talks }: { talks?: StageTalk[] } = {}) {
 
 	return (
 		<section
+			className="stage"
 			style={{
-				padding: '144px 0',
 				background: OP.bg,
 				borderTop: `1px solid ${OP.rule}`,
 				overflow: 'hidden',
@@ -211,11 +211,11 @@ export function StageSection({ talks }: { talks?: StageTalk[] } = {}) {
 					<h2
 						style={{
 							fontFamily: OP.font,
-							fontStretch: '112.5%',
+							fontStretch: '87.5%',
 							fontWeight: 600,
 							fontSize: OP.h2,
-							lineHeight: 0.98,
-							letterSpacing: '-0.03em',
+							lineHeight: 1.05,
+							letterSpacing: '-0.02em',
 							color: OP.fg,
 							margin: '18px 0 0',
 						}}
@@ -252,7 +252,7 @@ export function StageSection({ talks }: { talks?: StageTalk[] } = {}) {
 								</dt>
 								<dd style={{ margin: '10px 0 0', ...eyebrow, fontSize: 12 }}>
 									{s.label}
-									{s.sub && <span style={{ color: OP.codeDim }}> · {s.sub}</span>}
+									{s.sub && <span style={{ color: OP.dim2 }}> · {s.sub}</span>}
 								</dd>
 							</div>
 						))}
@@ -274,7 +274,7 @@ export function StageSection({ talks }: { talks?: StageTalk[] } = {}) {
 									...eyebrow,
 									fontSize: 11,
 									marginTop: 10,
-									color: OP.codeDim,
+									color: OP.dim2,
 								}}
 							>
 								{k('featured.hint')}
@@ -297,7 +297,7 @@ export function StageSection({ talks }: { talks?: StageTalk[] } = {}) {
 							<div
 								style={{
 									fontFamily: OP.font,
-									fontStretch: '112.5%',
+									fontStretch: '87.5%',
 									fontSize: 28,
 									fontWeight: 600,
 									color: OP.fg,
@@ -401,7 +401,7 @@ export function StageSection({ talks }: { talks?: StageTalk[] } = {}) {
 					<h3
 						style={{
 							fontFamily: OP.font,
-							fontStretch: '112.5%',
+							fontStretch: '87.5%',
 							fontSize: 28,
 							fontWeight: 600,
 							color: OP.fg,
@@ -491,7 +491,7 @@ export function StageSection({ talks }: { talks?: StageTalk[] } = {}) {
 												<div
 													style={{
 														fontFamily: OP.font,
-														fontStretch: '112.5%',
+														fontStretch: '87.5%',
 														fontSize: 22,
 														fontWeight: 600,
 														lineHeight: 1.1,
@@ -652,6 +652,9 @@ export function StageSection({ talks }: { talks?: StageTalk[] } = {}) {
 			/>
 
 			<style jsx>{`
+				.stage {
+					padding: 144px 0;
+				}
 				.stage-stats {
 					display: grid;
 					grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -786,6 +789,9 @@ export function StageSection({ talks }: { talks?: StageTalk[] } = {}) {
 					}
 				}
 				@media (max-width: 760px) {
+					.stage {
+						padding: 80px 0;
+					}
 					.stage-stats {
 						grid-template-columns: repeat(2, minmax(0, 1fr));
 					}

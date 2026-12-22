@@ -344,7 +344,7 @@ export function TrajectorySection() {
 				}
 				@media (max-width: 760px) {
 					.tj {
-						padding: 96px 0;
+						padding: 72px 0;
 					}
 					.tj-pipe {
 						grid-template-columns: minmax(0, 1fr);

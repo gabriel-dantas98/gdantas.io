@@ -229,7 +229,7 @@ export function TalksStyles() {
 				font-family: ${OP.font};
 				font-size: 11px;
 				letter-spacing: 0.1em;
-				color: ${OP.codeDim};
+				color: ${OP.dim2};
 				margin-top: 10px;
 			}
 			.tk-bento-side {
@@ -432,7 +432,7 @@ export function TalksStyles() {
 				padding: 16px 0;
 			}
 			.tk-search input::placeholder {
-				color: ${OP.codeDim};
+				color: ${OP.dim2};
 			}
 			.tk-search kbd {
 				font-family: ${OP.font};
@@ -452,7 +452,7 @@ export function TalksStyles() {
 				font-family: ${OP.font};
 				font-size: 11px;
 				letter-spacing: 0.12em;
-				color: ${OP.codeDim};
+				color: ${OP.dim2};
 				width: 64px;
 				flex-shrink: 0;
 			}
@@ -467,7 +467,7 @@ export function TalksStyles() {
 			}
 			.tk-keys {
 				margin-left: auto;
-				color: ${OP.codeDim};
+				color: ${OP.dim2};
 				font-size: 11px;
 			}
 			.tk-catalog {
@@ -566,7 +566,7 @@ export function TalksStyles() {
 				gap: 10px;
 				font-family: ${OP.font};
 				font-size: 10px;
-				color: ${OP.codeDim};
+				color: ${OP.dim2};
 			}
 			.tk-row-peek {
 				position: absolute;
@@ -779,7 +779,7 @@ export function TalksStyles() {
 				border-bottom: 1px solid ${OP.rule};
 			}
 			.tk-specs dt {
-				color: ${OP.codeDim};
+				color: ${OP.dim2};
 			}
 			.tk-specs dd {
 				margin: 0;

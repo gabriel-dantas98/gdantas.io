@@ -235,7 +235,7 @@ export function Catalog({ talks, state }: { talks: CatalogTalk[]; state: Filters
 							<div className="tk-group-head">
 								<span>{g.label}</span>
 								<span className="tk-group-rule" />
-								<span style={{ color: OP.codeDim }}>{g.items.length}</span>
+								<span style={{ color: OP.dim2 }}>{g.items.length}</span>
 							</div>
 							{g.items.map((talk) => {
 								const copy = resolveTalkCopy(t, talk.slug, {

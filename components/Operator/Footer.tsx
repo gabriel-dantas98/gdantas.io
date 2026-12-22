@@ -5,6 +5,7 @@ import posthog from 'posthog-js';
 import { OP } from './tokens';
 import { Prompt } from './primitives';
 import { useUptime } from './hooks';
+import { NAV_LINKS } from './Header';
 import { useI18n, useT, withLocale } from '~/lib/i18n';
 
 interface ContactLink {
@@ -43,6 +44,21 @@ export function OperatorFooter() {
 					</div>
 					<div style={{ fontSize: 13, color: OP.dim, marginTop: 8 }}>{t('footer.baseValue')}</div>
 				</div>
+				<nav className="op-footer-map" aria-label={t('footer.map')}>
+					{NAV_LINKS.map((l) => (
+						<Link
+							key={l.href}
+							href={withLocale(l.href, locale)}
+							onClick={() =>
+								posthog.capture('link_clicked', {
+									link_type: 'footer',
+									link_url: withLocale(l.href, locale),
+								})
+							}>
+							{t(l.labelKey)}
+						</Link>
+					))}
+				</nav>
 				<div className="op-footer-contacts">
 					<div style={{ color: OP.dim2, letterSpacing: '.14em', fontSize: 12 }}>
 						{t('footer.contactLabel')}
@@ -80,8 +96,8 @@ export function OperatorFooter() {
 			</div>
 			<style jsx>{`
 				.op-footer {
-					margin-top: 120px;
-					border-top: 1px solid ${OP.rule};
+					padding-top: 120px;
+					background: ${OP.bg};
 					font-family: ${OP.font};
 					color: ${OP.dim};
 				}
@@ -89,9 +105,10 @@ export function OperatorFooter() {
 					max-width: 1200px;
 					margin: 0 auto;
 					padding: 48px 28px 40px;
+					border-top: 1px solid ${OP.rule};
 					display: grid;
-					grid-template-columns: 1fr auto;
-					gap: 32px;
+					grid-template-columns: 1fr auto auto;
+					gap: 32px 72px;
 					align-items: end;
 				}
 				.op-footer-strip {
@@ -114,6 +131,21 @@ export function OperatorFooter() {
 				.op-footer-strip :global(.op-footer-agents:focus-visible) {
 					color: ${OP.amber};
 				}
+				.op-footer-map {
+					display: grid;
+					grid-template-columns: repeat(2, auto);
+					gap: 0 32px;
+					font-size: 14px;
+				}
+				.op-footer-map :global(a) {
+					color: ${OP.dim};
+					text-decoration: none;
+					padding: 6px 0;
+				}
+				.op-footer-map :global(a:hover),
+				.op-footer-map :global(a:focus-visible) {
+					color: ${OP.amber};
+				}
 				.op-footer-contacts {
 					display: flex;
 					flex-direction: column;
@@ -133,25 +165,13 @@ export function OperatorFooter() {
 				}
 				@media (max-width: 760px) {
 					.op-footer {
-						margin-top: 80px;
+						padding-top: 80px;
 					}
 					.op-footer-inner {
 						grid-template-columns: minmax(0, 1fr);
-						padding: 40px 16px 48px;
+						padding: 40px 28px 48px;
 					}
-					.op-footer-strip {
-					max-width: 1200px;
-					margin: 0 auto;
-					padding: 16px 28px 28px;
-					border-top: 1px dashed ${OP.rule};
-					display: flex;
-					flex-wrap: wrap;
-					justify-content: space-between;
-					gap: 8px 24px;
-					font-size: 12px;
-					letter-spacing: 0.04em;
-				}
-				.op-footer-contacts {
+					.op-footer-contacts {
 						align-items: flex-start;
 					}
 				}

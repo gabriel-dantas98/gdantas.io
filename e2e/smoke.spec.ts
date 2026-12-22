@@ -137,14 +137,25 @@ test.describe('golden flows · home', () => {
 		]);
 	});
 
-	test('CTAs do ping --help apontam todos pro LinkedIn', async ({ page }) => {
-		await page.goto('/');
-		const ctaSection = page.locator('text=ping --help').first().locator('..').locator('..');
-		const hrefs = await page
-			.locator('a[href*="linkedin.com/in/gabrieldantasg"]')
-			.evaluateAll((els) => els.map((el) => (el as HTMLAnchorElement).href));
-		expect(hrefs.length).toBeGreaterThanOrEqual(3);
-		void ctaSection;
+	test('contato troca a mensagem por assunto, copia e abre o LinkedIn', async ({ page, context }) => {
+		await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+		await context.route('https://www.linkedin.com/**', (route) =>
+			route.fulfill({ contentType: 'text/html', body: 'LinkedIn' }),
+		);
+		await page.goto('/#contato');
+		const section = page.locator('#contato');
+		const message = section.getByRole('textbox');
+		await section.getByRole('radio', { name: /levar uma talk/ }).check();
+		await expect(message).toHaveValue(/talk sua/);
+		await message.fill('Oi, Gabriel! Bora falar de Backstage.');
+		const popup = page.waitForEvent('popup');
+		await section.getByRole('link', { name: /Copiar e abrir o LinkedIn/ }).click();
+		await (await popup).waitForURL('https://www.linkedin.com/in/gabrieldantasg/');
+		await expect(section.getByRole('status')).toHaveText(/Mensagem copiada/);
+		await page.bringToFront();
+		expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+			'Oi, Gabriel! Bora falar de Backstage.',
+		);
 	});
 
 	test('card mais recente leva para a página individual da talk', async ({ page }) => {

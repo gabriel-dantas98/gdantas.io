@@ -27,14 +27,14 @@ export default function CameoScene({ name, onPoke, onReady, every = 9 }: CameoSc
 		let agent: Agent | null = null;
 		let facing = 0;
 		let idle = 0;
-		const look = new THREE.Vector3(0, 0.55, 0);
+		const look = new THREE.Vector3(0, 0.66, 0);
 
 		const stage = new LabStage(el, {
 			fov: 24,
 			onResize: (w, h, cam) => {
 				const aspect = w / h;
 				const t = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-				const dist = Math.max(1.05 / t, 0.85 / (t * aspect));
+				const dist = Math.max(1.18 / t, 0.85 / (t * aspect));
 				cam.position.set(0, dist * 0.38, dist);
 				cam.lookAt(look);
 			},

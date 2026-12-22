@@ -16,6 +16,17 @@ const FLEET = [
 	{ id: 'chaos-chimp', name: 'Chaos Chimp' },
 ];
 
+// Bolhas do fundo: posição (%), tamanho (px), duração e adiantamento (s).
+const BUBBLES = [
+	[6, 10, 19, 3],
+	[17, 5, 24, 14],
+	[33, 7, 21, 9],
+	[52, 4, 26, 19],
+	[68, 9, 18, 6],
+	[81, 5, 23, 12],
+	[94, 12, 20, 16],
+];
+
 export function AquariumSection() {
 	const t = useT();
 	const k = (key: string) => t(`homeV2.aquarium.${key}`);
@@ -66,6 +77,21 @@ export function AquariumSection() {
 
 	return (
 		<section id="aquario" className="aq">
+			<div className="aq-sea" aria-hidden>
+				<div className="aq-rays" />
+				{BUBBLES.map(([left, size, dur, delay]) => (
+					<span
+						key={left}
+						style={{
+							left: `${left}%`,
+							width: size,
+							height: size,
+							animationDuration: `${dur}s`,
+							animationDelay: `-${delay}s`,
+						}}
+					/>
+				))}
+			</div>
 			<div className="aq-wrap">
 				<div className="aq-stage">
 					<div className="aq-bar">
@@ -176,8 +202,8 @@ export function AquariumSection() {
 						<p>{k('fleetNote')}</p>
 					</div>
 					<ul>
-						{FLEET.map((sub) => (
-							<li key={sub.id}>
+						{FLEET.map((sub, i) => (
+							<li key={sub.id} style={{ animationDelay: `-${i * 1.3}s` }}>
 								<img
 									src={`/projects/kubeaquarium/fleet/${sub.id}.webp`}
 									alt=""
@@ -194,12 +220,73 @@ export function AquariumSection() {
 			</div>
 
 			<style jsx>{`
+				/* O mar: a seção escurece nas pontas pra emendar nas vizinhas. */
 				.aq {
-					padding: 120px 0;
-					background: ${OP.bg};
-					border-top: 1px solid ${OP.rule};
+					position: relative;
+					overflow: hidden;
+					padding: 176px 0;
+					background: linear-gradient(
+						180deg,
+						${OP.bg} 0%,
+						#07283a 22%,
+						#062233 58%,
+						#050f1b 82%,
+						${OP.bg} 100%
+					);
+				}
+				.aq-sea {
+					position: absolute;
+					inset: 0;
+					pointer-events: none;
+				}
+				.aq-rays {
+					position: absolute;
+					inset: 4% -20% 25%;
+					background: repeating-linear-gradient(
+						104deg,
+						transparent 0 90px,
+						rgba(110, 215, 245, 0.1) 150px,
+						transparent 220px 330px
+					);
+					-webkit-mask-image: linear-gradient(180deg, transparent, #000 22%, transparent);
+					mask-image: linear-gradient(180deg, transparent, #000 22%, transparent);
+					animation: aq-rays 16s ease-in-out infinite alternate;
+				}
+				.aq-sea span {
+					position: absolute;
+					bottom: 6%;
+					border-radius: 50%;
+					border: 1px solid rgba(170, 232, 250, 0.45);
+					opacity: 0;
+					animation: aq-bubble linear infinite;
+				}
+				@keyframes aq-rays {
+					from {
+						transform: translateX(-3%);
+					}
+					to {
+						transform: translateX(3%);
+					}
+				}
+				@keyframes aq-bubble {
+					15% {
+						opacity: 0.8;
+					}
+					80% {
+						opacity: 0.5;
+					}
+					100% {
+						transform: translate(18px, -900px);
+						opacity: 0;
+					}
+				}
+				@keyframes aq-float {
+					50% {
+						transform: translateY(-9px) rotate(1.5deg);
+					}
 				}
 				.aq-wrap {
+					position: relative;
 					max-width: 1200px;
 					margin: 0 auto;
 					padding: 0 28px;
@@ -270,7 +357,7 @@ export function AquariumSection() {
 				.aq-eyebrow {
 					font-family: ${OP.font};
 					font-size: 13px;
-					color: ${OP.dim2};
+					color: #a9c3cf;
 				}
 				.aq-title {
 					margin: 16px 0 0;
@@ -287,23 +374,23 @@ export function AquariumSection() {
 					font-family: ${OP.sans};
 					font-size: 16px;
 					line-height: 1.6;
-					color: ${OP.dim};
+					color: #a9c3cf;
 				}
 				.aq-legend {
 					list-style: none;
 					margin: 22px 0 0;
 					padding: 0;
-					border-top: 1px solid ${OP.rule};
+					border-top: 1px solid rgba(170, 232, 250, 0.16);
 				}
 				.aq-legend li {
 					display: grid;
 					grid-template-columns: 120px minmax(0, 1fr);
 					gap: 12px;
 					padding: 10px 0;
-					border-bottom: 1px solid ${OP.rule};
+					border-bottom: 1px solid rgba(170, 232, 250, 0.16);
 					font-family: ${OP.sans};
 					font-size: 15px;
-					color: ${OP.dim};
+					color: #a9c3cf;
 				}
 				.aq-key {
 					font-family: ${OP.font};
@@ -344,7 +431,7 @@ export function AquariumSection() {
 					font-family: ${OP.sans};
 					font-size: 15px;
 					line-height: 1.5;
-					color: ${OP.dim};
+					color: #a9c3cf;
 				}
 				.aq-fleet ul {
 					list-style: none;
@@ -358,7 +445,7 @@ export function AquariumSection() {
 					text-align: center;
 					font-family: ${OP.font};
 					font-size: 12px;
-					color: ${OP.dim};
+					color: #a9c3cf;
 				}
 				.aq-fleet img {
 					display: block;
@@ -371,6 +458,19 @@ export function AquariumSection() {
 						transform: translateY(-8px) rotate(-3deg);
 					}
 				}
+				@media (prefers-reduced-motion: no-preference) {
+					.aq-fleet li {
+						animation: aq-float 6s ease-in-out infinite;
+					}
+				}
+				@media (prefers-reduced-motion: reduce) {
+					.aq-rays {
+						animation: none;
+					}
+					.aq-sea span {
+						display: none;
+					}
+				}
 				@media (max-width: 860px) {
 					.aq-fleet {
 						grid-template-columns: minmax(0, 1fr);
@@ -380,7 +480,7 @@ export function AquariumSection() {
 						grid-template-columns: repeat(3, minmax(0, 1fr));
 					}
 					.aq {
-						padding: 88px 0;
+						padding: 120px 0;
 					}
 					.aq-wrap {
 						grid-template-columns: minmax(0, 1fr);

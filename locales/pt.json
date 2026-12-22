@@ -11,7 +11,8 @@
 		"talks": "./talks",
 		"projects": "./projects",
 		"sidequests": "./sidequests",
-		"writing": "./writing"
+		"writing": "./writing",
+		"contact": "./contato"
 	},
 	"common": {
 		"loading": "carregando…",
@@ -111,11 +112,6 @@
 			"label": "04",
 			"title": "ls ~/talks",
 			"sub": "recent · slides + video"
-		},
-		"ping": {
-			"label": "05",
-			"title": "ping --help",
-			"sub": "acha que consigo te ajudar a resolver algum desafio?"
 		}
 	},
 	"topology": {
@@ -156,24 +152,33 @@
 		]
 	},
 	"ping": {
-		"chrome": "CHALLENGES.txt",
+		"eyebrow": "$ ping gd",
+		"titleLead": "Bora trocar",
+		"titleEm": "uma ideia?",
 		"intro": "Plataforma é trabalho coletivo. Se você quer trocar figurinha, levar uma talk pro seu time ou tem um projeto precisando de uma cabeça extra, a inbox tá aberta.",
-		"prompt": "$ ping gd ↗",
+		"subject": "Assunto",
+		"message": "Mensagem, pode editar",
+		"send": "Copiar e abrir o LinkedIn",
+		"copied": "Mensagem copiada. É só colar na conversa.",
+		"hint": "A mensagem vai pra área de transferência e o LinkedIn abre em outra aba.",
 		"ctas": [
 			{
 				"tag": "— BENCHMARK",
 				"title": "trocar figurinha",
-				"desc": "papo sobre Engenharia de Plataforma e DevEx: como tá no seu time, o que funciona e o que dói."
+				"desc": "papo sobre Engenharia de Plataforma e DevEx: como tá no seu time, o que funciona e o que dói.",
+				"message": "Oi, Gabriel! Vi seu site e queria trocar uma ideia sobre plataforma e DevEx. Aqui no time a gente tá passando por: "
 			},
 			{
 				"tag": "— TALK",
 				"title": "levar uma talk",
-				"desc": "leve uma das minhas talks pro seu time ou evento: Backstage, IDP, AI ops, RAG, observabilidade."
+				"desc": "leve uma das minhas talks pro seu time ou evento: Backstage, IDP, AI ops, RAG, observabilidade.",
+				"message": "Oi, Gabriel! Queria levar uma talk sua pro meu time ou evento. Tema: \nData e cidade (ou online): \nPúblico: "
 			},
 			{
 				"tag": "— BUILD",
 				"title": "projeto em parceria",
-				"desc": "tem um projeto que precisa de uma cabeça extra ou de mão na massa? me chama pra desenhar junto."
+				"desc": "tem um projeto que precisa de uma cabeça extra ou de mão na massa? me chama pra desenhar junto.",
+				"message": "Oi, Gabriel! Tenho um projeto que pode combinar com você. O problema é: \nO que já tentamos: "
 			}
 		]
 	},
@@ -471,7 +476,8 @@
 		"prompt": "echo $SIGN",
 		"baseValue": "Osasco / São Paulo · BR",
 		"contactLabel": "./contact",
-		"agents": "agents são bem-vindos"
+		"agents": "agents são bem-vindos",
+		"map": "Mapa do site"
 	},
 	"notFound": {
 		"prompt": "cat /var/log/access.log | grep 404",
