@@ -5,6 +5,7 @@ import posthog from 'posthog-js';
 import { OP, PresentationPreview, PreviewModal, useReveal } from '~/components/Operator';
 import presentationsData from '~/data/presentations.json';
 import { useI18n, useT, withLocale } from '~/lib/i18n';
+import { responsive } from '~/lib/images';
 import type { PresentationItem } from '~/lib/presentations-static-props';
 import {
 	derivePreview,
@@ -463,7 +464,7 @@ export function StageSection({ talks }: { talks?: StageTalk[] } = {}) {
 									<div className="stage-thumb">
 										{thumb ? (
 											<img
-												src={thumb}
+												{...responsive(thumb, 'clamp(280px, 26vw, 360px)')}
 												alt=""
 												loading="lazy"
 												style={{
@@ -581,7 +582,10 @@ export function StageSection({ talks }: { talks?: StageTalk[] } = {}) {
 								style={{ margin: 0, flexShrink: 0, position: 'relative' }}
 							>
 								<img
-									src={`/photos/events/${p.file}.jpg`}
+									{...responsive(
+										`/photos/events/${p.file}.jpg`,
+										`${Math.round((PHOTO_H * p.w) / p.h)}px`,
+									)}
 									alt={loop === 1 ? '' : t(`homeV2.stage.photos.items[${i}].alt`)}
 									loading="lazy"
 									width={Math.round((PHOTO_H * p.w) / p.h)}

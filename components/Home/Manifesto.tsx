@@ -84,7 +84,7 @@ export function ManifestoSection() {
 				.mf-photo {
 					position: absolute;
 					inset: 0 0 0 38%;
-					background: url('/photos/events/trilha-geleira.jpg') center / cover no-repeat;
+					background: url('/photos/events/trilha-geleira-960.webp') center / cover no-repeat;
 					opacity: 0.16;
 					filter: grayscale(1) contrast(1.1);
 					mask-image: linear-gradient(90deg, transparent, #000 45%);

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 import { OP } from '~/components/Operator';
+import { responsive } from '~/lib/images';
 import type { CatalogEntry } from './catalog-data';
 
 // Catálogo estilo Backstage: lista com divisórias à esquerda e a ficha do
@@ -196,7 +197,11 @@ export function EntitySheet({
 				{cover && entry.talk ? (
 					<a href={`/talks/${entry.talk.slug}`} className="es-og" onClick={() => onOpen('talk')}>
 						{/* eslint-disable-next-line @next/next/no-img-element */}
-						<img src={cover} alt={`${labels.talk} · ${entry.talk.event}`} loading="lazy" />
+						<img
+							{...responsive(cover, '(max-width: 760px) 100vw, 480px')}
+							alt={`${labels.talk} · ${entry.talk.event}`}
+							loading="lazy"
+						/>
 					</a>
 				) : (
 					<a

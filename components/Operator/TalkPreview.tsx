@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 
+import { responsive } from '~/lib/images';
 import { OP } from './tokens';
 
 export type Talk = {
@@ -78,7 +79,7 @@ export function TalkPreview({ talk }: { talk: Talk }) {
 			{thumb && (
 				// eslint-disable-next-line @next/next/no-img-element
 				<img
-					src={thumb}
+					{...responsive(thumb, '(max-width: 760px) 100vw, 480px')}
 					alt={talk.title}
 					loading="lazy"
 					style={{

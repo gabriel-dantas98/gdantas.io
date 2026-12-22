@@ -1,8 +1,14 @@
 import clsx from 'clsx';
 
-import { colors } from '~/lib';
-
 import type { WithClassName } from '~/types';
+
+// Cores do status do Discord (ver DISCORD_STATUS_COLOR): [pulso, ponto].
+const COLORS: Record<string, [string, string]> = {
+	gray: ['#696c71', '#282d34'],
+	green: ['#4ade80', '#22c55e'],
+	red: ['#f87171', '#ef4444'],
+	yellow: ['#facc15', '#eab308'],
+};
 
 interface IndicatorProps extends WithClassName {
 	color?: string;
@@ -21,12 +27,12 @@ export function Indicator({ className, color = 'gray', pulse = false }: Indicato
 				{pulse && (
 					<span
 						className="absolute inline-flex w-full h-full opacity-75 rounded-full motion-safe:animate-ping"
-						style={{ backgroundColor: colors?.[color]?.['400'] }}
+						style={{ backgroundColor: COLORS[color]?.[0] }}
 					/>
 				)}
 				<span
 					className="relative inline-flex w-3 h-3 rounded-full"
-					style={{ backgroundColor: colors?.[color]?.['500'] }}
+					style={{ backgroundColor: COLORS[color]?.[1] }}
 				/>
 			</span>
 		</span>

@@ -1,6 +1,7 @@
 import NProgress from 'nprogress';
 import posthog from 'posthog-js';
 import { AppProps } from 'next/app';
+import dynamic from 'next/dynamic';
 import { ThemeProvider } from 'next-themes';
 import { useEffectOnce, useEvent } from 'react-use';
 import { useRouter } from 'next/router';
@@ -8,14 +9,20 @@ import { useRouter } from 'next/router';
 import 'nprogress/nprogress.css';
 import 'windi.css';
 
-import { BootSplash } from '~/components/Boot/BootSplash';
-import { colors, useClick } from '~/lib';
+import { OP } from '~/components/Operator/tokens';
 import { buildAiReferralEvent } from '~/lib/ai-referrals';
 import { ensureGsap } from '~/lib/gsap-loader';
 import { fontVars } from '~/lib/fonts';
 import { I18nProvider, initialLocaleRedirect } from '~/lib/i18n';
+import { useClick } from '~/lib/sounds';
 import { registerWebMcpTools } from '~/lib/webmcp';
 import { Theme } from '~/types';
+
+// Chunk próprio: só a home abre com o splash. O SSR fica ligado porque o
+// <dialog> precisa estar no HTML antes da primeira pintura.
+const BootSplash = dynamic(() =>
+	import('~/components/Boot/BootSplash').then((m) => m.BootSplash),
+);
 
 NProgress.configure({
 	easing: 'ease',
@@ -39,7 +46,7 @@ export function reportWebVitals(metric: NextWebVitalsMetric) {
 
 export default function App({ Component, pageProps }: AppProps) {
 	const router = useRouter();
-	const [play] = useClick();
+	const play = useClick();
 
 	useEvent('mousedown', () => play());
 	useEvent('mouseup', () => play());
@@ -119,7 +126,7 @@ export default function App({ Component, pageProps }: AppProps) {
 			<style jsx global>{`
 				#nprogress .bar {
 					height: 0.25rem;
-					background-color: ${colors.primary[500]};
+					background-color: ${OP.amber};
 				}
 			`}</style>
 		</ThemeProvider>

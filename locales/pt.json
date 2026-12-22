@@ -491,7 +491,7 @@
 		"aria": "Terminal de Gabriel Dantas",
 		"question": "Should I deploy today?",
 		"enter": "Pressione Enter",
-		"auto": "Consulta automática em 3 s",
+		"auto": "Consulta automática",
 		"checking": "Consultando o oráculo…",
 		"yes": "SIM",
 		"no": "NÃO",

@@ -33,6 +33,7 @@ Site é totalmente bilíngue. **Toda mudança de copy visível pro usuário edit
 3. Adicione novas chaves em PT primeiro (source of truth), depois EN.
 4. Rode `yarn i18n:check` localmente. Deve passar.
 5. CI roda `yarn i18n:check` antes do build — falha se PT/EN divergirem em chaves ou estrutura.
+6. O PT vai no bundle comum (é o fallback); o EN só entra no chunk das páginas que fazem `import '~/lib/i18n-en'`. Toda página em `pages/en/` precisa desse import, e o `i18n:check` cobra.
 
 ### Padrão de uso em componentes
 
@@ -73,7 +74,7 @@ EN não é tradução literal — preserve a voz Operator/terminal. Curto, diret
 - PT = root (`/about`, `/talks`, etc).
 - EN = prefixo `/en/*` (`/en/about`, `/en/talks`).
 - Cada par PT/EN reusa o mesmo componente em `components/pages/<Name>Page.tsx`. Os arquivos em `pages/` são shells de 3-5 linhas que passam `locale="pt"` ou `locale="en"`.
-- Ao adicionar uma rota nova: crie `components/pages/NewPage.tsx`, `pages/new.tsx` (PT), `pages/en/new.tsx` (EN).
+- Ao adicionar uma rota nova: crie `components/pages/NewPage.tsx`, `pages/new.tsx` (PT), `pages/en/new.tsx` (EN, com `import '~/lib/i18n-en'` no topo).
 
 ## Encurtador as code — `/go/<slug>`
 
@@ -136,6 +137,10 @@ export default function Page(props: any) {
 	return <TalksPage {...props} locale="pt" />;
 }
 ```
+
+## Imagens — variantes WebP
+
+Foto em `public/photos/events` e capa em `public/talks/thumbs` entram em JPG (fonte e imagem social) e ganham variantes `-480.webp` e `-960.webp` com `yarn images:webp` (precisa do `cwebp`). Na página, use `responsive(src, sizes)` de `lib/images.ts` em vez do JPG direto. O `yarn test:unit` falha se faltar variante.
 
 ## PostHog — métricas funcionais sempre
 

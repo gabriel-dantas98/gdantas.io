@@ -193,6 +193,7 @@ export function PreviewModal({
 							{thumbnail && (!loaded || stalled || !preview) && (
 								<TalkCover
 									src={thumbnail}
+									sizes="(max-width: 1200px) 100vw, 1200px"
 									alt={title}
 									eager
 									ratio="auto"

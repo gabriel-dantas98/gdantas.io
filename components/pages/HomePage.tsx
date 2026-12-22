@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { NextSeo } from 'next-seo';
 import posthog from 'posthog-js';
 
-import { useSeoProps } from '~/lib';
+import { useSeoProps } from '~/lib/seo';
 import {
 	OP,
 	useReveal,

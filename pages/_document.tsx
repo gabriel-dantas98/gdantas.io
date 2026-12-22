@@ -45,7 +45,7 @@ class MyDocument extends Document<Props> {
 						if (['/', '/en', '/en/'].includes(location.pathname) && !location.hash &&
 							!matchMedia('(prefers-reduced-motion: reduce)').matches && window.HTMLDialogElement?.prototype.showModal) {
 							try {
-								if (sessionStorage.getItem('gdantas:entered') !== '1') {
+								if (localStorage.getItem('gdantas:entered') !== '1') {
 									document.documentElement.dataset.boot = 'on';
 									setTimeout(() => {
 										if (!document.querySelector('dialog[open]')) delete document.documentElement.dataset.boot;

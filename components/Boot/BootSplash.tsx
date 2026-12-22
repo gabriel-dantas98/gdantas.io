@@ -9,9 +9,13 @@ import { useI18n } from '~/lib/i18n';
 import type { CrewMood } from './BootCrewScene';
 
 const BootCrewScene = dynamic(() => import('./BootCrewScene'), { ssr: false });
-const AUTO_MS = 3000;
-const TIMEOUT_MS = 2200;
-const FLY_MS = 850;
+// Sem interação, a abertura inteira cabe em 2,5 s: 60 ms até a tampa abrir,
+// AUTO_MS de pergunta, até TIMEOUT_MS de consulta, VERDICT_MS e o voo.
+const AUTO_MS = 400;
+const CHECK_MIN_MS = 250;
+const TIMEOUT_MS = 600;
+const VERDICT_MS = 900;
+const FLY_MS = 500;
 type Verdict = 'yes' | 'no' | 'offline';
 type Phase = 'closed' | 'ask' | 'checking' | Verdict | 'done';
 
@@ -51,7 +55,7 @@ export function BootSplash() {
 
 	function finish() {
 		try {
-			sessionStorage.setItem('gdantas:entered', '1');
+			localStorage.setItem('gdantas:entered', '1');
 		} catch {
 			// Acesso ao armazenamento pode mudar durante a visita.
 		}
@@ -101,7 +105,7 @@ export function BootSplash() {
 			reveal = window.setTimeout(() => {
 				setMessage(text);
 				setPhase(result);
-			}, Math.max(0, 700 - (performance.now() - started)));
+			}, Math.max(0, CHECK_MIN_MS - (performance.now() - started)));
 		}
 		void check();
 		return () => {
@@ -125,9 +129,9 @@ export function BootSplash() {
 			const dx = to.left + to.width / 2 - (from.left + from.width / 2);
 			const dy = to.top + to.height / 2 - (from.top + from.height / 2);
 			setFlight(`translate(${dx}px, ${dy}px) scale(${to.width / from.width})`);
-		}, phase === 'offline' ? 1450 : 2200);
+		}, VERDICT_MS);
 		return () => clearTimeout(timer);
-	}, [decided, flying, phase]);
+	}, [decided, flying]);
 
 	if (phase === 'done') return null;
 	const reply = mood === 'yes' ? 'Yes' : mood === 'no' ? 'No' : 'Wait';
@@ -222,7 +226,7 @@ export function BootSplash() {
 					position: absolute;
 					inset: 0;
 					background: radial-gradient(${OP.dotGrid} 1px, transparent 1px) center / 20px 20px, ${OP.bg};
-					transition: opacity 700ms ease-in;
+					transition: opacity ${FLY_MS - 100}ms ease-in;
 				}
 				.stage { position: relative; width: var(--size); }
 				.computer { transition: transform ${FLY_MS}ms cubic-bezier(.65,0,.2,1); }

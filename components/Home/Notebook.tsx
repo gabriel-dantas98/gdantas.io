@@ -1,6 +1,7 @@
 import React from 'react';
 
-import { OP } from '~/components/Operator';
+// Direto dos tokens: o splash está no _app e o barrel levaria o DS inteiro junto.
+import { OP } from '~/components/Operator/tokens';
 
 // Notebook em CSS 3D, no traço blocado dos agentes (faces chapadas, aresta de
 // tinta). Sem three: aparece no primeiro frame, então serve tanto pro hero

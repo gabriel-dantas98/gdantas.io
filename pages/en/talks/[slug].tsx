@@ -1,3 +1,4 @@
+import '~/lib/i18n-en';
 import { TalkPage } from '~/components/pages/TalkPage';
 import { getTalkStaticPaths, getTalkStaticProps } from '~/lib/talk-static-props';
 
