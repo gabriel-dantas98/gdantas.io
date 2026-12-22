@@ -606,11 +606,15 @@
 		"aquarium": {
 			"titlePre": "E se seu cluster fosse um",
 			"titleEm": "aquário?",
-			"lede": "Gosto de pensar em Kubernetes como um aquário: cada pod é um bicho, cada namespace é um tanque e você só percebe o problema quando alguém começa a nadar torto. O kubeaquarium leva isso ao pé da letra. Ele lê o cluster ao vivo, desenha cada pod como uma baleia do Docker e mostra o pod quebrado se debatendo antes do alerta chegar. A demo roda no navegador com dados sintéticos, sem cluster nenhum.",
+			"lede": "Cada baleia é um pod, e cada caixa nas costas dela é um container. Quanto mais CPU e memória o pod usa, maior a baleia. Na demo dá pra escolher o submarino, mergulhar até o pod quebrado e ver a réplica nova subir, tudo com dados simulados.",
 			"legend": [
 				{
 					"key": "pod",
-					"value": "uma baleia nadando"
+					"value": "baleia do tamanho do consumo de CPU e memória"
+				},
+				{
+					"key": "container",
+					"value": "uma caixa nas costas da baleia"
 				},
 				{
 					"key": "namespace",
@@ -621,10 +625,15 @@
 					"value": "baleia vermelha tremendo"
 				}
 			],
-			"play": "rodar a demo aqui",
-			"fullscreen": "abrir em tela cheia",
+			"fleetTitle": "A frota",
+			"fleetNote": "Três submarinos de fábrica e três da sucata, em homenagem a Prometheus, Argo CD e Chaos Monkey.",
+			"play": "Explorar a demo",
+			"fullscreen": "Abrir em outra aba",
 			"iframeTitle": "Demo do kubeaquarium com dados sintéticos",
-			"videoAlt": "Vídeo do kubeaquarium: pods como baleias nadando em bolhas de namespace"
+			"videoAlt": "Prévia do KubeAquarium: escolha do submarino, mergulho até uma baleia vermelha e recuperação do pod",
+			"pause": "Pausar prévia",
+			"resume": "Reproduzir prévia",
+			"close": "Fechar demo"
 		},
 		"citations": {
 			"sreTarget": {
@@ -801,7 +810,7 @@
 					"line": "O catálogo da 3Dantas tem peça personalizável: o layout nasce no OpenSCAD e o navegador gera a malha e o 3MF colorido na hora, sem servidor no meio."
 				},
 				"kubeaquarium": {
-					"line": "Seu cluster Kubernetes virando aquário 3D. Pod é baleia, namespace é bolha, pod quebrado fica vermelho."
+					"line": "Seu cluster Kubernetes virando aquário 3D. Pod é baleia, container é carga, e dá pra mergulhar de submarino atrás do pod quebrado."
 				},
 				"purgeless": {
 					"line": "App desktop que prepara malha gerada por IA pra impressão multicor sem desperdiçar filamento na purga."
@@ -1097,23 +1106,15 @@
 			"open": "abrir a talk →",
 			"preview": "espiar em tela grande"
 		},
-		"map": {
+		"places": {
 			"eyebrow": "$ traceroute ~/talks",
-			"titleLead": "Onde a",
-			"titleEm": "estrada",
-			"titleTail": "passou",
-			"lede": "Cada bloco é uma talk, empilhada na cidade onde rolou e pintada pelo formato. Toca a linha do tempo pra ver o circuito crescer ano a ano, ou clica numa pilha pra ver o que rolou lá.",
-			"sceneTitle": "Mapa isométrico das cidades onde o Gabriel palestrou",
-			"loading": "subindo o mapa…",
-			"play": "▶ tocar a linha do tempo",
+			"titleLead": "Palestras por",
+			"titleEm": "cidade",
+			"play": "▶ ver ano a ano",
 			"pause": "❚❚ pausar",
-			"all": "tudo",
+			"all": "todas",
 			"upTo": "até {year}",
-			"pick": "Escolhe uma cidade no mapa ou aqui embaixo.",
-			"cityTalks": "{n} talks em {city}",
-			"cityTalksOne": "1 talk em {city}",
-			"online": "online",
-			"seeInCatalog": "filtrar a lista por essa cidade ↑"
+			"seeInCatalog": "ver no catálogo ↑"
 		},
 		"stage": {
 			"back": "← ls ~/talks",

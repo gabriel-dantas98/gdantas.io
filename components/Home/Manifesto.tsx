@@ -137,11 +137,11 @@ export function ManifestoSection() {
 					color: ${OP.fg};
 				}
 				.mf-motto p:first-child::before {
-					content: '\\201C';
+					content: '“';
 					color: ${OP.amber};
 				}
 				.mf-motto p:last-child::after {
-					content: '\\201D';
+					content: '”';
 					color: ${OP.amber};
 				}
 				.mf-caption {

@@ -29,14 +29,6 @@ export const FORMAT_COLORS: Record<FormatId, string> = {
 	podcast: '#7fb886',
 };
 
-// Coordenadas pra posicionar as cidades no mapa isométrico.
-export const CITY_GEO: Record<string, [lat: number, lon: number]> = {
-	'São Paulo': [-23.55, -46.63],
-	Campinas: [-22.91, -47.06],
-	Curitiba: [-25.43, -49.27],
-	Maringá: [-23.42, -51.94],
-};
-
 // Foto de palco que existe em public/photos/events pra talk. A capa é sempre o
 // `thumbnail`; a foto entra como mídia extra (bento do destaque, página da talk).
 const EVENT_PHOTOS: Record<string, string> = {
