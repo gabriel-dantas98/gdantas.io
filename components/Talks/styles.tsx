@@ -119,6 +119,8 @@ export function TalksStyles() {
 			.tk-chip:focus-visible,
 			.tk-arrow:focus-visible,
 			.tk-city:focus-visible,
+			.tk-years button:focus-visible,
+			.tk-city-talks a:focus-visible,
 			.tk-link:focus-visible {
 				outline: 2px solid ${OP.amber};
 				outline-offset: 2px;
@@ -634,112 +636,123 @@ export function TalksStyles() {
 				overflow: hidden;
 			}
 
-			/* mapa */
-			.tk-map {
-				margin-top: 36px;
-				display: grid;
-				grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-				gap: 28px;
+			/* Palestras por cidade */
+			.tk-places {
+				margin-top: 112px;
+				scroll-margin-top: 80px;
 			}
-			.tk-map-frame {
-				position: relative;
-				aspect-ratio: 16 / 9;
-				border: 1px solid ${OP.rule2};
-				background: #f3ecdf;
-				overflow: hidden;
-			}
-			.tk-map-loading {
-				position: absolute;
-				inset: 0;
-				display: grid;
-				place-items: center;
-				font-family: ${OP.font};
-				font-size: 12px;
-				color: #6b6357;
-			}
-			.tk-map-side {
-				display: grid;
-				gap: 18px;
-				align-content: start;
-			}
-			.tk-map-years {
-				display: grid;
-				gap: 10px;
-			}
-			.tk-play {
-				justify-self: start;
-				color: ${OP.amber};
-				border-color: ${OP.amberLine};
-			}
-			.tk-map-legend {
+			.tk-years {
 				display: flex;
+				align-items: center;
 				flex-wrap: wrap;
-				gap: 14px;
-				font-family: ${OP.font};
-				font-size: 11px;
+				gap: 4px 20px;
+				margin: 24px 0 32px;
+				border-bottom: 1px solid ${OP.rule2};
+			}
+			.tk-years button, .tk-city {
+				cursor: pointer;
+				background: transparent;
+				font: 13px ${OP.font};
 				color: ${OP.dim};
+				border: 0;
+				min-height: 44px;
+				padding: 8px 0;
 			}
-			.tk-map-legend i {
-				display: inline-block;
-				width: 10px;
-				height: 10px;
-				margin-right: 6px;
-				vertical-align: -1px;
-				border: 1px solid #1a1712;
+			.tk-years button {
+				border-bottom: 2px solid transparent;
 			}
-			.tk-map-cities {
+			.tk-years .tk-play {
+				margin-left: auto;
+				color: ${OP.amber};
+			}
+			.tk-years button:hover, .tk-city:hover {
+				color: ${OP.fg};
+			}
+			.tk-years button[aria-pressed='true'] {
+				color: ${OP.amber};
+				border-color: currentColor;
+			}
+			.tk-locations {
 				display: grid;
-				border-top: 1px solid ${OP.rule2};
+				grid-template-columns: minmax(190px, 1fr) minmax(0, 2.2fr);
+				gap: 6%;
+				align-items: start;
 			}
 			.tk-city {
 				display: flex;
+				align-items: center;
 				justify-content: space-between;
-				font-family: ${OP.font};
-				font-size: 13px;
-				color: ${OP.dim};
-				background: transparent;
-				border: 0;
+				width: 100%;
+				min-height: 52px;
+				font-size: 15px;
 				border-bottom: 1px solid ${OP.rule};
-				padding: 10px 2px;
-				cursor: pointer;
-				text-align: left;
-			}
-			.tk-city:hover,
-			.tk-city[data-hover] {
-				color: ${OP.fg};
 			}
 			.tk-city[aria-pressed='true'] {
 				color: ${OP.amber};
+				font-weight: 600;
 			}
-			.tk-city-n {
-				color: ${OP.codeDim};
-			}
-			.tk-map-detail {
-				font-family: ${OP.sans};
-				font-size: 14px;
-				min-height: 80px;
-			}
-			.tk-map-detail ul {
-				list-style: none;
-				padding: 0;
-				margin: 10px 0 12px;
-				display: grid;
-				gap: 8px;
-			}
-			.tk-map-detail li {
-				display: grid;
-				gap: 2px;
+			.tk-city-talks h3 {
+				font: 600 22px ${OP.font};
+				margin: 8px 0;
 				color: ${OP.fg};
 			}
-			.tk-map-detail a {
-				color: ${OP.fg};
-				text-decoration: none;
-				border-bottom: 1px solid ${OP.amberLine};
-			}
-			.tk-map-detail small {
-				font-family: ${OP.font};
-				font-size: 11px;
+			.tk-city-talks h3 span {
 				color: ${OP.dim2};
+				font-weight: 400;
+			}
+			.tk-city-talks ul {
+				list-style: none;
+				margin: 0 0 16px;
+				padding: 0;
+			}
+			.tk-city-talks a {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) auto;
+				align-items: center;
+				gap: 6px 20px;
+				padding: 18px 0;
+				border-bottom: 1px solid ${OP.rule};
+				color: ${OP.fg};
+				font: 600 19px/1.35 ${OP.sans};
+				text-decoration: none;
+				overflow-wrap: anywhere;
+			}
+			.tk-city-talks a:hover {
+				color: ${OP.amberHi};
+			}
+			.tk-city-talks small {
+				grid-column: 1 / -1;
+				font: 12px/1.5 ${OP.font};
+				color: ${OP.dim};
+			}
+			@media (max-width: 760px) {
+				.tk-years {
+					gap: 0 14px;
+					margin: 16px 0;
+				}
+				.tk-years .tk-play {
+					margin-left: 0;
+				}
+				.tk-locations {
+					grid-template-columns: minmax(0, 1fr);
+					gap: 20px;
+				}
+				.tk-cities {
+					display: flex;
+					flex-wrap: wrap;
+					gap: 0 16px;
+				}
+				.tk-city {
+					width: auto;
+					gap: 8px;
+					font-size: 13px;
+					min-height: 44px;
+				}
+				.tk-city-talks a {
+					grid-template-columns: minmax(0, 1fr);
+					justify-items: start;
+					font-size: 18px;
+				}
 			}
 
 			/* página da talk */
@@ -849,7 +862,6 @@ export function TalksStyles() {
 			@media (max-width: 980px) {
 				.tk-hero,
 				.tk-catalog,
-				.tk-map,
 				.tk-stage {
 					grid-template-columns: minmax(0, 1fr);
 				}
