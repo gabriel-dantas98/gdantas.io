@@ -606,11 +606,15 @@
 		"aquarium": {
 			"titlePre": "What if your cluster were an",
 			"titleEm": "aquarium?",
-			"lede": "Each whale is a pod. Bubbles group pods by namespace. When a pod fails, its whale turns red. Take the submarine for a dive and watch recovery unfold with simulated data.",
+			"lede": "Each whale is a pod, and each box on its back is a container. The more CPU and memory a pod uses, the bigger the whale. In the demo you pick a submarine, dive to the broken pod and watch the new replica come up, all with simulated data.",
 			"legend": [
 				{
 					"key": "pod",
-					"value": "a whale swimming"
+					"value": "a whale sized by CPU and memory use"
+				},
+				{
+					"key": "container",
+					"value": "one box on the whale's back"
 				},
 				{
 					"key": "namespace",
@@ -621,10 +625,12 @@
 					"value": "a red whale shaking"
 				}
 			],
+			"fleetTitle": "The fleet",
+			"fleetNote": "Three factory submarines and three from the scrapyard, nodding to Prometheus, Argo CD and Chaos Monkey.",
 			"play": "Explore the demo",
 			"fullscreen": "Open in a new tab",
 			"iframeTitle": "kubeaquarium demo with synthetic data",
-			"videoAlt": "KubeAquarium preview with blue and red whales swimming",
+			"videoAlt": "KubeAquarium preview: picking a submarine, diving to a red whale and watching the pod recover",
 			"pause": "Pause preview",
 			"resume": "Play preview",
 			"close": "Close demo"
@@ -804,7 +810,7 @@
 					"line": "The 3Dantas catalog has customizable parts: the layout starts in OpenSCAD and the browser builds the mesh and the colored 3MF on the spot, no server in between."
 				},
 				"kubeaquarium": {
-					"line": "Your Kubernetes cluster as a 3D aquarium. Pods are whales, namespaces are bubbles, broken pods turn red."
+					"line": "Your Kubernetes cluster as a 3D aquarium. Pods are whales, containers are cargo, and a submarine takes you to the broken pod."
 				},
 				"purgeless": {
 					"line": "Desktop app that preps AI-generated meshes for multi-color printing without wasting filament on purge."

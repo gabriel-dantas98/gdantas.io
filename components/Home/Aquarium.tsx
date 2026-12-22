@@ -7,6 +7,15 @@ import { useT } from '~/lib/i18n';
 const DEMO_URL = 'https://gabriel-dantas98.github.io/kubeaquarium/demo/';
 const REPO_URL = 'https://github.com/gabriel-dantas98/kubeaquarium';
 
+const FLEET = [
+	{ id: 'nautilus', name: 'Nautilus' },
+	{ id: 'manta', name: 'Manta' },
+	{ id: 'atlas', name: 'Atlas' },
+	{ id: 'prometoast', name: 'Prometoast' },
+	{ id: 'argo-squid', name: 'Argo Squid' },
+	{ id: 'chaos-chimp', name: 'Chaos Chimp' },
+];
+
 export function AquariumSection() {
 	const t = useT();
 	const k = (key: string) => t(`homeV2.aquarium.${key}`);
@@ -132,7 +141,7 @@ export function AquariumSection() {
 					</h2>
 					<p className="aq-lede">{k('lede')}</p>
 					<ul className="aq-legend">
-						{[0, 1, 2].map((i) => (
+						{[0, 1, 2, 3].map((i) => (
 							<li key={i}>
 								<span className="aq-key">{k(`legend[${i}].key`)}</span>
 								<span>{k(`legend[${i}].value`)}</span>
@@ -159,6 +168,28 @@ export function AquariumSection() {
 							./src ↗
 						</a>
 					</div>
+				</div>
+
+				<div className="aq-fleet">
+					<div className="aq-fleet-head">
+						<h3>{k('fleetTitle')}</h3>
+						<p>{k('fleetNote')}</p>
+					</div>
+					<ul>
+						{FLEET.map((sub) => (
+							<li key={sub.id}>
+								<img
+									src={`/projects/kubeaquarium/fleet/${sub.id}.webp`}
+									alt=""
+									width={256}
+									height={160}
+									loading="lazy"
+									decoding="async"
+								/>
+								<span>{sub.name}</span>
+							</li>
+						))}
+					</ul>
 				</div>
 			</div>
 
@@ -292,7 +323,62 @@ export function AquariumSection() {
 					color: ${OP.amber};
 					text-decoration: none;
 				}
+				.aq-fleet {
+					grid-column: 1 / -1;
+					display: grid;
+					grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+					gap: 32px;
+					align-items: center;
+					padding-top: 32px;
+					border-top: 1px solid ${OP.rule};
+				}
+				.aq-fleet h3 {
+					margin: 0;
+					font-family: ${OP.font};
+					font-weight: 600;
+					font-size: 18px;
+					color: ${OP.fg};
+				}
+				.aq-fleet p {
+					margin: 8px 0 0;
+					font-family: ${OP.sans};
+					font-size: 15px;
+					line-height: 1.5;
+					color: ${OP.dim};
+				}
+				.aq-fleet ul {
+					list-style: none;
+					margin: 0;
+					padding: 0;
+					display: grid;
+					grid-template-columns: repeat(6, minmax(0, 1fr));
+					gap: 12px;
+				}
+				.aq-fleet li {
+					text-align: center;
+					font-family: ${OP.font};
+					font-size: 12px;
+					color: ${OP.dim};
+				}
+				.aq-fleet img {
+					display: block;
+					width: 100%;
+					height: auto;
+					transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+				}
+				@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+					.aq-fleet li:hover img {
+						transform: translateY(-8px) rotate(-3deg);
+					}
+				}
 				@media (max-width: 860px) {
+					.aq-fleet {
+						grid-template-columns: minmax(0, 1fr);
+						gap: 20px;
+					}
+					.aq-fleet ul {
+						grid-template-columns: repeat(3, minmax(0, 1fr));
+					}
 					.aq {
 						padding: 88px 0;
 					}
