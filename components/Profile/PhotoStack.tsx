@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import posthog from 'posthog-js';
 
 import { OP } from '~/components/Operator';
+import { responsive } from '~/lib/images';
 
 // Pilha de fotos (polaroids fora de esquadro). Clique ou Enter manda a de cima
 // pro fundo. Fotos em public/photos/events/.
@@ -40,9 +41,16 @@ export function PhotoStack({ photos, hint, label }: { photos: StackPhoto[]; hint
 								}}>
 								{/* eslint-disable-next-line @next/next/no-img-element */}
 								<img
-									src={`/photos/events/${p.file}.jpg`}
+									// O LCP do /about é uma das três visíveis (girada, a de trás
+									// tem a caixa maior), então nenhuma delas espera. O React 18
+									// só repassa fetchpriority em minúsculas.
+									{...(pos > 2 ? {} : { fetchpriority: 'high' })}
+									{...responsive(
+										`/photos/events/${p.file}.jpg`,
+										'(max-width: 476px) calc(100vw - 80px), 396px',
+									)}
 									alt={pos === 0 ? p.alt : ''}
-									loading={pos === 0 ? 'eager' : 'lazy'}
+									loading={pos > 2 ? 'lazy' : 'eager'}
 									style={{ objectPosition: p.position || 'center' }}
 								/>
 								<span className="photo-cap">{p.caption}</span>

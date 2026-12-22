@@ -491,7 +491,7 @@
 		"aria": "Gabriel Dantas’ terminal",
 		"question": "Should I deploy today?",
 		"enter": "Press Enter",
-		"auto": "Auto-check in 3s",
+		"auto": "Auto-check",
 		"checking": "Asking the oracle…",
 		"yes": "YES",
 		"no": "NO",

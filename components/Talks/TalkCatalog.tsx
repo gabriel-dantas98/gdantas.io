@@ -259,7 +259,7 @@ export function Catalog({ talks, state }: { talks: CatalogTalk[]; state: Filters
 													source: 'catalog',
 												})
 											}>
-											<TalkCover src={talk.thumb} alt="" label={talk.event} className="tk-row-cover" />
+											<TalkCover src={talk.thumb} alt="" label={talk.event} sizes="160px" className="tk-row-cover" />
 											<span className="tk-row-main">
 												<span className="tk-row-event">
 													{talk.event}

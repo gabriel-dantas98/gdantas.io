@@ -215,6 +215,7 @@ export function PresentationPreview({
 			{showCover && (
 				<TalkCover
 					src={poster}
+					sizes="(max-width: 1200px) 100vw, 1200px"
 					alt={title}
 					eager={autoLoad}
 					dim={active ? 0.55 : 0.25}

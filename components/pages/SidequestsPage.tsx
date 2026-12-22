@@ -5,6 +5,7 @@ import posthog from 'posthog-js';
 import { OP, OperatorPage, useReveal } from '~/components/Operator';
 import { PageHero } from '~/components/Work';
 import { I18nProvider, useT } from '~/lib/i18n';
+import { responsive } from '~/lib/images';
 
 // /sidequests: projetos paralelos com personalidade. DeployOu ganha uma
 // "prova de estampa" (camiseta em SVG que troca o trocadilho no clique);
@@ -55,7 +56,11 @@ function SidequestsPageInner() {
 				aside={
 					<figure className="sq-photo">
 						{/* eslint-disable-next-line @next/next/no-img-element */}
-						<img src="/photos/events/trilha-geleira.jpg" alt="" loading="eager" />
+						<img
+							{...responsive('/photos/events/trilha-geleira.jpg', '(max-width: 760px) 100vw, 480px')}
+							alt=""
+							loading="eager"
+						/>
 						<figcaption>{k('photoCaption')}</figcaption>
 					</figure>
 				}

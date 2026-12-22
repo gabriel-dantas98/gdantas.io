@@ -2,7 +2,6 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo } fro
 import { useRouter } from 'next/router';
 
 import ptDict from '~/locales/pt.json';
-import enDict from '~/locales/en.json';
 
 export type Locale = 'pt' | 'en';
 
@@ -10,10 +9,13 @@ export type Locale = 'pt' | 'en';
 // (validado por scripts/i18n-check.ts no CI).
 type Dict = typeof ptDict;
 
-const DICTS: Record<Locale, Dict> = {
-	pt: ptDict as Dict,
-	en: enDict as Dict,
-};
+// Só o PT vai no bundle comum, porque também é o fallback. O EN chega pelo chunk
+// das páginas de /en, que importam '~/lib/i18n-en' (cobrado por i18n:check).
+const DICTS: { pt: Dict; en?: Dict } = { pt: ptDict };
+
+export function registerEnglish(dict: Dict): void {
+	DICTS.en = dict;
+}
 
 interface I18nValue {
 	locale: Locale;

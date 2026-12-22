@@ -1,3 +1,4 @@
+import '~/lib/i18n-en';
 import React, { useEffect, useState } from 'react';
 import posthog from 'posthog-js';
 

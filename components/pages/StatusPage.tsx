@@ -2,10 +2,11 @@ import React, { useMemo, useState } from 'react';
 import posthog from 'posthog-js';
 
 import { OP, OperatorPage, useReveal } from '~/components/Operator';
-import { Status } from '~/components';
+import { Widget as PresenceWidget } from '~/components/Status';
 import { PageHero } from '~/components/Work';
 import presentations from '~/data/presentations.json';
 import { I18nProvider, useI18n, useT, withLocale } from '~/lib/i18n';
+import { responsive } from '~/lib/images';
 
 // /status: statuspage de brincadeira com dado real. Talks e datas saem do
 // presentations.json; o healthcheck faz requisições de verdade do navegador.
@@ -128,7 +129,7 @@ function StatusPageInner() {
 								<div className="st-comp-detail">{k('presence.detail')}</div>
 							</div>
 							<div className="st-presence-widget">
-								<Status.Widget />
+								<PresenceWidget />
 							</div>
 						</li>
 					</ul>
@@ -222,7 +223,11 @@ function StatusPageInner() {
 								onClick={() => posthog.capture('status_talk_clicked', { slug: x.slug, source: 'releases' })}>
 								{x.thumbnail && (
 									// eslint-disable-next-line @next/next/no-img-element
-									<img src={x.thumbnail} alt="" loading="lazy" />
+									<img
+										{...responsive(x.thumbnail, '(max-width: 760px) 100vw, 480px')}
+										alt=""
+										loading="lazy"
+									/>
 								)}
 								<span className="st-rel-meta">
 									<span style={{ color: OP.amber }}>{x.date}</span> · {x.event}

@@ -6,6 +6,7 @@ import { OP, OperatorPage, useReveal } from '~/components/Operator';
 import { PageHero } from '~/components/Work';
 import linktreeData from '~/data/linktree.json';
 import { I18nProvider, useI18n, useT } from '~/lib/i18n';
+import { responsive } from '~/lib/images';
 import { loadShortcuts } from '~/lib/shortcuts';
 import { buildCollectionPage } from '~/lib/structured-data';
 
@@ -159,7 +160,11 @@ function LinksPageInner({ links }: LinksProps) {
 				<div className="lk-side">
 				<figure className="lk-photo">
 					{/* eslint-disable-next-line @next/next/no-img-element */}
-					<img src="/photos/events/retrato-janela.jpg" alt="Gabriel Dantas" loading="lazy" />
+					<img
+						{...responsive('/photos/events/retrato-janela.jpg', '(max-width: 760px) 100vw, 480px')}
+						alt="Gabriel Dantas"
+						loading="lazy"
+					/>
 					<figcaption>{k('photoCaption')}</figcaption>
 				</figure>
 				<aside className="lk-probe" aria-live="polite">

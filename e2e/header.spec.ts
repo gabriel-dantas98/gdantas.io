@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
 	await page.route('**/*posthog.com/**', (route) => route.abort());
 	await page.addInitScript(() => {
 		localStorage.setItem('lang', 'pt');
-		sessionStorage.setItem('gdantas:entered', '1');
+		localStorage.setItem('gdantas:entered', '1');
 	});
 });
 

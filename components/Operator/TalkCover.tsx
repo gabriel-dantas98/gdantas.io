@@ -1,6 +1,7 @@
 import React, { useCallback, useRef, useState } from 'react';
 
 import type { NormalizedPreview } from '~/lib/preview';
+import { responsive } from '~/lib/images';
 import { autoplaySrc } from '~/lib/preview';
 import { CoverAutoplay } from './CoverAutoplay';
 import { OP } from './tokens';
@@ -16,6 +17,7 @@ export function TalkCover({
 	alt,
 	label,
 	ratio = '16 / 9',
+	sizes = '(max-width: 760px) 100vw, 480px',
 	tilt = false,
 	eager = false,
 	dim = 0,
@@ -29,6 +31,8 @@ export function TalkCover({
 	/** Texto do cartaz de fallback (normalmente o evento). */
 	label?: string;
 	ratio?: string;
+	/** Largura em que a capa aparece, pro navegador escolher a variante. */
+	sizes?: string;
 	tilt?: boolean;
 	eager?: boolean;
 	/** 0..1: escurece a capa pra texto por cima ficar legível. */
@@ -83,7 +87,7 @@ export function TalkCover({
 			{!broken && src ? (
 				// eslint-disable-next-line @next/next/no-img-element
 				<img
-					src={src}
+					{...responsive(src, sizes)}
 					alt={alt}
 					loading={eager ? 'eager' : 'lazy'}
 					decoding="async"

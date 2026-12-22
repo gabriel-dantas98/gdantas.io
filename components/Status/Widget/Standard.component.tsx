@@ -2,9 +2,10 @@ import Image from "next/legacy/image";
 import { Fragment } from 'react';
 import { Icon } from '@iconify/react';
 
-import { Error, Loading } from '~/components/Status';
-import { Status } from '~/components';
-import { useStatus } from '~/lib';
+import { useStatus } from '~/lib/lanyard';
+import { Indicator } from '../Indicator.component';
+import { Error } from './Error.component';
+import { Loading } from './Loading.component';
 
 import { ReactNode } from 'react';
 
@@ -43,7 +44,7 @@ export function Widget() {
 			},
 			title: status.discord_user.username,
 			description: `#${status.discord_user.discriminator}`,
-			icon: <Status.Indicator color={color} pulse={status.discord_status !== 'offline'} />,
+			icon: <Indicator color={color} pulse={status.discord_status !== 'offline'} />,
 		},
 
 		/**

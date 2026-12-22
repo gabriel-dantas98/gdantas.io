@@ -73,8 +73,28 @@ function walk(
 	}
 }
 
+// O dicionário EN não está no bundle comum. Página de /en sem este import
+// cairia inteira no fallback PT, sem erro nenhum.
+function pagesMissingEnglish(root: string): string[] {
+	const walkDir = (dir: string): string[] =>
+		fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+			const full = path.join(dir, entry.name);
+			return entry.isDirectory() ? walkDir(full) : [full];
+		});
+	return [...walkDir(path.join(root, 'pages/en')), path.join(root, 'pages/404.tsx')]
+		.filter((file) => file.endsWith('.tsx'))
+		.filter((file) => !fs.readFileSync(file, 'utf8').includes("import '~/lib/i18n-en'"))
+		.map((file) => path.relative(root, file));
+}
+
 function main(): void {
 	const root = process.cwd();
+	const missing = pagesMissingEnglish(root);
+	if (missing.length > 0) {
+		console.error(`[i18n-check] FAILED — falta import '~/lib/i18n-en' em: ${missing.join(', ')}`);
+		process.exit(1);
+	}
+
 	const ptPath = path.join(root, 'locales/pt.json');
 	const enPath = path.join(root, 'locales/en.json');
 	const pt = JSON.parse(fs.readFileSync(ptPath, 'utf8'));

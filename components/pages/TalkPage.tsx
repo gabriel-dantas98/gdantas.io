@@ -123,7 +123,13 @@ function TalkPageInner({ presentation }: TalkPageProps) {
 								}
 							/>
 						) : (
-							<TalkCover src={presentation.thumbnail} alt={copy.title} label={event} tilt eager>
+							<TalkCover
+								src={presentation.thumbnail}
+								alt={copy.title}
+								label={event}
+								sizes="(max-width: 1200px) 100vw, 1200px"
+								tilt
+								eager>
 								<span
 									style={{
 										position: 'absolute',
