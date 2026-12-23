@@ -405,10 +405,22 @@ export function WorkshopSection() {
 				}
 				@media (max-width: 860px) {
 					.wk {
-						padding: 96px 0;
+						padding: 72px 0;
 					}
+					/* No celular os builds viram um trilho: quatro cards empilhados
+					   dominavam a página. */
 					.wk-grid {
-						grid-template-columns: minmax(0, 1fr);
+						margin: 36px -28px 0;
+						padding: 0 28px;
+						display: flex;
+						overflow-x: auto;
+						scroll-snap-type: x mandatory;
+						scroll-padding: 0 28px;
+						scrollbar-width: none;
+					}
+					.wk-card {
+						flex: 0 0 84%;
+						scroll-snap-align: start;
 					}
 					.wk-card--0,
 					.wk-card--1,

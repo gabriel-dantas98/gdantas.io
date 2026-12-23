@@ -363,12 +363,6 @@ export function EntitySheet({
 					bottom: 0;
 					height: 6px;
 				}
-					font-size: 10.5px;
-					color: ${OP.amber};
-					white-space: nowrap;
-					overflow: hidden;
-					text-overflow: ellipsis;
-				}
 				.es-body {
 					padding: 22px 22px 24px;
 				}

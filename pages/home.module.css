@@ -1,5 +1,4 @@
-/* Moldura da home (bloco de contato). As seções da home v2
-   vivem em components/Home/* com estilos próprios. */
+/* Moldura da home. As seções vivem em components/Home/* com estilos próprios. */
 
 .host *,
 .host *::before,
@@ -12,43 +11,10 @@
 	max-width: 100%;
 }
 
-.pingGrid {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 14px;
-	margin-top: 24px;
-}
-
-@media (max-width: 900px) {
-	.pingGrid {
-		grid-template-columns: 1fr;
-	}
-	.hostPad {
-		padding: 24px 16px 64px !important;
-	}
-}
-
-@media (max-width: 480px) {
-	.hostPad {
-		padding: 18px 14px 48px !important;
-	}
-}
-
-/* Helm em cima dos contatos; no celular sai pra não espremer os links. */
-.contactCameo {
-	margin-bottom: 8px;
-}
-@media (max-width: 760px) {
-	.contactCameo {
-		display: none;
-	}
-}
-@media (max-width: 760px) {
-	.contactGrid {
-		grid-template-columns: minmax(0, 1fr) !important;
-		align-items: start !important;
-	}
-	.contactGrid > div {
-		text-align: left !important;
-	}
+/* Mesma grade das seções: 1200px com 28px de respiro. */
+.lab,
+.marquee {
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 72px 28px 0;
 }

@@ -11,7 +11,8 @@
 		"talks": "./talks",
 		"projects": "./projects",
 		"sidequests": "./sidequests",
-		"writing": "./writing"
+		"writing": "./writing",
+		"contact": "./contact"
 	},
 	"common": {
 		"loading": "loading…",
@@ -111,11 +112,6 @@
 			"label": "04",
 			"title": "ls ~/talks",
 			"sub": "recent · slides + video"
-		},
-		"ping": {
-			"label": "05",
-			"title": "ping --help",
-			"sub": "think I could help you crack a problem?"
 		}
 	},
 	"topology": {
@@ -156,24 +152,33 @@
 		]
 	},
 	"ping": {
-		"chrome": "CHALLENGES.txt",
+		"eyebrow": "$ ping gd",
+		"titleLead": "Shall we",
+		"titleEm": "talk?",
 		"intro": "Platform is teamwork. If you want to swap notes, bring a talk to your team or you've got a project that needs an extra brain, the inbox is open.",
-		"prompt": "$ ping gd ↗",
+		"subject": "Subject",
+		"message": "Message, edit away",
+		"send": "Copy and open LinkedIn",
+		"copied": "Message copied. Just paste it in the chat.",
+		"hint": "The message goes to your clipboard and LinkedIn opens in a new tab.",
 		"ctas": [
 			{
 				"tag": "— BENCHMARK",
 				"title": "swap notes",
-				"desc": "chat about Platform Engineering and DevEx: how it's going on your team, what works and what hurts."
+				"desc": "chat about Platform Engineering and DevEx: how it's going on your team, what works and what hurts.",
+				"message": "Hi Gabriel! I found your site and would like to swap notes on platform and DevEx. On our team we're dealing with: "
 			},
 			{
 				"tag": "— TALK",
 				"title": "bring a talk",
-				"desc": "have one of my talks at your team or event: Backstage, IDP, AI ops, RAG, observability."
+				"desc": "have one of my talks at your team or event: Backstage, IDP, AI ops, RAG, observability.",
+				"message": "Hi Gabriel! I'd like to bring one of your talks to my team or event. Topic: \nDate and city (or online): \nAudience: "
 			},
 			{
 				"tag": "— BUILD",
 				"title": "partner on a project",
-				"desc": "got a project that needs an extra brain or hands-on work? call me in to design it together."
+				"desc": "got a project that needs an extra brain or hands-on work? call me in to design it together.",
+				"message": "Hi Gabriel! I have a project that might be a good fit for you. The problem is: \nWhat we've tried so far: "
 			}
 		]
 	},
@@ -471,7 +476,8 @@
 		"prompt": "echo $SIGN",
 		"baseValue": "Osasco / São Paulo · BR",
 		"contactLabel": "./contact",
-		"agents": "agents welcome"
+		"agents": "agents welcome",
+		"map": "Site map"
 	},
 	"notFound": {
 		"prompt": "cat /var/log/access.log | grep 404",
