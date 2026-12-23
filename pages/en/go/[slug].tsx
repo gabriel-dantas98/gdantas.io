@@ -1,3 +1,5 @@
+import '~/lib/i18n-en';
+
 import type { GetStaticPaths, GetStaticProps, NextPage } from 'next';
 
 import { LocaleNeutralRedirect } from '~/lib/locale-neutral-redirect';
