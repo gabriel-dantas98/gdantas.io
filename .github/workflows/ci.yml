@@ -54,6 +54,10 @@ jobs:
       - name: Type-check
         run: yarn type-check
 
+      # pdftotext, pdfinfo e pdffonts: tests/cv-pdf.test.ts lê os PDFs do CV.
+      - name: Install poppler
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
       - name: Unit tests
         run: yarn test:unit
 

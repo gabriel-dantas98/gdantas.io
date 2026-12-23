@@ -68,6 +68,9 @@ jobs:
             ${{ runner.os }}-nextjs-${{ hashFiles('**/package-lock.json', '**/yarn.lock') }}-
       - name: Install dependencies
         run: ${{ steps.detect-package-manager.outputs.manager }} ${{ steps.detect-package-manager.outputs.command }}
+      # pdftotext, pdfinfo e pdffonts: tests/cv-pdf.test.ts lê os PDFs do CV.
+      - name: Install poppler
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
       - name: Unit tests
         run: ${{ steps.detect-package-manager.outputs.manager }} run test:unit
       - name: Validate talks catalog and social images

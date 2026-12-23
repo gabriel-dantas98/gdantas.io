@@ -1446,7 +1446,8 @@
 			"skill": "skill to explore the site citing the right page",
 			"sitemap": "every page, PT and EN",
 			"robots": "who can do what (plus Content Signals)",
-			"cv": "résumé as PDF"
+			"cv": "résumé as PDF (Portuguese)",
+			"cvEn": "résumé as PDF (English)"
 		},
 		"rulesTitle": "house rules",
 		"rules": [

@@ -13,7 +13,8 @@ export interface CvContact {
 
 export interface CvRole {
 	title: string;
-	meta: string;
+	period: string;
+	location?: string;
 	items?: CvTextSegment[][];
 	line?: string;
 }
@@ -34,19 +35,21 @@ export interface CvTalk {
 export interface CvEducation {
 	degree: string;
 	school: string;
-	when: string;
+	period: string;
+	note?: string;
 	badge?: string;
 }
 
 export interface CvSkillRow {
 	label: string;
-	values: string;
+	values: string[];
 }
 
 export interface CvProfile {
 	seoTitle: string;
 	seoDescription: string;
 	title: string;
+	location: string;
 	summary: CvTextSegment[];
 	contacts: CvContact[];
 	links: {
@@ -82,6 +85,7 @@ export const CV_PROFILES: Record<Locale, CvProfile> = {
 		seoDescription:
 			'Currículo público de Gabriel Dantas Gomes — DevOps, SRE, Platform Engineering e Developer Experience.',
 		title: 'DevOps · SRE · Platform & Developer Experience Engineer',
+		location: 'São Paulo, Brasil',
 		summary: [
 			{ text: 'DevOps, SRE, Platform Engineering', strong: true },
 			{
@@ -129,11 +133,12 @@ export const CV_PROFILES: Record<Locale, CvProfile> = {
 			{
 				name: 'Grupo QuintoAndar',
 				area: 'Platform / SRE / DevEx',
-				span: 'ago/2019 — presente · 7 anos 3 meses',
+				span: 'ago 2019 – presente',
 				roles: [
 					{
 						title: 'Senior Platform Engineer — DevEx & AI',
-						meta: 'mai/2026 — presente · Remote',
+						period: 'mai 2026 – presente',
+						location: 'Remoto',
 						items: [
 							[
 								{ text: 'Ferramental para ' },
@@ -153,7 +158,7 @@ export const CV_PROFILES: Record<Locale, CvProfile> = {
 					},
 					{
 						title: 'Site Reliability Engineer',
-						meta: 'dez/2020 — mai/2026',
+						period: 'dez 2020 – mai 2026',
 						items: [
 							[
 								{ text: 'Observabilidade com ' },
@@ -172,51 +177,51 @@ export const CV_PROFILES: Record<Locale, CvProfile> = {
 					},
 					{
 						title: 'Software Engineering Intern · time de SRE',
-						meta: 'ago/2019 — dez/2020',
+						period: 'ago 2019 – dez 2020',
 						line: 'IaC, Kubernetes, AWS e Drone CI — entrada na trajetória de plataforma e confiabilidade.',
 					},
 				],
 			},
 			{
 				name: 'Helix Platform',
-				span: 'set/2019 — fev/2020',
+				span: 'set 2019 – fev 2020',
 				roles: [
 					{
 						title: 'Partner',
-						meta: 'set/2019 — fev/2020',
+						period: 'set 2019 – fev 2020',
 						line: 'Plataforma resiliente orientada a microsserviços para deploy de aplicações IoT.',
 					},
 				],
 			},
 			{
 				name: 'Mandic Cloud Solutions',
-				span: 'set/2018 — ago/2019',
+				span: 'set 2018 – ago 2019',
 				roles: [
 					{
 						title: 'DevOps Intern',
-						meta: 'set/2018 — ago/2019',
+						period: 'set 2018 – ago 2019',
 						line: 'Contas multi-cloud; pipelines CI/CD com Jenkins; provisionamento com Ansible e Terraform; containers Docker.',
 					},
 				],
 			},
 			{
 				name: 'B4A (Beauty For All)',
-				span: 'jul/2017 — set/2018',
+				span: 'jul 2017 – set 2018',
 				roles: [
 					{
 						title: 'IT Intern',
-						meta: 'jul/2017 — set/2018',
+						period: 'jul 2017 – set 2018',
 						line: 'Contas AWS; jobs de deploy no Jenkins; Docker para DEV/PROD.',
 					},
 				],
 			},
 			{
 				name: 'Glambox Brasil',
-				span: 'jun/2016 — set/2018',
+				span: 'jun 2016 – set 2018',
 				roles: [
 					{
 						title: 'Infrastructure Intern',
-						meta: 'jun/2016 — set/2018',
+						period: 'jun 2016 – set 2018',
 						line: 'Infraestrutura de rede interna; administração GSuite; suporte.',
 					},
 				],
@@ -250,43 +255,44 @@ export const CV_PROFILES: Record<Locale, CvProfile> = {
 				event: 'DevPR Config · Maringá',
 			},
 			{ date: 'jun 2025', title: 'RAG com dados do IDP', event: 'Platform Days · SP' },
-			{ date: 'out 2024', title: 'Backstage 💙 Terraform', event: 'DevOpsDays São Paulo' },
+			{ date: 'out 2024', title: 'Backstage + Terraform', event: 'DevOpsDays São Paulo' },
 		],
 		education: [
 			{
 				degree: 'MBA AI Engineering & Multi-Agents',
 				school: 'FIAP',
-				when: 'abr/2026 — abr/2027',
+				period: 'abr 2026 – abr 2027',
 				badge: 'em andamento',
 			},
 			{
 				degree: 'Pós Tech · Machine Learning Engineering',
 				school: 'FIAP + Alura',
-				when: 'mar/2024 — mar/2025',
+				period: 'mar 2024 – mar 2025',
 			},
 			{
 				degree: 'Engenharia da Computação',
 				school: 'FIAP',
-				when: '2016 — 2020 · 1º lugar Innovation Challenge (2018)',
+				period: '2016 – 2020',
+				note: '1º lugar Innovation Challenge (2018)',
 			},
 		],
 		skills: [
 			{
-				label: 'observability',
-				values: 'LGTM · Prometheus · Thanos · Grafana · OpenTelemetry · ELK',
+				label: 'Observabilidade',
+				values: ['LGTM', 'Prometheus', 'Thanos', 'Grafana', 'OpenTelemetry', 'ELK'],
 			},
 			{
-				label: 'ai agents',
-				values: 'Langfuse · LangGraph · MCPs · Cursor · Claude Code · RAG',
+				label: 'Agentes de IA',
+				values: ['Langfuse', 'LangGraph', 'MCPs', 'Cursor', 'Claude Code', 'RAG'],
 			},
 			{
-				label: 'platform',
-				values: 'Kubernetes · AWS · Backstage · Terraform/OpenTofu · ArgoCD · Atlantis',
+				label: 'Plataforma',
+				values: ['Kubernetes', 'AWS', 'Backstage', 'Terraform/OpenTofu', 'ArgoCD', 'Atlantis'],
 			},
-			{ label: 'languages', values: 'Go · Python · TypeScript' },
+			{ label: 'Linguagens de programação', values: ['Go', 'Python', 'TypeScript'] },
 		],
 		credentials: 'Certified Backstage Associate · Exam Contributor',
-		languages: 'PT nativo · EN limited working',
+		languages: 'Português (nativo) · Inglês (limited working proficiency)',
 		footerLeft: 'gd@platform · São Paulo',
 		footerRight: 'gdantas.com.br/cv',
 	},
@@ -295,6 +301,7 @@ export const CV_PROFILES: Record<Locale, CvProfile> = {
 		seoDescription:
 			'Public CV for Gabriel Dantas Gomes — DevOps, SRE, Platform Engineering and Developer Experience.',
 		title: 'DevOps · SRE · Platform & Developer Experience Engineer',
+		location: 'São Paulo, Brazil',
 		summary: [
 			{ text: 'DevOps, SRE, Platform Engineering', strong: true },
 			{
@@ -322,7 +329,7 @@ export const CV_PROFILES: Record<Locale, CvProfile> = {
 			{ label: 'gdantas.com.br/talks', href: 'https://gdantas.com.br/talks', kind: 'talks' },
 		],
 		links: {
-			pdf: { href: '/cv.pdf', label: 'cv.pdf' },
+			pdf: { href: '/cv-en.pdf', label: 'cv-en.pdf' },
 			talks: { href: 'https://gdantas.com.br/talks', label: 'talks' },
 		},
 		sectionLabels: {
@@ -342,11 +349,12 @@ export const CV_PROFILES: Record<Locale, CvProfile> = {
 			{
 				name: 'Grupo QuintoAndar',
 				area: 'Platform / SRE / DevEx',
-				span: 'Aug/2019 — present · 7 years 3 months',
+				span: 'Aug 2019 – present',
 				roles: [
 					{
 						title: 'Senior Platform Engineer — DevEx & AI',
-						meta: 'May/2026 — present · Remote',
+						period: 'May 2026 – present',
+						location: 'Remote',
 						items: [
 							[
 								{ text: 'Tooling for ' },
@@ -366,7 +374,7 @@ export const CV_PROFILES: Record<Locale, CvProfile> = {
 					},
 					{
 						title: 'Site Reliability Engineer',
-						meta: 'Dec/2020 — May/2026',
+						period: 'Dec 2020 – May 2026',
 						items: [
 							[
 								{ text: 'Observability with ' },
@@ -385,51 +393,51 @@ export const CV_PROFILES: Record<Locale, CvProfile> = {
 					},
 					{
 						title: 'Software Engineering Intern · SRE team',
-						meta: 'Aug/2019 — Dec/2020',
+						period: 'Aug 2019 – Dec 2020',
 						line: 'IaC, Kubernetes, AWS and Drone CI — entry point into platform and reliability work.',
 					},
 				],
 			},
 			{
 				name: 'Helix Platform',
-				span: 'Sep/2019 — Feb/2020',
+				span: 'Sep 2019 – Feb 2020',
 				roles: [
 					{
 						title: 'Partner',
-						meta: 'Sep/2019 — Feb/2020',
+						period: 'Sep 2019 – Feb 2020',
 						line: 'Resilient microservices-oriented platform for IoT application deploys.',
 					},
 				],
 			},
 			{
 				name: 'Mandic Cloud Solutions',
-				span: 'Sep/2018 — Aug/2019',
+				span: 'Sep 2018 – Aug 2019',
 				roles: [
 					{
 						title: 'DevOps Intern',
-						meta: 'Sep/2018 — Aug/2019',
+						period: 'Sep 2018 – Aug 2019',
 						line: 'Multi-cloud accounts; CI/CD pipelines with Jenkins; provisioning with Ansible and Terraform; Docker containers.',
 					},
 				],
 			},
 			{
 				name: 'B4A (Beauty For All)',
-				span: 'Jul/2017 — Sep/2018',
+				span: 'Jul 2017 – Sep 2018',
 				roles: [
 					{
 						title: 'IT Intern',
-						meta: 'Jul/2017 — Sep/2018',
+						period: 'Jul 2017 – Sep 2018',
 						line: 'AWS accounts; Jenkins deploy jobs; Docker for DEV/PROD.',
 					},
 				],
 			},
 			{
 				name: 'Glambox Brasil',
-				span: 'Jun/2016 — Sep/2018',
+				span: 'Jun 2016 – Sep 2018',
 				roles: [
 					{
 						title: 'Infrastructure Intern',
-						meta: 'Jun/2016 — Sep/2018',
+						period: 'Jun 2016 – Sep 2018',
 						line: 'Internal network infrastructure; GSuite administration; support.',
 					},
 				],
@@ -463,43 +471,44 @@ export const CV_PROFILES: Record<Locale, CvProfile> = {
 				event: 'DevPR Config · Maringá',
 			},
 			{ date: 'Jun 2025', title: 'RAG com dados do IDP', event: 'Platform Days · SP' },
-			{ date: 'Oct 2024', title: 'Backstage 💙 Terraform', event: 'DevOpsDays São Paulo' },
+			{ date: 'Oct 2024', title: 'Backstage + Terraform', event: 'DevOpsDays São Paulo' },
 		],
 		education: [
 			{
 				degree: 'MBA AI Engineering & Multi-Agents',
 				school: 'FIAP',
-				when: 'Apr/2026 — Apr/2027',
+				period: 'Apr 2026 – Apr 2027',
 				badge: 'in progress',
 			},
 			{
 				degree: 'Pós Tech · Machine Learning Engineering',
 				school: 'FIAP + Alura',
-				when: 'Mar/2024 — Mar/2025',
+				period: 'Mar 2024 – Mar 2025',
 			},
 			{
 				degree: 'Computer Engineering',
 				school: 'FIAP',
-				when: '2016 — 2020 · 1st place Innovation Challenge (2018)',
+				period: '2016 – 2020',
+				note: '1st place Innovation Challenge (2018)',
 			},
 		],
 		skills: [
 			{
-				label: 'observability',
-				values: 'LGTM · Prometheus · Thanos · Grafana · OpenTelemetry · ELK',
+				label: 'Observability',
+				values: ['LGTM', 'Prometheus', 'Thanos', 'Grafana', 'OpenTelemetry', 'ELK'],
 			},
 			{
-				label: 'ai agents',
-				values: 'Langfuse · LangGraph · MCPs · Cursor · Claude Code · RAG',
+				label: 'AI agents',
+				values: ['Langfuse', 'LangGraph', 'MCPs', 'Cursor', 'Claude Code', 'RAG'],
 			},
 			{
-				label: 'platform',
-				values: 'Kubernetes · AWS · Backstage · Terraform/OpenTofu · ArgoCD · Atlantis',
+				label: 'Platform',
+				values: ['Kubernetes', 'AWS', 'Backstage', 'Terraform/OpenTofu', 'ArgoCD', 'Atlantis'],
 			},
-			{ label: 'languages', values: 'Go · Python · TypeScript' },
+			{ label: 'Programming languages', values: ['Go', 'Python', 'TypeScript'] },
 		],
 		credentials: 'Certified Backstage Associate · Exam Contributor',
-		languages: 'Native PT · limited working EN',
+		languages: 'Portuguese (native) · English (limited working proficiency)',
 		footerLeft: 'gd@platform · São Paulo',
 		footerRight: 'gdantas.com.br/cv',
 	},

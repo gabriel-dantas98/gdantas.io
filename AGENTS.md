@@ -142,6 +142,10 @@ export default function Page(props: any) {
 
 Foto em `public/photos/events` e capa em `public/talks/thumbs` entram em JPG (fonte e imagem social) e ganham variantes `-480.webp` e `-960.webp` com `yarn images:webp` (precisa do `cwebp`). Na página, use `responsive(src, sizes)` de `lib/images.ts` em vez do JPG direto. O `yarn test:unit` falha se faltar variante.
 
+## CV — PDFs gerados
+
+`public/cv.pdf` (PT) e `public/cv-en.pdf` (EN) saem de `lib/cv.ts` pelo layout de `lib/cv-document.ts` (coluna única, pra ATS). Mudou `lib/cv.ts`? Rode `yarn cv:pdf` (usa o Chrome instalado) e comite os PDFs junto. O `yarn test:unit` extrai o texto deles e falha se estiverem desatualizados; precisa do poppler (`brew install poppler`).
+
 ## PostHog — métricas funcionais sempre
 
 Instrumentação PostHog é **first-class** no repo, não afterthought. Cada interação relevante do usuário (clique em talk, projeto, link, CTA, contato, preview de presentation) dispara um `posthog.capture(...)` com props estruturadas. Pageviews automáticos via `_app.tsx`.
@@ -211,6 +215,7 @@ yarn dev                # dev server (3000)
 yarn type-check         # TS check
 yarn i18n:check         # PT/EN parity gate
 yarn lint               # eslint
+yarn cv:pdf             # regenera os PDFs do CV (PT/EN)
 yarn build              # static prod build (.next)
 yarn export             # gerar HTML estático em /out (pra GH Pages)
 yarn start              # serve .next em 3000 (prod-like local)

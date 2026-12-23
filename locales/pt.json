@@ -1446,7 +1446,8 @@
 			"skill": "skill pra explorar o site citando a página certa",
 			"sitemap": "todas as páginas, PT e EN",
 			"robots": "quem pode o quê (e os Content Signals)",
-			"cv": "currículo em PDF"
+			"cv": "currículo em PDF (português)",
+			"cvEn": "currículo em PDF (inglês)"
 		},
 		"rulesTitle": "regras da casa",
 		"rules": [
