@@ -86,6 +86,9 @@ test.describe('locale en · rotas sem mirror ficam no lugar', () => {
 	});
 
 	test('/error fica em /error', async ({ page }) => {
+		const staticRes = await page.request.get('/en/error');
+		expect(staticRes.status()).toBe(200);
+
 		const res = await page.goto('/error', { waitUntil: 'domcontentloaded' });
 		expect(res?.ok()).toBeTruthy();
 		await expect(page.locator('body')).toContainText('SEV-2');
@@ -94,7 +97,22 @@ test.describe('locale en · rotas sem mirror ficam no lugar', () => {
 		await expect(page.locator('body')).not.toContainText('SEV-4');
 	});
 
+	test('/en/error?status=502 preserva query no redirect', async ({ page }) => {
+		const staticRes = await page.request.get('/en/error?status=502');
+		expect(staticRes.status()).toBe(200);
+
+		await page.goto('/en/error?status=502', { waitUntil: 'domcontentloaded' });
+		await expect.poll(() => new URL(page.url()).search).toBe('?status=502');
+		expect(pathOf(page.url())).toBe('/error');
+		await expect(page.locator('body')).toContainText('SEV-2 · 502');
+	});
+
 	test('/en/go direto volta pro encurtador', async ({ page }) => {
+		const res = await page.request.get('/en/go');
+		expect(res.status()).toBe(200);
+		const slugRes = await page.request.get('/en/go/gh');
+		expect(slugRes.status()).toBe(200);
+
 		await page.goto('/en/go', { waitUntil: 'domcontentloaded' });
 		// /\/go\/?$/ também casa com /en/go. Só igualdade de pathname.
 		await expect.poll(() => pathOf(page.url())).toBe('/go');
