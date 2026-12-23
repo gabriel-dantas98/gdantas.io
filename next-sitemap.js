@@ -20,6 +20,10 @@ module.exports = {
 		'/go/*',
 		// Utility error page should not compete with real content in search.
 		'/error',
+		// Legacy /en/* URLs for locale-neutral routes: redirect shells only.
+		'/en/go',
+		'/en/go/*',
+		'/en/error',
 	],
 	transform: async (config, url) => ({
 		loc: url,
