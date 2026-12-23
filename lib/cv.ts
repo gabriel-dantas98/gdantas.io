@@ -311,7 +311,7 @@ export const CV_PROFILES: Record<Locale, CvProfile> = {
 			{ text: ' in infrastructure since internships in 2016; ' },
 			{ text: '7 years at QuintoAndar', strong: true },
 			{
-				text: ', with observability using Prometheus, Grafana, OpenTelemetry and ELK. Today he also operates AI agents and coding agents, with observability and evals in Langfuse.',
+				text: ', with observability using Prometheus, Grafana, OpenTelemetry and ELK. Currently also operating AI agents and coding agents, with observability and evals in Langfuse.',
 			},
 		],
 		contacts: [
