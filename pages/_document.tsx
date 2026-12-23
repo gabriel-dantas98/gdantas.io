@@ -39,7 +39,7 @@ class MyDocument extends Document<Props> {
 						crossOrigin="anonymous"
 					/>
 				</Head>
-				<body className="antialiased font-inter bg-gray-50 text-gray-500 dark:bg-gray-900 selection:(bg-gray-900 dark:bg-white text-white dark:text-primary-500)">
+				<body className="antialiased bg-gray-50 text-gray-500 dark:bg-gray-900 selection:(bg-gray-900 dark:bg-white text-white dark:text-primary-500)">
 					{/* Antes da primeira pintura, inclusive no export estático. Sem JS a home fica aberta. */}
 					<script dangerouslySetInnerHTML={{ __html: `
 						if (['/', '/en', '/en/'].includes(location.pathname) && !location.hash &&

@@ -47,6 +47,12 @@ npm run build
 yarn build
 ```
 
+Test the WebMCP tools (`lib/webmcp.ts`) in the installed Google Chrome, with the site running (last tested on Chrome 159)
+
+```zsh
+node scripts/webmcp-smoke.mjs http://127.0.0.1:3000
+```
+
 ## 📄 License
 
 MIT © [Ben Dixon](https://github.com/gabriel-dantas98/gdantas.io/blob/main/LICENSE)
