@@ -46,7 +46,7 @@ The site catalogues public talks, podcasts, slide decks, videos, and event appea
 - [Lab — English](https://gdantas.com.br/en/lab): English mirror of the lab.
 - [Agents welcome — Portuguese](https://gdantas.com.br/agents): resources published for agents and the house rules (search yes, training no).
 - [Agents welcome — English](https://gdantas.com.br/en/agents): English mirror of the agents page.
-- [CV — Portuguese](https://gdantas.com.br/cv): public résumé; PDF at https://gdantas.com.br/cv.pdf.
+- [CV — Portuguese](https://gdantas.com.br/cv): public résumé; PDF at https://gdantas.com.br/cv.pdf (Portuguese) and https://gdantas.com.br/cv-en.pdf (English).
 
 ## Citation guidance
 

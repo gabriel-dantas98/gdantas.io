@@ -377,7 +377,9 @@ function CvDocument({ profile }: { profile: CvProfile }) {
 							<div className="cv-role" key={`${company.name}-${role.title}`}>
 								<div className="cv-role-head">
 									<div className="cv-role-title">{role.title}</div>
-									<div className="cv-role-meta">{role.meta}</div>
+									<div className="cv-role-meta">
+										{[role.period, role.location].filter(Boolean).join(' · ')}
+									</div>
 								</div>
 								{role.items && (
 									<ul>
@@ -429,7 +431,9 @@ function CvDocument({ profile }: { profile: CvProfile }) {
 								{edu.badge && <span className="cv-badge">{edu.badge}</span>}
 							</div>
 							<div className="cv-sch">{edu.school}</div>
-							<div className="cv-when">{edu.when}</div>
+							<div className="cv-when">
+								{[edu.period, edu.note].filter(Boolean).join(' · ')}
+							</div>
 						</div>
 					))}
 				</section>
@@ -439,7 +443,7 @@ function CvDocument({ profile }: { profile: CvProfile }) {
 					{profile.skills.map((skill) => (
 						<div className="cv-skill-row" key={skill.label}>
 							<div className="cv-lab">{skill.label}</div>
-							<div className="cv-vals">{skill.values}</div>
+							<div className="cv-vals">{skill.values.join(' · ')}</div>
 						</div>
 					))}
 					<div className="cv-creds">

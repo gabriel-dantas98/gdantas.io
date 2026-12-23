@@ -108,6 +108,17 @@ test.describe('locale en · rotas sem mirror ficam no lugar', () => {
 		await expect(page.locator('a[href="/go"]')).not.toHaveCount(0);
 	});
 
+	test('/en/cv baixa o PDF em inglês', async ({ page }) => {
+		await page.goto('/en/cv', { waitUntil: 'domcontentloaded' });
+		await expect(page.getByRole('link', { name: /download pdf/i })).toHaveAttribute(
+			'href',
+			'/cv-en.pdf',
+		);
+		const res = await page.request.get('/cv-en.pdf');
+		expect(res.status()).toBe(200);
+		expect(res.headers()['content-type']).toContain('application/pdf');
+	});
+
 	test('/cv.pdf continua sendo o PDF, sem passar por /en', async ({ page }) => {
 		const res = await page.request.get('/cv.pdf');
 		expect(res.status()).toBe(200);

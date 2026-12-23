@@ -38,11 +38,21 @@
 		},
 		{
 			"identifier": "urn:air:gdantas.com.br:docs:cv",
-			"displayName": "Gabriel Dantas — CV (PDF)",
+			"displayName": "Gabriel Dantas — CV in Portuguese (PDF)",
 			"type": "application/pdf",
 			"url": "https://gdantas.com.br/cv.pdf",
 			"representativeQueries": [
 				"Gabriel Dantas résumé",
+				"Where has Gabriel Dantas worked as a platform engineer?"
+			]
+		},
+		{
+			"identifier": "urn:air:gdantas.com.br:docs:cv-en",
+			"displayName": "Gabriel Dantas — CV in English (PDF)",
+			"type": "application/pdf",
+			"url": "https://gdantas.com.br/cv-en.pdf",
+			"representativeQueries": [
+				"Gabriel Dantas résumé in English",
 				"Where has Gabriel Dantas worked as a platform engineer?"
 			]
 		}

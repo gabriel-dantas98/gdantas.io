@@ -17,6 +17,7 @@ const RESOURCES = [
 	{ key: 'sitemap', path: '/sitemap.xml', perm: '-rw-r--r--' },
 	{ key: 'robots', path: '/robots.txt', perm: '-rw-r--r--' },
 	{ key: 'cv', path: '/cv.pdf', perm: '-rw-r--r--' },
+	{ key: 'cvEn', path: '/cv-en.pdf', perm: '-rw-r--r--' },
 ] as const;
 
 const RULES = 4;
