@@ -60,6 +60,10 @@ echo "📤 Generating static HTML export..."
 $RUNNER next export
 
 echo ""
+echo "📄 Ensuring index.html for page/static route collisions (GitHub Pages trailing slash)..."
+$RUNNER tsx scripts/ensure-export-page-index.ts
+
+echo ""
 echo "🔎 Checking generated sitemap indexability..."
 if [ "$MANAGER" = "yarn" ]; then
 	yarn sitemap:check

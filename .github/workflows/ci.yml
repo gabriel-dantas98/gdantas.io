@@ -75,6 +75,9 @@ jobs:
       - name: Static HTML export
         run: yarn next export
 
+      - name: Page index files for trailing-slash routes
+        run: yarn export:page-index
+
       - name: Sitemap indexability
         run: yarn sitemap:check
 

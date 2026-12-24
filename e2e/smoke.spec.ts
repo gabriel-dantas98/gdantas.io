@@ -47,6 +47,16 @@ test.describe('smoke · PT routes', () => {
 	}
 });
 
+test.describe('smoke · GitHub Pages trailing slash', () => {
+	const paths = ['/projects/', '/talks/', '/go/', '/en/', '/en/talks/', '/cv/'];
+	for (const path of paths) {
+		test(`GET ${path} renderiza`, async ({ page }) => {
+			const res = await page.goto(path, { waitUntil: 'domcontentloaded' });
+			expect(res?.ok(), `${path} retornou status ${res?.status()}`).toBeTruthy();
+		});
+	}
+});
+
 test.describe('smoke · EN routes', () => {
 	for (const r of EN_ROUTES) {
 		test(`GET ${r.path} renderiza`, async ({ page }) => {
