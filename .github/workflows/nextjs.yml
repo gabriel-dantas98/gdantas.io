@@ -86,6 +86,8 @@ jobs:
           GITHUB_PAT: ${{ secrets.GITHUB_PAT || secrets.GITHUB_TOKEN }}
       - name: Static HTML export with Next.js
         run: ${{ steps.detect-package-manager.outputs.runner }} next export
+      - name: Page index files for trailing-slash routes
+        run: ${{ steps.detect-package-manager.outputs.manager }} run export:page-index
       - name: Generate sitemap.xml
         run: npx next-sitemap --config next-sitemap.js
         env:

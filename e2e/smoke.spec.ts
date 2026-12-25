@@ -1,5 +1,25 @@
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
 import presentations from '../data/presentations.json';
+
+const OUT_DIR = path.resolve(__dirname, '..', 'out');
+
+/** Routes that must have `out/<route>/index.html` after `yarn export:page-index`. */
+const GITHUB_PAGES_INDEX_ROUTES = [
+	'about',
+	'timeline',
+	'projects',
+	'talks',
+	'go',
+	'cv',
+	'en',
+	'en/projects',
+	'en/go',
+	'en/talks',
+	'talks/sre-day-2026',
+];
 
 const TALK_COUNT = presentations.length;
 
@@ -42,6 +62,81 @@ test.describe('smoke · PT routes', () => {
 		test(`GET ${r.path} renderiza`, async ({ page }) => {
 			const res = await page.goto(r.path, { waitUntil: 'domcontentloaded' });
 			expect(res?.ok(), `${r.path} retornou status ${res?.status()}`).toBeTruthy();
+			await expect(page.locator('body')).toContainText(r.expect);
+		});
+	}
+});
+
+test.describe('smoke · GitHub Pages export artifact', () => {
+	for (const route of GITHUB_PAGES_INDEX_ROUTES) {
+		test(`out/${route}/index.html exists`, () => {
+			const indexPath = path.join(OUT_DIR, route, 'index.html');
+			expect(fs.existsSync(indexPath), `missing ${indexPath} — run yarn export:page-index`).toBe(
+				true,
+			);
+		});
+	}
+});
+
+test.describe('smoke · GitHub Pages trailing slash (strict static host)', () => {
+	let server: http.Server;
+	let strictBase = '';
+
+	const cases: RouteCase[] = [
+		{ path: '/projects/', expect: /projects/i },
+		{ path: '/about/', expect: /(cat ~\/\.about|quem é o operador)/i },
+		{ path: '/timeline/', expect: /timeline|career|trajetória/i },
+		{ path: '/talks/', expect: /ls ~\/talks/i },
+		{ path: '/go/', expect: /go/i },
+		{ path: '/cv/', expect: /cv/i },
+		{ path: '/en/', expect: /platform engineer/i },
+		{ path: '/en/projects/', expect: /projects/i },
+		{ path: '/en/talks/', expect: /ls ~\/talks/i },
+		{
+			path: '/talks/sre-day-2026/',
+			expect: /SRE Day|platform reliability/i,
+		},
+	];
+
+	test.beforeAll(async () => {
+		server = http.createServer((req, res) => {
+			const url = new URL(req.url ?? '/', strictBase);
+			const pathname = url.pathname;
+			if (!pathname.endsWith('/')) {
+				res.writeHead(404, { 'Content-Type': 'text/plain' });
+				res.end('strict host: trailing slash required');
+				return;
+			}
+			const indexPath = path.join(OUT_DIR, pathname.slice(1), 'index.html');
+			if (!fs.existsSync(indexPath)) {
+				res.writeHead(404, { 'Content-Type': 'text/plain' });
+				res.end('strict host: missing index.html');
+				return;
+			}
+			res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+			res.end(fs.readFileSync(indexPath));
+		});
+		await new Promise<void>((resolve) => {
+			server.listen(0, '127.0.0.1', () => {
+				const addr = server.address();
+				const port = typeof addr === 'object' && addr ? addr.port : 0;
+				strictBase = `http://127.0.0.1:${port}`;
+				resolve();
+			});
+		});
+	});
+
+	test.afterAll(async () => {
+		await new Promise<void>((resolve, reject) => {
+			server.close((err) => (err ? reject(err) : resolve()));
+		});
+	});
+
+	for (const r of cases) {
+		test(`GET ${r.path} via index.html only`, async ({ page }) => {
+			const res = await page.goto(`${strictBase}${r.path}`, { waitUntil: 'domcontentloaded' });
+			expect(res?.status(), `${r.path} strict host status`).toBe(200);
+			await expect(page.locator('h1')).toHaveCount(1);
 			await expect(page.locator('body')).toContainText(r.expect);
 		});
 	}
